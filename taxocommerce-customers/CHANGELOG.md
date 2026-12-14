@@ -1,5 +1,13 @@
 # TaxoCommerce Customers — Historial
 
+## [0.1.4] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
+
+- El registro técnico opcional en Core utiliza metadatos estáticos sin solicitar traducciones. Se conserva la traducción en la presentación administrativa y las funcionalidades existentes. Corrección de mantenimiento del CRM; no incorpora el prototipo de memoria de visitantes de la rama separada.
+
+## 0.1.3 — 2026-12-05 — Formulario de producto (#3304)
+
+- Add an opt-in product-interest form with configurable title, placement, button, privacy notice and separate optional marketing consent. Confirm email ownership before adding/reusing a private CRM contact; store per-product request and consent snapshots, prevent duplicates, erase pending/confirmed records through CRM and WordPress privacy tools. No user accounts, order, stock or price changes. Native WooCommerce hook and optional configurable CSS placement in custom themes, without modifying or requiring Templates. Issue #3304.
+
 ## 0.1.2 — 2026-11-16
 
 - Evitada la carga prematura de traducciones de Customers en el registro opcional de Core durante `plugins_loaded`. Se retrasa la traducción de la descripción hasta `init` y se usa el texto neutro antes de ese punto.

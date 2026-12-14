@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Vocabulary
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-vocabulary/
  * Description: Vocabulario semántico, atributos técnicos, clasificación asistida e importación/exportación para TaxoCommerce.
- * Version: 0.3.24
- * Release Date: 2026-11-20
+ * Version: 0.3.33
+ * Release Date: 2026-12-12
  * Requires at least: 6.7
  * Requires PHP: 7.4
  * Author: David Perez
@@ -20,7 +20,7 @@ require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Vocabulary_Autotest_Code::boot();
 
-define( 'TAXOCOMMERCE_VOCABULARY_VERSION', '0.3.24' );
+define( 'TAXOCOMMERCE_VOCABULARY_VERSION', '0.3.33' );
 define( 'TAXOCOMMERCE_VOCABULARY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_VOCABULARY_URL', plugin_dir_url( __FILE__ ) );
 
@@ -29,6 +29,8 @@ require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-extractor.php';
 require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-classifier.php';
 require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-classifier-batch.php';
 TCV_Classifier_Batch::boot();
+require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-local-enrichment.php';
+TCV_Local_Enrichment::boot();
 require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-io.php';
 require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-portable.php';
 require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-admin.php';
@@ -55,22 +57,14 @@ function taxocommerce_vocabulary_register_with_core( $core ) {
         return;
     }
 
-    // Core announces modules during plugins_loaded, before WordPress init.
-    // Defer translated metadata until init, after the local language catalog.
-    if ( ! did_action( 'init' ) ) {
-        add_action( 'init', static function () use ( $core ) {
-            taxocommerce_vocabulary_register_with_core( $core );
-        }, 11 );
-        return;
-    }
-
+    // Technical registry metadata is language-neutral; translate only in administration screens.
     $core->register_module(
         'vocabulary',
         array(
             'name'        => 'TaxoCommerce Vocabulary',
             'version'     => TAXOCOMMERCE_VOCABULARY_VERSION,
             'status'      => 'active',
-            'description' => __( 'Inventario transversal de etiquetas y atributos con Clasificador automático y ejecución local.', 'taxocommerce-vocabulary' ),
+            'description' => 'Inventario transversal de etiquetas y atributos con Clasificador automático y ejecución local.',
             'admin_url'   => admin_url( 'admin.php?page=taxocommerce-vocabulary' ),
         )
     );

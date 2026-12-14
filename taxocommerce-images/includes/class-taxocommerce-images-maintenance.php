@@ -15,6 +15,8 @@ final class TaxoCommerce_Images_Maintenance {
 	private static $tokens = array();
 
 	public static function boot() {
+		require_once __DIR__ . '/class-taxocommerce-images-delete.php';
+		TaxoCommerce_Images_Delete::boot();
 		add_action( 'wp_ajax_taxocommerce_images_maintenance', array( __CLASS__, 'ajax' ) );
 		add_action( 'admin_post_taxocommerce_images_label_save', array( __CLASS__, 'save_labels' ) );
 		add_action( 'admin_post_taxocommerce_images_save_priority', array( __CLASS__, 'save_priority' ) );
@@ -33,6 +35,7 @@ final class TaxoCommerce_Images_Maintenance {
 				'url'   => admin_url( 'admin-ajax.php' ),
 				'nonce'            => wp_create_nonce( 'taxocommerce_images_maintenance' ),
 				'assignmentNonce' => wp_create_nonce( 'taxocommerce_images_assignment' ),
+				'deleteNonce'     => wp_create_nonce( TaxoCommerce_Images_Delete::ACTION ),
 				'delay'            => 4000,
 			)
 		);
@@ -88,6 +91,15 @@ final class TaxoCommerce_Images_Maintenance {
 		return is_array( $value ) ? $value : array();
 	}
 	private static function save_state( $mode, $state ) { update_option( self::option( $mode ), $state, false ); }
+
+	/** The deletion worker holds the cleanup lock and verifies the report UUID. */
+	public static function record_cleanup_removal( $run, $bytes ) {
+		$state = self::state( 'cleanup' );
+		if ( 'complete' !== ( $state['status'] ?? '' ) || $run !== ( $state['run'] ?? '' ) ) { return; }
+		$state['removed'] = absint( $state['removed'] ?? 0 ) + 1;
+		$state['saved_bytes'] = absint( $state['saved_bytes'] ?? 0 ) + absint( $bytes );
+		self::save_state( 'cleanup', $state );
+	}
 	public static function ids_after( $after, $max, $limit ) {
 		$filter = static function ( $where, $query ) use ( $after, $max ) {
 			global $wpdb;
@@ -116,6 +128,7 @@ final class TaxoCommerce_Images_Maintenance {
 			'counts'       => $counts,
 			'removed'      => 0,
 			'saved_bytes'  => 0,
+			'delete_policy' => 'cleanup' === $mode ? 2 : 0,
 			'started_at'   => current_time( 'mysql' ),
 			'completed_at' => '',
 			'message'      => 'cleanup' === $mode
@@ -241,14 +254,25 @@ final class TaxoCommerce_Images_Maintenance {
 							return $candidate_id !== absint( $id );
 						} ) );
 						update_post_meta( $id, '_taxocommerce_images_digest', $digest );
-						if ( $matches ) {
+						if ( $matches && 'unused' === $row['status'] ) {
 							$row['duplicate'] = absint( $matches[0] ); $row['status'] = 'duplicate';
 							$canonical = get_post_meta( $matches[0], self::row_key( 'cleanup' ), true );
 							if ( is_array( $canonical ) && 'unused' === $canonical['status'] ) { $canonical['status'] = 'keeper'; self::record( 'cleanup', $matches[0], $canonical ); }
 						}
 					}
 				}
+				// Eligibility is established during analysis, never during deletion.
+				// References, shared files, supplier files and keeper checks are
+				// evaluated before this row can be offered for deletion.
 				self::record( $mode, $id, $row );
+				if ( in_array( $row['status'], array( 'unused', 'duplicate' ), true ) ) {
+					$reason = TaxoCommerce_Images_Delete::scan_protection( $id, $state['run'], $usage );
+					if ( '' !== $reason ) {
+						$row['status'] = 'review';
+						$row['message'] = $reason;
+						self::record( $mode, $id, $row );
+					}
+				}
 			}
 			$state = self::state( $mode ); $state['last'] = $id; ++$state['scanned']; self::save_state( $mode, $state );
 		}
@@ -510,7 +534,8 @@ final class TaxoCommerce_Images_Maintenance {
 		<?php if ( ! empty( $state['message'] ) ) : ?><p><strong><?php echo esc_html( (string) $state['message'] ); ?></strong></p><?php endif; ?>
 		<p><button class="button button-primary" data-tci-operation="start">Escanear toda la biblioteca</button> <button class="button" data-tci-operation="scan" <?php disabled( ! $state || 'running' !== $state['status'] ); ?>>Continuar análisis completo</button> <button class="button" data-tci-pause>Pausar</button>
 		<?php if ( 'cleanup' === $mode ) : ?><a class="button" href="<?php echo esc_url( admin_url( 'upload.php?mode=list' ) ); ?>">Revisar en Media</a><?php endif; ?></p>
-		<p data-tci-progress role="status" aria-live="polite"><?php echo esc_html( 'Eliminadas: ' . (int) ( $state['removed'] ?? 0 ) . '. Espacio liberado comprobado: ' . size_format( (int) ( $state['saved_bytes'] ?? 0 ) ) ); ?></p>
+		<p data-tci-progress role="status" aria-live="polite"><?php echo esc_html( 'Eliminadas: ' . (int) ( $state['removed'] ?? 0 ) . '. Tamaño de archivos retirados: ' . size_format( (int) ( $state['saved_bytes'] ?? 0 ) ) ); ?></p>
+		<?php if ( 'cleanup' === $mode ) { TaxoCommerce_Images_Delete::render( $state ); } ?>
 		<?php
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
 		$page = isset( $_GET['report_page'] ) && is_scalar( $_GET['report_page'] ) ? max( 1, absint( $_GET['report_page'] ) ) : 1;
@@ -559,7 +584,13 @@ final class TaxoCommerce_Images_Maintenance {
 		<tr><td><?php echo wp_kses_post( wp_get_attachment_image( $id, array( 60, 60 ) ) ); ?> <?php echo esc_html( get_the_title( $id ) . ' #' . $id ); ?></td><td>
 		<?php foreach ( (array) ( $row['flags'] ?? array( $row['status'] ?? '' ) ) as $flag ) { echo esc_html( ( $labels[ $flag ] ?? $flag ) . ' ' ); } ?>
 		<?php if ( ! empty( $row['duplicate'] ) ) { echo esc_html( ' → #' . $row['duplicate'] ); } ?>
-		<?php echo esc_html( (string) ( $row['message'] ?? '' ) ); ?></td><td>
+		<?php echo esc_html( (string) ( $row['message'] ?? '' ) ); ?>
+		<?php if ( 'cleanup' === $mode ) :
+			$delete_result = get_post_meta( $id, TaxoCommerce_Images_Delete::RESULT, true );
+			if ( is_array( $delete_result ) && ( $delete_result['report_run'] ?? '' ) === ( $state['run'] ?? '' ) ) {
+				echo '<p class="description">' . esc_html( 'Protegida: ' . (string) ( $delete_result['reason'] ?? '' ) ) . '</p>';
+			}
+		endif; ?></td><td>
 		<?php if ( 'labels' === $mode ) : ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="taxocommerce_images_label_save"><input type="hidden" name="attachment_id" value="<?php echo esc_attr( (string) $id ); ?>">

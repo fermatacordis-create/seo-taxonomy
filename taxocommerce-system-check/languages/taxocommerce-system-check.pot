@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce System Check 0.2.42\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.64\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taxocommerce-system-check\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2205,4 +2205,1530 @@ msgstr ""
 
 #: taxocommerce-system-check/taxocommerce-system-check.php
 msgid "Findings"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "24 horas"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "30 días"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "7 días"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Cobertura"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Conexión"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Consulta el gráfico externo y las incidencias sin iniciar chequeos. Configura el destino público y el secreto HMAC en GitHub; activa SEO_MONITOR_ENABLED únicamente para un sitio autorizado. La segunda instalación puede usar las variables y secretos con prefijo SEO_MONITOR_SECONDARY. No compartas el secreto. Un webhook HTTPS opcional recibe avisos de incidencia y recuperación; las notificaciones de fallo de GitHub deben estar habilitadas. Los huecos de muestreo no demuestran disponibilidad ni una causa raíz."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Crear secreto"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Disponibilidad externa"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Disponibilidad observada"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Disponibilidad y rendimiento"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "El motor histórico activo no ofrece este monitor. No se han enviado peticiones."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "El receptor o el monitor externo no están disponibles."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "El receptor tiene mediciones recientes; la disponibilidad se consulta en Sistema. No se han enviado peticiones."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Episodios de lentitud o ausencia de respuesta válida."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Esperando la primera muestra externa de GitHub Actions."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Estado HTTP externo"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Estado actual"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "GitHub conserva la cola de mediciones cifrada fuera del alojamiento y la reenvía en lotes pequeños al recuperarse. Las alertas dependen de la configuración externa. No se determina la causa de la saturación con este monitor."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Incidencias observadas"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Intervalos de 5 minutos; huecos y pausas no son disponibilidad confirmada."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Los tiempos delimitan las observaciones, no la duración exacta de la caída ni su causa. Las muestras sin respuesta no se dibujan como latencia cero."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Media / P95"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Mediciones externas guardadas. Abrir esta pantalla no genera ninguna petición HTTP, auditoría ni chequeo intensivo."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Monitor disponible, pero sin mediciones externas recientes. No se han enviado peticiones."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Muestras"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "No hay evidencia reciente suficiente. La falta de muestras no demuestra una caída ni un servidor operativo."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "No hay incidencias en las muestras disponibles."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Prefijo alternativo para una segunda instalación independiente."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Primera observación"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Recuperación observada"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Respuestas HTTP 2xx entre muestras recibidas."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Rotar secreto"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Sin configurar"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Sin muestra externa reciente"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Sin respuesta"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Sin respuesta válida"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Tiempo HTTP"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Tiempo de respuesta HTTP y TTFB"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Tiempos acumulados desde el inicio de la petición."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Tramo observado"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Variable de GitHub Actions, solo para activar un destino autorizado."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Webhook HTTPS opcional para avisos de incidencia y recuperación."
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Última observación"
+msgstr ""
+
+#. External availability monitor (#3096)
+msgid "Última respuesta"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Invalid operation."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Another check is active. Retry later."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Invalid rules or sample. Check the paths, selectors and limits."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No active sample. Start a new check."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sample changed. Start a new check."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No saved sample."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market name"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sample paths (one per line)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected HTML language (e.g. es or es-ES)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Menu selector (e.g. #primary-menu or nav.main-nav)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Required menu paths (one per line)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Forbidden menu paths (one per line)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected menu text (optional)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected market marker selector (optional)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected market label text (optional)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market switcher selector (optional)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected switcher target paths (one per line)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Remove market"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Page"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Check"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "State"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Evidence"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Correct"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Warning"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Not evaluable"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "HTML"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Language"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Menu"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market selector"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Repeated observation (not a cache proof)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Stopped"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Complete"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Check interrupted. Saved results are retained."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Maximum 5 markets and 20 pages in total."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Declared HTML language"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Configured menu rules"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Configured market marker"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Switcher destinations in HTML"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Navigation signature comparison"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "HTTP response status"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Public HTTP request failed"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "HTML missing, truncated or unsupported"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "HTML could not be parsed"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "PHP DOM extension is unavailable"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Invalid site URL"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market, language and menu coherence"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Define the expected rules for each market and select representative public paths. No market is inferred from language. Opening this tab does not request public pages."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Use site-relative paths starting with /, without query strings. Menu paths match exactly or by descendant; switcher targets match exactly. Selectors accept a tag, #id, .class or tag.class. Missing expectations are not evaluable."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The sample checks server-rendered anonymous HTML, not JavaScript, visual layout or the entire catalogue. A repeated first page after other markets is only a consistency observation, not proof of cache isolation."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Suggested sample paths (not assigned to a market)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Add market"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Maximum 20 pages, 5 markets, one request at a time, at least one second between requests. Results are saved for one hour per administrator."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run sample"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Pause / resume"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Download JSON"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Coherence: technical contract"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The independent coherence module compares public anonymous HTML with explicit market rules. It uses safe same-site HTTP GET, no redirects, six-second timeout and a one MiB response limit. The browser requests one sample at a time; a site-wide lock and cooldown serialize probes. No automatic catalogue or menu modifications."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Evidence and limits"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The DOM parser checks the declared HTML language, scoped menu links and text, configured market marker and switcher targets. Cross-market switcher links are excluded from menu rules. A repeated observation compares navigation signatures, not cache internals or browser rendering. HTTP failures and missing rules do not certify correctness."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Security and storage"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "All actions require manage_options and a nonce. Only validated site-relative paths and limited selectors are accepted; no query strings, raw HTML or cookies are stored. Rules are stored per site and the current report expires after one hour per administrator. The JSON export uses the saved report without new requests."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Coherence: market, language and menu"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Open Coherence and add one profile per market. Enter the expected HTML language, menu selector, required and forbidden internal paths, optional market label and switcher destinations. Choose public sample pages; suggested paths are not automatically assigned to any market."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run and review"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run up to 20 pages across five markets. Pause, resume or stop after the current request. Inspect each check and its evidence, including candidate navigation selectors, missing paths and forbidden paths. Download the saved JSON. Opening the tab does not start the sample."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Interpretation"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Correct means the configured rule matched the observed HTML, not that every page or market is correct. Missing rules are not evaluable. Include switcher target pages in the sample to check their own HTML. Repeated observations may flag inconsistency, not prove a cache defect."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Coherence"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Coherence module is unavailable."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No public sample available."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Content type"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Homepage"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Post"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Product category"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Product"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sampled"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sample coverage by market"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No identifiable configured menu"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Native menu identity and labels"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected market menu"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Not sampled"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Discovered markets"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Configured menu items"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run an automatic sample of published content by configured market. No manual selectors or URLs are required. External products are excluded."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run automatic sample"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Up to 42 pages across six markets. The report shows the sampled types and gaps, the declared language, the expected menu and actual navigation evidence."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Checks compare public anonymous HTML with configured data, not a translation of the full text or visual browser rendering."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Advanced manual checks"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The automatic sample uses public post types, native menus and optional Core country metadata. It compares rendered native menu item IDs, labels and internal links against saved configuration; flags mixed markets and explicitly foreign target assignments. Missing menu identities are not evaluable. The bounded plan stores menu rules once; the existing safe HTTP probe runs sequentially. No full catalogue scan."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Open Coherence and click Run automatic sample. It selects published homepage, pages, posts, product categories and up to two non-external products per discovered market, up to 42 pages and six markets. Review the coverage and result totals; a zero means that type was not sampled. Advanced manual checks remain available."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Pause, resume or stop after the current request. Review each page and its detected menu, language and cross-market links. Download the JSON. Manual mode retains its 20-page limit. Opening the tab does not start the sample."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "The check failed but returned no source location."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Inspect this check and rerun the analysis."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "No findings in the checks implemented for this file."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Plugin installation or upgrade operation needs review."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Plugin activation must require an explicit user action."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Plugin deactivation must require an explicit user action."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Request input needs a verified nonce in its execution path."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Request handler needs an appropriate user permission check."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Request input needs contextual sanitization and validation."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "File upload requires validation and safe handling."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Uploaded temporary file path needs secure validation."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Dynamic CSS needs context-specific validation."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Output variable needs context-appropriate escaping."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "An early exit may bypass output buffer closure."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "SQL construction and prepared statements need review."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "AJAX handler may be missing nonce verification."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Direct-file access protection needs review."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "PHP syntax error."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Correct the PHP syntax and rerun the check."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Errors to fix"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "No confirmed errors in the implemented checks."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Warnings to review"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "No warnings detected."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Files without findings"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "No fully checked clean files yet."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Unchecked or incomplete"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "All inventoried files have been checked."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Inventory"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Line"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Recommended action:"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Errors detected"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Review required: warnings found"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Incomplete: not all files were checked"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Files analysed:"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Findings:"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Distinct rules:"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Security:"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "All rules with findings"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Detailed results by file (technical view)"
+msgstr ""
+
+#: taxocommerce-system-check.php:227
+msgid "Simulador de compra"
+msgstr ""
+
+#: taxocommerce-system-check.php:378
+msgid "El módulo de diagnóstico de compra no está disponible."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:21
+msgid "Las consultas HTTP están bloqueadas durante el ensayo local."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:158 includes/class-taxocommerce-system-check-checkout-rehearsal.php:346 includes/class-taxocommerce-system-check-checkout-rehearsal.php:352
+msgid "Zona, métodos y estimación de portes"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:160
+msgid "Producto virtual: no requiere envío. No se ha calculado una tarifa de transportista."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:165
+msgid "No se dispone del almacén nativo de zonas de envío."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:170
+msgid "No se puede consultar la configuración de zonas mediante la API disponible."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:176
+msgid "No se pudieron leer los métodos habilitados de la zona."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:226
+msgid "La zona del destino no tiene métodos de envío habilitados."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:227
+msgid "Zona y métodos leídos de WooCommerce. Solo se estiman costes nativos fijos inequívocos; las fórmulas, condiciones y transportistas externos requieren checkout real."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:251
+msgid "Configuración de métodos de pago"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:252
+msgid "Indicadores de activación y títulos guardados. No verifica disponibilidad para el cliente, credenciales, autorización ni cobro."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:253
+msgid "No se han encontrado métodos habilitados en el inventario parcial. Esto no demuestra que no haya pasarelas disponibles."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:259
+msgid "Preparación de la medición del embudo"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:261
+msgid "No se dispone de un adaptador de medición compatible. No se presupone que Analytics esté configurado."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:267
+msgid "Insights declara preparada la configuración del seguimiento. No acredita que el navegador genere eventos ni que Google los reciba."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:268
+msgid "El seguimiento de comercio electrónico de Insights está desactivado. No se ha verificado si otro proveedor realiza la medición."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:269
+msgid "No hay una etiqueta GA4 activa asociada al seguimiento."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:270
+msgid "Insights detecta seguimiento antiguo activo; existe riesgo de duplicidad."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:271
+msgid "El adaptador de medición no detecta WooCommerce."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:272
+msgid "El adaptador no permite acreditar la configuración actual."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:293 includes/class-taxocommerce-system-check-checkout-rehearsal.php:368
+msgid "Ensayo local"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:293
+msgid "WooCommerce o las API de países no están disponibles."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:318
+msgid "Destino de prueba"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:319
+msgid "Producto virtual: solo se comprueban los requisitos geográficos de facturación. No se valida una dirección postal real."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:320
+msgid "Se comprueban los campos geográficos de facturación y envío. No se valida una dirección postal real."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:326 includes/class-taxocommerce-system-check-checkout-rehearsal.php:334
+msgid "Cantidad y stock"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:326
+msgid "Selecciona un producto simple publicado. No se presupone una variación."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:335
+msgid "Cantidad contrastada con el stock y las restricciones almacenadas. No reserva unidades ni comprueba reservas concurrentes o filtros de compra."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:341 includes/class-taxocommerce-system-check-checkout-rehearsal.php:351
+msgid "Subtotal e impuestos estimados"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:342
+msgid "Estimación de una línea con el precio almacenado y las reglas fiscales nativas. Sin cupones, descuentos dinámicos, recargos ni exenciones de cliente. Cero tasas coincidentes requiere revisión, no implica error fiscal."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:346
+msgid "El destino no está habilitado para envío."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:351
+msgid "Completa un destino ficticio válido para calcular importes."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:353
+msgid "Producto virtual: no requiere envío."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:353
+msgid "Completa el destino antes de comprobar la zona y los métodos de envío."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:368
+msgid "No se pudo completar la lectura o el cálculo local. No se ejecutó el checkout."
+msgstr ""
+
+msgid "Diagnóstico no invasivo de compra"
+msgstr ""
+
+msgid "Motor de ensayo local de cesta"
+msgstr ""
+
+msgid "El motor de ensayo local no está cargado."
+msgstr ""
+
+msgid "Motor local y protección HTTP disponibles. No se han consultado productos, tarifas o pagos durante Autocheck."
+msgstr ""
+
+msgid "El módulo de diagnóstico de compra no está cargado."
+msgstr ""
+
+msgid "Motor local y acciones registrados. No se ha realizado ninguna compra ni verificado el embudo real."
+msgstr ""
+
+msgid "Simulador de compra: arquitectura"
+msgstr ""
+
+msgid "El diagnóstico y el ensayo local consultan las APIs de productos, países, impuestos y zonas de WooCommerce. No crean sesiones, carritos, pedidos, pagos ni eventos. La protección HTTP de WordPress se limita a la petición del ensayo; no es un aislamiento de todas las extensiones."
+msgstr ""
+
+msgid "Ejecución y exportación con manage_options y nonce; el único almacenamiento propio son dos informes temporales independientes por sitio y administrador. WooCommerce es opcional. No se consultan proveedores externos."
+msgstr ""
+
+msgid "Monitor externo: arquitectura y cobertura"
+msgstr ""
+
+msgid "Desde 0.2.49, el productor externo opcional registra observaciones HTTP y tiempos de respuesta. El endpoint firmado seo-system/v1/external-monitor recibe muestras autenticadas; conserva los registros anteriores y almacena el histórico nuevo en opciones UTC diarias acotadas sin autoload. La ingestión es idempotente."
+msgstr ""
+
+msgid "Carga y recuperación"
+msgstr ""
+
+msgid "El productor usa sondas secuenciales, límites, pausas ante fallos y reenvío acotado de muestras pendientes conservadas fuera del alojamiento. La vista de disponibilidad solo lee resultados guardados. No activa el monitor ni genera secretos al abrirla."
+msgstr ""
+
+msgid "Interpretación y seguridad"
+msgstr ""
+
+msgid "No publiques secretos HMAC ni detalles sensibles de las muestras. La disponibilidad observada, latencia y cobertura de 24 horas, 7 y 30 días describen las sondas registradas, no todos los visitantes ni todos los rastreadores. Contrasta errores HTTP con registros y pruebas reales antes de atribuirlos a saturación."
+msgstr ""
+
+msgid "Validación"
+msgstr ""
+
+msgid "tests/external-monitor-smoke.php comprueba el contrato firmado y la vista de solo lectura con datos sintéticos. Verifica por separado la configuración autorizada, recepción real, huecos, avisos y recuperación en cada instalación."
+msgstr ""
+
+msgid "Simulador de compra: diagnóstico inicial"
+msgstr ""
+
+msgid "En System Check > Simulador de compra, introduce el ID de un producto publicado o selecciona uno de los productos recientes. Ejecuta el diagnóstico o indica cantidad y destino ficticio mediante los países y provincias de WooCommerce y pulsa Ensayar cesta local."
+msgstr ""
+
+msgid "Resultados"
+msgstr ""
+
+msgid "Correcto acredita un requisito local; Revisar indica un requisito ausente o ambiguo; No ejecutado indica un paso aún no probado; No aplicable distingue requisitos que no afectan al producto; No configurado identifica una integración explícitamente desactivada. Los dos resultados conservan su propio JSON durante una hora."
+msgstr ""
+
+msgid "Importes estimados"
+msgstr ""
+
+msgid "El ensayo utiliza el precio almacenado, stock, impuestos nativos y costes de envío fijos sin condiciones. Los descuentos dinámicos, transportistas externos, tarifas condicionadas y disponibilidad real de pasarelas no se prueban."
+msgstr ""
+
+msgid "Sin impacto comercial"
+msgstr ""
+
+msgid "El motor no realiza cobros ni emite eventos de Analytics. Los eventos reales permanecen no ejecutados; la prueba integral requiere un entorno independiente con pasarelas y medición aisladas."
+msgstr ""
+
+msgid "Interpretar la disponibilidad y el rastreo"
+msgstr ""
+
+msgid "En Sistema, consulta Disponibilidad y rendimiento y elige una ventana de 24 horas, 7 o 30 días. Revisa cobertura, antigüedad, códigos HTTP, tiempos e incidencias observadas. Si no existen muestras suficientes, no interpretes un hueco como disponibilidad o caída demostrada."
+msgstr ""
+
+msgid "Buscadores e IA"
+msgstr ""
+
+msgid "Una sonda HTTP correcta no confirma acceso de Googlebot, Bingbot u OAI-SearchBot. Contrasta robots.txt, respuestas reales y registros disponibles para las URL públicas. No modifiques reglas de rastreo ni lances auditorías masivas solo por una muestra aislada."
+msgstr ""
+
+msgid "No hay una página pública y publicada configurada."
+msgstr ""
+
+msgid "Página publicada con bloque o shortcode nativo. No se ha abierto en un navegador."
+msgstr ""
+
+msgid "Página publicada sin contenido nativo detectable; revisa si utiliza una plantilla personalizada."
+msgstr ""
+
+msgid "Producto seleccionado"
+msgstr ""
+
+msgid "Introduce el ID de un producto para comprobar su configuración."
+msgstr ""
+
+msgid "El ID no corresponde a un producto público y publicado."
+msgstr ""
+
+msgid "No se pudo leer el producto con la API local."
+msgstr ""
+
+msgid "Producto simple con precio y stock configurados. No se ha añadido al carrito."
+msgstr ""
+
+msgid "Revisar tipo, precio, stock o envío. Un producto variable necesita seleccionar una variación en la prueba real."
+msgstr ""
+
+msgid "No se pudo completar la lectura local del producto."
+msgstr ""
+
+msgid "Datos logísticos del producto"
+msgstr ""
+
+msgid "Producto virtual: peso, dimensiones y clase de envío no son necesarios."
+msgstr ""
+
+msgid "Hay magnitudes no válidas en la ficha. Revisa los valores almacenados."
+msgstr ""
+
+msgid "Faltan magnitudes positivas. Solo son obligatorias si las exige el método de envío; no se acredita un error de compra."
+msgstr ""
+
+msgid "Peso y dimensiones informados; no se ha verificado que un transportista acepte el paquete."
+msgstr ""
+
+msgid "Archivos descargables"
+msgstr ""
+
+msgid "Hay archivos asociados. No se han abierto ni verificado permisos de descarga."
+msgstr ""
+
+msgid "No se acreditan archivos registrados; comprueba si la entrega se realiza mediante otro sistema."
+msgstr ""
+
+msgid "API local de productos y páginas disponible."
+msgstr ""
+
+msgid "WooCommerce no está disponible."
+msgstr ""
+
+msgid "Página de carrito"
+msgstr ""
+
+msgid "Página de finalizar compra"
+msgstr ""
+
+msgid "Asignación de páginas"
+msgstr ""
+
+msgid "Se comprueba que las páginas nativas están asignadas por separado."
+msgstr ""
+
+msgid "HTTPS configurado"
+msgstr ""
+
+msgid "Se comprueba la URL base, no el certificado ni la conexión real."
+msgstr ""
+
+msgid "Moneda configurada"
+msgstr ""
+
+msgid "Se lee la moneda; no se calculan importes ni impuestos."
+msgstr ""
+
+msgid "Política de acceso al checkout"
+msgstr ""
+
+msgid "Configuración observada. No se ha autenticado ni creado una cuenta."
+msgstr ""
+
+msgid "Mercados y envío configurados"
+msgstr ""
+
+msgid "Se leen los ajustes de la instalación; no se calculan zonas ni portes."
+msgstr ""
+
+msgid "Visitar tienda y medir session_start"
+msgstr ""
+
+msgid "Abrir ficha y medir view_item"
+msgstr ""
+
+msgid "Añadir al carrito y medir add_to_cart"
+msgstr ""
+
+msgid "Iniciar compra y medir begin_checkout"
+msgstr ""
+
+msgid "Calcular portes y medir add_shipping_info"
+msgstr ""
+
+msgid "Seleccionar pago y medir add_payment_info"
+msgstr ""
+
+msgid "Finalizar pedido y medir purchase"
+msgstr ""
+
+msgid "Aislamiento de estadísticas de prueba"
+msgstr ""
+
+msgid "No aplicable al producto virtual seleccionado. No se ha ejecutado ningún evento."
+msgstr ""
+
+msgid "No ejecutado: requiere una prueba integral aislada. No se ha creado ninguna sesión, pedido ni evento comercial."
+msgstr ""
+
+msgid "El motor de ensayo local no está disponible."
+msgstr ""
+
+msgid "No hay diagnóstico guardado. Ejecuta primero la comprobación."
+msgstr ""
+
+msgid "Diagnóstico de configuración y ensayo local de cesta. No se inicia un checkout real ni se emiten eventos analíticos. Los importes son estimaciones, no precios finales de compra."
+msgstr ""
+
+msgid "ID de producto (opcional)"
+msgstr ""
+
+msgid "Productos simples recientes (opcional)"
+msgstr ""
+
+msgid "Usar el ID introducido"
+msgstr ""
+
+msgid "Selector no disponible; introduce un ID de producto."
+msgstr ""
+
+msgid "Ejecutar diagnóstico"
+msgstr ""
+
+msgid "Ensayo local de cesta"
+msgstr ""
+
+msgid "Selecciona un producto simple e indica cantidad y un destino ficticio (sin nombre, correo ni dirección personal). No se crea un carrito real."
+msgstr ""
+
+msgid "Cantidad (1 a 10)"
+msgstr ""
+
+msgid "País"
+msgstr ""
+
+msgid "Seleccionar país"
+msgstr ""
+
+msgid "Provincia o estado"
+msgstr ""
+
+msgid "Seleccionar provincia o estado"
+msgstr ""
+
+msgid "Código postal ficticio"
+msgstr ""
+
+msgid "Localidad de prueba"
+msgstr ""
+
+msgid "Ensayar cesta local"
+msgstr ""
+
+msgid "Resultado del ensayo local de cesta"
+msgstr ""
+
+msgid "Resultado del diagnóstico de configuración"
+msgstr ""
+
+msgid "Revisar"
+msgstr ""
+
+msgid "No ejecutado"
+msgstr ""
+
+msgid "No aplicable"
+msgstr ""
+
+msgid "No configurado"
+msgstr ""
+
+msgid "Resultado y evidencia"
+msgstr ""
+
+msgid "Descargar diagnóstico JSON"
+msgstr ""
+
+msgid "Review a current storage analysis and confirm deletion first."
+msgstr ""
+
+msgid "Storage cleanup is already locked. Check that no cleanup request is running before clearing its lock."
+msgstr ""
+
+msgid "Unreferenced Auditor report"
+msgstr ""
+
+msgid "Historical import diagnostic log"
+msgstr ""
+
+msgid "Rotated WordPress log"
+msgstr ""
+
+msgid "Modified within 30 days"
+msgstr ""
+
+msgid "Protected or unknown purpose"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
+msgid "Skipped: changed or protected"
+msgstr ""
+
+msgid "Deletion failed"
+msgstr ""
+
+msgid "Storage cleanup"
+msgstr ""
+
+msgid "Inspect JSON, JSONL, CSV and logs in TaxoCommerce upload directories, WooCommerce logs and the top level of wp-content. Only known disposable files older than 30 days are eligible. Active reports, original CSVs, feeds, learning data, current logs and unknown files are protected."
+msgstr ""
+
+msgid "Multisite: storage analysis is read-only to protect shared files."
+msgstr ""
+
+msgid "Analyze storage"
+msgstr ""
+
+msgid "Cleanup results"
+msgstr ""
+
+msgid "Deleted: %1$d · Skipped: %2$d · Errors: %3$d · File space recovered: %4$s"
+msgstr ""
+
+msgid "Results"
+msgstr ""
+
+msgid "No current analysis. Run the check to review files; opening this page never scans or deletes them."
+msgstr ""
+
+msgid "Files reviewed: %1$d (%2$s) · Listed for deletion: %3$d (%4$s)"
+msgstr ""
+
+msgid "Protected files: %1$d (%2$s)"
+msgstr ""
+
+msgid "Partial coverage: the analysis is bounded by time, depth, entry and candidate limits. Only listed files can be deleted; repeat the analysis after cleanup."
+msgstr ""
+
+msgid "Recoverable in this list"
+msgstr ""
+
+msgid "Files proposed for deletion"
+msgstr ""
+
+msgid "No eligible files were found in the reviewed locations."
+msgstr ""
+
+msgid "I confirm permanent deletion of the listed files only."
+msgstr ""
+
+msgid "Delete listed files"
+msgstr ""
+
+msgid "Protected file sample"
+msgstr ""
+
+msgid "Storage analysis and protected cleanup routes available; no files scanned or deleted by Autocheck."
+msgstr ""
+
+msgid "Storage cleanup routes unavailable."
+msgstr ""
+
+msgid "Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed."
+msgstr ""
+
+msgid "A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only."
+msgstr ""
+
+msgid "Almacenamiento"
+msgstr ""
+
+msgid "Invalid rotation settings."
+msgstr ""
+
+msgid "Log rotation is locked by another request."
+msgstr ""
+
+msgid "Settings saved"
+msgstr ""
+
+msgid "Rotation disabled"
+msgstr ""
+
+msgid "Log rotated"
+msgstr ""
+
+msgid "Log below the size threshold"
+msgstr ""
+
+msgid "No current log file"
+msgstr ""
+
+msgid "Rotation blocked: log or private same-filesystem storage could not be verified."
+msgstr ""
+
+msgid "Automatic check not scheduled; manual check available."
+msgstr ""
+
+msgid "Debug log rotation"
+msgstr ""
+
+msgid "Rotate only the identified WordPress debug log. Check hourly and move an oversized log into private same-filesystem storage. PHP starts a new log on its next write. No change to debug settings. Retained copies still occupy disk space; zero copies discards the old log. The host may clear temporary storage."
+msgstr ""
+
+msgid "Enable automatic log rotation"
+msgstr ""
+
+msgid "Maximum log size"
+msgstr ""
+
+msgid "Historical copies to keep"
+msgstr ""
+
+msgid "Save rotation settings"
+msgstr ""
+
+msgid "Check and rotate now"
+msgstr ""
+
+msgid "Rotated: %1$s · Archive space recovered: %2$s · Errors: %3$d"
+msgstr ""
+
+msgid "Log rotation hooks available; no logs rotated by Autocheck."
+msgstr ""
+
+msgid "Log rotation hooks unavailable."
+msgstr ""
+
+msgid "Log rotation is off by default. In Storage enable it, choose 5, 10, 25 or 50 MiB and 0, 1, 3, 5 or 10 archives. Save settings, then check manually or hourly via WP-Cron. Only the known site debug log is moved; shared logs and multisite are excluded. Private same-device temporary storage must be available. Zero archives deletes historical content; retained copies still use space. Deactivation disables rotation."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:605
+msgid "Referenced"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:606
+msgid "Possible references"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:607
+msgid "Tests only"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:608
+msgid "Existence checks only"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:609
+msgid "No references found"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:636
+msgid "No analysis has been run."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:639
+msgid "Declarations"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:639
+msgid "References"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:644
+#, php-format
+msgid "%1$s: %2$d / %3$d. Files: %4$d. Symbols: %5$d. Omissions: %6$d."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:669
+msgid "Another analysis request is running. Reload to continue."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:699
+msgid "Unable to save or complete the analysis. Reload to review the last saved state."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:734
+msgid "Unused code"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:734
+msgid "Find functions and methods of active TaxoCommerce plugins. Search references in WordPress core, active plugins, must-use plugins and the active and parent themes. Inactive plugins are not scanned. Core is not required."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:735
+msgid "Read-only, manual analysis in browser-driven batches. No cron, no code execution or deletion. Keep this tab open; reopen it to continue a saved running analysis."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:736
+msgid "Speed"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:741
+msgid "Start analysis"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:742
+msgid "Pause"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:746
+msgid "JavaScript is required for the manual batch analysis."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:757
+msgid "No detected reference is not proof of dead code. Dynamic calls, public APIs, snippets stored in the database, unscanned files and external consumers require manual verification. Counts are static reference locations, not executions."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:759
+msgid "Partial coverage: some files or symbols were omitted. Do not remove code on the basis of this report alone."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:766
+msgid "Analysis coverage"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:768
+#, php-format
+msgid "Declaration files: %1$d / %2$d. Reference files: %3$d / %4$d."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:772
+msgid "Active"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:772
+msgid "Inactive"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:783
+msgid "Candidates for review"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:783
+msgid "All symbols"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:799
+msgid "Symbol"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:818
+msgid "Previous"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php:821
+msgid "Next"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-user-guide.php:21 includes/class-taxocommerce-system-check-user-guide.php:139
+msgid "Reports are private to the administrator and site, expire after 24 hours, and contain relative source locations and counts, not source text. Download JSON for review."
+msgstr ""
+
+#: includes/system-check/seo-system-diagnostics-reporting.php
+msgid "Reports are sent only on explicit request; sending a report does not start another check."
+msgstr ""
+
+#: includes/system-check/seo-system-diagnostics-reporting.php
+msgid "Manual diagnostic email is not authorized."
+msgstr ""
+
+#: includes/system-check/seo-core-validation.php
+msgid "Manual diagnostic email authorized."
+msgstr ""
+
+#: includes/system-check/seo-core-validation.php
+msgid "Manual diagnostic email authorization disabled."
+msgstr ""
+
+#: includes/system-check/seo-core-validation.php
+msgid "Allow manual diagnostic email to the site administrator."
+msgstr ""
+
+#: includes/system-check/seo-core-validation.php
+msgid "Manual diagnostic email"
+msgstr ""
+
+#: includes/system-check/seo-core-validation.php
+msgid "Send saved report now"
+msgstr ""
+
+#: includes/system-check/seo-core-validation.php
+msgid "Historical post-release check"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-auto-test.php
+msgid "HTTP audit callbacks"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-auto-test.php
+msgid "An automatic HTTP watchdog is unexpectedly registered."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-auto-test.php
+msgid "HTTP callbacks are registered; jobs require an explicit start or resume."
+msgstr ""
+
+#: includes/system-check/seo-system-server-status.php
+msgid "Run the external collector manually from GitHub Actions. No periodic measurements are scheduled."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-user-guide.php
+msgid "Results and state are stored in the existing HTTP audit inventory. Interrupted jobs require manual resumption; no permanent watchdog is scheduled."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php
+#. translators: %1$d: number of inactive plugins excluded from the scan.
+msgid "Inactive plugins excluded: %1$d."
 msgstr ""

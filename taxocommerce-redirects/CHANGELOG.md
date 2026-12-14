@@ -1,3 +1,14 @@
+## [0.1.27] — 2026-12-03 — Traducciones administrativas (#3227)
+
+- Incorpora 16 claves gettext por idioma (80 entradas ES/EN/FR/DE/NL) para el control del motor, avisos, consolidación de cadenas, confirmaciones y Autocheck. Conserva las 217 claves anteriores, recompila los cinco MO y amplía la regresión POT/PO/MO. 233 claves por idioma, sin entradas vacías. Sin cambios en comportamiento, reglas, permisos ni datos.
+- Alinea el nombre del readme con la cabecera Pro existente (Plugin Check).
+
+## [0.1.25] — 2026-11-30 — Traducciones administrativas del chequeo de código (#3117)
+
+- Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 144 anteriores; 217 claves de interfaz por idioma.
+- Completa avisos, etiquetas, botones y recomendaciones del Code Check y cabecera mediante catálogos autónomos. Regenera los cinco MO y refuerza la regresión POT/PO/MO.
+- Sin cambios en redirecciones, asistente de borrado, datos ni otros plugins.
+
 ## [0.1.24] — 2026-11-14 — Informes de Autocheck homogéneos (#2682)
 
 - Informes funcionales de Redirects, Insights y Logistics con estructura común a Import-Export: versión, fecha UTC, duración, WordPress, PHP, resúmenes, grupos, estado, etiqueta, mensaje y tiempo por prueba.

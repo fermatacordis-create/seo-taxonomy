@@ -74,6 +74,10 @@ function set_transient( $key, $value, $expiration ) {
     return true;
 }
 define( 'HOUR_IN_SECONDS', 3600 );
+define( 'DAY_IN_SECONDS', 86400 );
+function seo_server_status_monitor_summary( $rows, $seconds, $now ) { return array( 'fresh' => false ); }
+function seo_server_status_monitor_raw_for_range( $range ) { return array(); }
+add_action( 'rest_api_init', 'seo_server_status_register_external_monitor_route' );
 function wp_schedule_event() { ++$GLOBALS['tcs_mutations']; throw new RuntimeException( 'Cron writes prohibited.' ); }
 function tcs_smoke_expect( $condition, $message ) {
     if ( ! $condition ) { fwrite( STDERR, $message . "\n" ); exit( 1 ); }
@@ -83,6 +87,10 @@ require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-url
 require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-auto-test.php';
 require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-user-guide.php';
 
+require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-storage.php';
+TaxoCommerce_System_Check_Storage::boot();
+require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-log-rotation.php';
+TaxoCommerce_System_Check_Log_Rotation::boot();
 TaxoCommerce_System_Check_URL_Audit::register_hooks();
 add_action( 'admin_menu', 'taxocommerce_system_check_register_menu' );
 add_action( 'admin_post_taxocommerce_system_check_modules_json', 'taxocommerce_system_check_modules_json' );
@@ -91,10 +99,12 @@ tcs_smoke_expect( isset( $rows['coverage'] ) && $rows['coverage']['executed'] + 
 tcs_smoke_expect( $rows['totals']['skip'] >= 1, 'Absent historical server snapshots are not a passed test.' );
 $indexed = array();
 foreach ( $rows['rows'] as $row ) { $indexed[$row['id']] = $row; }
+tcs_smoke_expect( 'skip' === $indexed['external_monitor']['status'], 'Unconfigured external monitor must be skipped, not passed.' );
 tcs_smoke_expect( 'skip' === $indexed['server_snapshot']['status'], 'Missing server snapshot must be skipped.' );
 tcs_smoke_expect( 'pass' === $indexed['report_json']['status'], 'Actual JSON exporter and serialization must work.' );
 tcs_smoke_expect( 'pass' === $indexed['native_php']['status'] && $indexed['native_php']['evidence']['checks'] >= 10, 'Native PHP result data must be validated, not merely checked for class existence.' );
-tcs_smoke_expect( 'pass' === $indexed['modules']['status'] && 'pass' === $indexed['url_hooks']['status'], 'Modules and HTTP schedule callbacks must be checked.' );
+tcs_smoke_expect( 'pass' === $indexed['modules']['status'] && 'pass' === $indexed['url_hooks']['status'], 'Modules and manually initiated HTTP callbacks must be checked.' );
+tcs_smoke_expect( false === has_action( TaxoCommerce_System_Check_URL_Audit::RESUME_HOOK ), 'Permanent watchdog must not be registered.' );
 $GLOBALS['tcs_server_snapshot'] = array(
     'generated_at' => time(),
     'checks' => array(
@@ -177,6 +187,31 @@ tcs_smoke_expect( $GLOBALS['tcs_mutations'] === 0, 'No test may send mail, modif
 // i18n regression: key administrative controls must be available in all five
 // native WordPress locales, not just in a partial POT.
 $tcs_required_i18n = array(
+    'Unused code',
+    'Candidates for review',
+    'No references found',
+    'Existence checks only',
+    'Analysis coverage',
+    'Start analysis',
+    'Storage cleanup',
+    'Analyze storage',
+    'Debug log rotation',
+    'Enable automatic log rotation',
+    'Check and rotate now',
+    'Delete listed files',
+    'I confirm permanent deletion of the listed files only.',
+    'Simulador de compra',
+    'Zona, métodos y estimación de portes',
+    'Configuración de métodos de pago',
+    'Preparación de la medición del embudo',
+    'Subtotal e impuestos estimados',
+    'No se pudo completar la lectura o el cálculo local. No se ejecutó el checkout.',
+    'The check failed but returned no source location.',
+    'Recommended action:',
+    'Errors to fix',
+    'Warnings to review',
+    'No findings in the checks implemented for this file.',
+    'Detailed results by file (technical view)',
     'Estado del sistema',
     'Tablas más grandes',
     'Motor original no disponible.',
@@ -233,6 +268,18 @@ function tcs_i18n_parse_message( $block ) {
     }
     return $values;
 }
+$tcs_pot = file_get_contents( dirname( __DIR__ ) . '/languages/taxocommerce-system-check.pot' );
+tcs_smoke_expect( false !== $tcs_pot, 'Missing POT template.' );
+$tcs_pot_keys = array();
+foreach ( preg_split( '/\R\s*\R/u', $tcs_pot ) as $tcs_block ) {
+    $tcs_entry = tcs_i18n_parse_message( $tcs_block );
+    if ( null === $tcs_entry['msgid'] ) {
+        continue;
+    }
+    tcs_smoke_expect( ! array_key_exists( $tcs_entry['msgid'], $tcs_pot_keys ), 'Duplicate POT msgid.' );
+    $tcs_pot_keys[ $tcs_entry['msgid'] ] = true;
+}
+tcs_smoke_expect( count( $tcs_pot_keys ) >= 780, 'Purchase simulator translations missing from POT.' );
 $tcs_expected_locales = array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' );
 foreach ( $tcs_expected_locales as $tcs_locale ) {
     $tcs_prefix = dirname( __DIR__ ) . '/languages/taxocommerce-system-check-' . $tcs_locale;
@@ -250,7 +297,8 @@ foreach ( $tcs_expected_locales as $tcs_locale ) {
         tcs_smoke_expect( ! array_key_exists( $tcs_entry['msgid'], $tcs_pairs ), 'Duplicate msgid in ' . $tcs_locale );
         $tcs_pairs[ $tcs_entry['msgid'] ] = $tcs_entry['msgstr'];
     }
-    tcs_smoke_expect( count( $tcs_pairs ) >= 421, 'Translation catalog regressed below original 420 strings in ' . $tcs_locale );
+    tcs_smoke_expect( count( $tcs_pairs ) >= 780, 'Translation catalog regressed below 779 strings in ' . $tcs_locale );
+    tcs_smoke_expect( ! array_diff_key( $tcs_pairs, $tcs_pot_keys ) && ! array_diff_key( $tcs_pot_keys, $tcs_pairs ), 'POT/PO keys differ in ' . $tcs_locale );
     $tcs_header = unpack( 'Vmagic/Vrevision/Vcount/Vorig/Vtrans/Vhashsize/Vhash', substr( $tcs_bytes, 0, 28 ) );
     tcs_smoke_expect( 0x950412de === $tcs_header['magic'] && count( $tcs_pairs ) === $tcs_header['count'], 'Invalid gettext MO header/count for ' . $tcs_locale );
     tcs_smoke_expect( $tcs_header['orig'] + $tcs_header['count'] * 8 <= strlen( $tcs_bytes ), 'Invalid MO source index for ' . $tcs_locale );
@@ -267,25 +315,18 @@ foreach ( $tcs_expected_locales as $tcs_locale ) {
     }
 }
 // Checkout must never receive early gettext notices from System Check's
-// optional Core metadata. The registry must be deferred beyond plugins_loaded.
+// optional Core metadata. The registry must use static, language-neutral data.
 $tcs_system_entry = file_get_contents( dirname( __DIR__ ) . '/taxocommerce-system-check.php' );
 $tcs_registry_start = strpos( $tcs_system_entry, 'function taxocommerce_system_check_register_with_core( $core ) {' );
 $tcs_registry_end = strpos( $tcs_system_entry, 'function taxocommerce_system_check_register_menu()', $tcs_registry_start );
 tcs_smoke_expect( false !== $tcs_registry_start && false !== $tcs_registry_end, 'System Check Core registry missing.' );
 $tcs_registry = substr( $tcs_system_entry, $tcs_registry_start, $tcs_registry_end - $tcs_registry_start );
-$tcs_defer = strpos( $tcs_registry, "if ( ! did_action( 'init' ) ) {" );
-$tcs_init_hook = strpos( $tcs_registry, 'static function () use ( $core ) {' );
-$tcs_early_return = strpos( $tcs_registry, 'return;', $tcs_init_hook );
-$tcs_gettext = strpos( $tcs_registry, "__( 'System diagnostics, plugin checks and reports.', 'taxocommerce-system-check' )" );
 tcs_smoke_expect(
-    false !== $tcs_defer && false !== $tcs_init_hook && false !== $tcs_early_return && false !== $tcs_gettext
-        && $tcs_defer < $tcs_init_hook && $tcs_init_hook < $tcs_early_return && $tcs_early_return < $tcs_gettext,
-    'Core metadata must wait for init before using gettext (WooCommerce AJAX JSON must remain clean).'
-);
-tcs_smoke_expect(
-    false !== strpos( $tcs_registry, 'taxocommerce_system_check_register_with_core( $core );' )
+    false === strpos( $tcs_registry, '__(' )
+        && false === strpos( $tcs_registry, "add_action( 'init'" )
+        && false !== strpos( $tcs_registry, "'description' => 'System diagnostics, plugin checks and reports.'" )
         && false !== strpos( $tcs_registry, '$core->register_module(' ),
-    'Deferring gettext must keep the Core registry functional.'
+    'Technical Core registration must not request gettext or enqueue a deferred registration.'
 );
 
 echo "System Check Auto Test and User/Technical Guide: OK\n";

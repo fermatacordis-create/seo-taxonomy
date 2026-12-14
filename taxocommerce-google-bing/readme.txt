@@ -2,15 +2,20 @@
 Contributors: davidperezmartorell
 Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.74
+Stable tag: 1.1.110
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 External connections, manual provider data downloads, and market intelligence for WooCommerce.
 
 == Description ==
+
+= ChatGPT Search referral traffic =
+The ChatGPT Search tab reports GA4-attributed sessions, users, engaged sessions, pageviews and landing pages for completed periods. It uses the existing Google Analytics 4 connection. Organic ChatGPT queries, impressions, recommendation clicks and CTR are not available through a public publisher API; the tab does not claim otherwise. Manual updates only.
+
+
 
 TaxoCommerce Insights keeps external service connections and manual data downloads in one place.
 
@@ -61,6 +66,119 @@ Only previously saved local information may be available. Live Google/Bing metri
 It is the continued plugin under the historical slug taxocommerce-google-bing, renamed to Insights and focused on unified connections and provider data downloads.
 
 == Changelog ==
+
+= 1.1.110 =
+* Second cleanup 2/5 (#3495): remove nine unused legacy report functions and private Trends helpers (333 definition lines), including the exclusive market-report helper chain. Stop loading the former market module and retain an inert file to overwrite installed historical copies through selective delivery. Keep all current report builders and stored JSON, active Trends RSS/explore, connections and stable legacy provider aliases. Verify the family source references, current Insights AJAX/JSON contracts and Trends rendering/parser. No external requests, scheduling, credentials, data or business-rule changes.
+* Resolve the official Plugin Check placeholder-count warning by binding the same 27 consent-ledger values explicitly in the existing atomic three-row insert; retain duplicate protection and all consent semantics. Run the ledger regression in selective CI.
+
+= 1.1.109 =
+* Non-blocking cookie choices: immediate dismissal, a separate pending cookie, bounded asynchronous retries and no forced reload on initial acceptance or rejection. Durable SQL evidence is idempotent and existing evidence is preserved. Canonical GA4/Clarity tags can start after confirmation on the same page. Withdrawal of previously running tracking may reload a clean document. Mobile buttons have equal prominence and improved contrast. (#3409)
+
+= 1.1.108 =
+* Complete all 212 previously empty PO entries, add 54 administrative and manual gettext keys per locale (270 additional entries), and rebuild all five MO files. 895 keys per locale (ES, EN, FR, DE, NL), no empty entries. Preserve all prior translated values, extend catalog regression, and keep report logic, connections and data unchanged. Issue #3053.
+
+= 1.1.107 =
+* Complete 21 existing administrative gettext keys per locale (105 translations in ES, EN, FR, DE and NL): diagnostics, connection notices, competition, trends and report instructions. Preserve previously translated values, rebuild native MO files and extend the administrator i18n regression. Of 841 catalog keys per locale, 44/42/42/42/42 entries remain untranslated. No report, connection, settings or data changes. Issue #3053.
+
+= 1.1.106 =
+* Add on-demand GA4 navigation and outbound click reporting, with previous-period comparison and explicit data limits (#3158).
+
+
+
+= 1.1.105 =
+* Document individual Indicators calendar history, saved ChatGPT JSON and compatible historical windows in the integrated user and technical manuals and README. Clarify dates, comparison bases, unknown values, coverage and tests. Link issues #3152, #3153 and evaluation #3155 to PRs #3133 and #3138. Documentation only; no report calculation, provider request or schema changes.
+
+= 1.1.104 =
+* Reuse existing complete calendar weeks and months in Indicators for chronological comparisons against each prior block and the historical mean, with coverage and monthly per-day normalization. ChatGPT Search uses only exact 28-day saved same-connection windows. Missing data remains unavailable; no additional provider requests or storage. Integrate PR #3138 without replacing specialist context consolidation in 1.1.103.
+
+= 1.1.103 =
+* Consolidate compatible Catalog, Trends, Competition and Supplier observations with explicit source identity, age and coverage. (#3134)
+
+= 1.1.102 =
+* Add a protected JSON download to ChatGPT Search for the existing saved GA4 referral report. Export exact saved comparison periods and download timestamp, attribution, current/previous metrics and bounded landing pages; omit connection signatures and URL parameters. Unavailable organic and ecommerce attribution metrics stay null. No new API calls or storage writes on export. Extend the offline ChatGPT regression.
+
+= 1.1.101 =
+* Verify actual PHP ecommerce event construction and emitted JavaScript in an offline fixture with a local intercepted gtag receiver. Route events only to the configured GA4 measurement ID; capture hidden single-rate and multiple-package shipping fields in classic checkout. Preserve consent/admin gating and distinguish session-scoped duplicate prevention from actual delivery. No live orders, payment, network calls or commercial analytics in the fixture. Checkout Blocks, real browser and Google receipt remain unverified. Issue #3092, refs #3070.
+
+= 1.1.100 =
+* Consolidation: avoid unused commercial processing in Summary, and reuse only compatible GA4 evidence and exact calendar GSC reads. (#3119)
+
+= 1.1.99 =
+* Structured source diagnostics and shared quality evidence; preserve independent source windows and legacy exports. (#3114)
+
+= 1.1.98 =
+* Structured current supplier inventory report with optional local source and preserved legacy adapter. (#3110)
+
+= 1.1.97 =
+* Consolidate Competition evidence and avoid unused source processing. (#3106)
+
+= 1.1.96 =
+* Structured Trends report with independent source evidence and scoped local processing. (#3101)
+
+= 1.1.95 =
+* Separate Catalog evidence from commercial scoring and reuse a single query/URL sample across its aggregators. (#3098)
+
+= 1.1.94 =
+* Separate Search Console evidence from legacy strategy and historical processing. (#3090)
+
+= 1.1.93 =
+* Separate Structure evidence collection and presentation; support standard WooCommerce categories. (#3088)
+
+= 1.1.92 =
+* Complete 37 administrator-facing gettext keys in ES/EN/FR/DE/NL (185 entries since 1.1.88): catalog demand, OAuth authorization, recovery instructions, technical manuals, Search Console synchronization and diagnostic messages, and Trends radar guidance. Preserve all previous translations and concurrent report improvements (#3075, #3077, #3080, #3084). Rebuild PO/MO and extend catalog regression. Coverage: 776/841 es_ES and 778/841 in each of en_US, fr_FR, de_DE and nl_NL; hardcoded UI is not included in this metric.
+
+= 1.1.91 =
+* Consolidate report execution and add an additive, versioned JSON evidence contract for new reports. (#3084)
+
+= 1.1.90 =
+* Normalize metric comparisons and missing/zero observations without repeating source collection. (#3080)
+
+= 1.1.89 =
+* Isolate native report execution from the historical dispatcher; retain stored reports and legacy export contracts. (#3077)
+
+= 1.1.88 =
+* Complete 30 additional administrator-facing gettext keys in ES/EN/FR/DE/NL (150 entries) for Trends charts and manual searches, Merchant benchmarks, Search Console coverage and partial-data warnings, and the market-opportunity radar. Preserve all previous translations, provider requests, calculations and data. Rebuild the five MO catalogs and extend catalog regression tests. Coverage: 739/841 es_ES, 741/841 in each of en_US, fr_FR, de_DE and nl_NL.
+* Content evidence: bounded structured export, observed local URL metrics and queries, no strategic instructions or additional provider requests. (#3075)
+
+= 1.1.87 =
+* Complete 20 additional technical manual gettext keys in ES/EN/FR/DE/NL (100 entries), covering connections, credentials, security, data storage, report snapshots, permissions and troubleshooting. Preserve previous translations and code behavior; regenerate the five MO catalogs and extend the catalog regression. Coverage: 709/841 es_ES, 711/841 in each of en_US, fr_FR, de_DE and nl_NL.
+
+= 1.1.86 =
+* Make the 23 user/technical manual index labels and 11 report names translatable through gettext, keeping their anchor IDs, order and read-only rendering unchanged. Add 24 keys and fill the existing Google Trends label in five locales (125 entries), preserve previous translations and rebuild PO/MO/POT. Coverage: 689/841 es_ES, 691/841 in each of en_US, fr_FR, de_DE and nl_NL. Extend offline rendering and catalog regressions. Older pre/post Auto Test instructions remain unchanged pending separate accuracy review.
+
+= 1.1.85 =
+* Complete 24 additional user-guide gettext keys in ES/EN/FR/DE/NL (120 entries): connection setup, metric interpretation, date ranges, downloads and JSON exports. Preserve all previous translations, stored data and behavior; rebuild the five MO catalogs and extend the i18n smoke test. Catalog coverage: 664/817 in es_ES and 666/817 in each of en_US, fr_FR, de_DE and nl_NL.
+
+= 1.1.84 =
+* Complete 48 additional gettext keys in ES/EN/FR/DE/NL (240 entries), covering Analyst report descriptions, evidence and conversion notices, provider connection guidance and the self-check legend. Preserve existing translations, report calculations, stored data and configuration. Rebuild and verify the five PO/MO pairs and extend the i18n regression. The current catalog covers 640/817 keys in es_ES and 642/817 in each of the other four locales.
+
+= 1.1.83 =
+* Correct editorial demand and strategy scores when previous measurements or position are unavailable. Preserve measured zero and null distinctly. (#3045)
+* Complete 412 previously empty gettext entries across five locales, including the plugin header description, manual navigation, section titles, table labels, configuration and troubleshooting descriptions. Retain all existing translations and technical identifiers. Rebuild and validate the five independent MO catalogs and extend the i18n regression. Each catalog now covers 592 (es_ES) or 594 (en_US, fr_FR, de_DE, nl_NL) of 817 extracted keys. No report, configuration, data or functional changes.
+
+= 1.1.82 =
+* Read current user-configured Connections for Bing, Search Console and GA4; reuse connection-matched individual reports; remove fixed store identity, market and competitor defaults. Preserve the merged report-consistency and trend-evidence improvements. Issue #3034.
+
+= 1.1.81 =
+* Prevent false accelerations from partial history or absent query rows; limit catalog enrichment and reuse trend evidence. (#3041)
+
+= 1.1.80 =
+* Reuse data in report blocks, generate a single consistent action plan for both JSON sections and preserve unavailable values as null. Keep existing pacing and legacy exports. (#3039)
+
+= 1.1.79 =
+* Reuse GA4 and Bing reports for local quality evidence; distinguish unavailable metrics, suppress incomplete Search Console comparisons and fix executable action contracts. No additional provider requests or new processes. (#3036)
+
+= 1.1.78 =
+* ChatGPT Search referral reporting using existing GA4 data; no new OpenAI connection.
+
+= 1.1.77 =
+* Localize 251 previously empty translation entries covering Google Trends, market radar, administrative permissions and report interface labels across es_ES, en_US, fr_FR, de_DE and nl_NL. Retain existing nonempty translations, rebuild five compiled MO catalogs, extend the locale smoke test and preserve all reporting behavior and data. No production deployment.
+
+= 1.1.76 =
+* Localize 60 previously untranslated demand, catalog coverage and market opportunity report interface strings in es_ES, en_US, fr_FR, de_DE and nl_NL. Rebuild and verify all five compiled MO catalogs; extend the existing translation regression. Preserve gettext keys, existing translations, generated content, analytics and business data. No production deployment.
+
+= 1.1.75 =
+* Localize 65 previously untranslated Search Console administration strings in es_ES, en_US, fr_FR, de_DE and nl_NL: permissions, OAuth setup, property selection, synchronization, reporting filters and data lab controls. Rebuild all five compiled MO catalogs and verify representative translations. Preserve existing gettext keys, existing translations, report calculations, connections, credentials and data. No production deployment.
 
 = 1.1.72 =
 * Translate ten Google Trends interface strings into five languages, retaining existing behavior.

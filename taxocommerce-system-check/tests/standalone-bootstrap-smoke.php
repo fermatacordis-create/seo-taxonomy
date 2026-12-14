@@ -52,3 +52,55 @@ foreach ( $checks as $name => $ok ) {
     echo 'PASS: ' . $name . "\n";
 }
 echo "System Check standalone/bootstrap regression passed.\n";
+
+// Exercise checkout preflight in an isolated PHP process.
+$checkout_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/checkout-preflight-smoke.php' ), $checkout_status );
+if ( 0 !== $checkout_status ) exit( $checkout_status );
+
+$rehearsal_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/checkout-rehearsal-smoke.php' ), $rehearsal_status );
+if ( 0 !== $rehearsal_status ) exit( $rehearsal_status );
+
+$coherence_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/coherence-auto-smoke.php' ), $coherence_status );
+if ( 0 !== $coherence_status ) exit( $coherence_status );
+
+$coherence_recovery_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/coherence-recovery-smoke.php' ), $coherence_recovery_status );
+if ( 0 !== $coherence_recovery_status ) exit( $coherence_recovery_status );
+
+$coherence_browser_status = 1;
+passthru( 'node ' . escapeshellarg( __DIR__ . '/coherence-recovery-browser-smoke.js' ), $coherence_browser_status );
+if ( 0 !== $coherence_browser_status ) exit( $coherence_browser_status );
+
+$storage_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/storage-cleanup-smoke.php' ), $storage_status );
+if ( 0 !== $storage_status ) exit( $storage_status );
+
+$rotation_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/log-rotation-smoke.php' ), $rotation_status );
+if ( 0 !== $rotation_status ) exit( $rotation_status );
+
+$unused_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/unused-code-smoke.php' ), $unused_status );
+if ( 0 !== $unused_status ) exit( $unused_status );
+
+$unused_i18n_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/unused-code-i18n-smoke.php' ), $unused_i18n_status );
+if ( 0 !== $unused_i18n_status ) exit( $unused_i18n_status );
+
+// Exercise the plugin's own functionality and code-check engines as well.
+foreach ( array( 'manual-policy-smoke.php', 'auto-test-guide-smoke.php', 'code-check-smoke.php' ) as $tcs_test ) {
+    $tcs_status = 1;
+    passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/' . $tcs_test ), $tcs_status );
+    if ( 0 !== $tcs_status ) {
+        exit( $tcs_status );
+    }
+}
+
+foreach ( array( 'semantic-index-smoke.php', 'mysql-snapshot-smoke.php' ) as $tcs_test ) {
+    $tcs_status = 1;
+    passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/' . $tcs_test ), $tcs_status );
+    if ( 0 !== $tcs_status ) exit( $tcs_status );
+}

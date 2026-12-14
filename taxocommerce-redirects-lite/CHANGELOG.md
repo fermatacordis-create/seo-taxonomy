@@ -1,0 +1,24 @@
+## [0.1.2] — 2026-12-03 — Internacionalización (#3209)
+
+- 47 cadenas gettext por idioma (235 traducciones ES/EN/FR/DE/NL): botones, validación, avisos, importación JSON y descripción del plugin.
+- Carga nativa por idioma del administrador, prioridad de paquetes oficiales y respaldo de variantes regionales. Regresión de POT/PO/MO y selección de locale.
+- Sin cambios en el motor, reglas, tablas ni datos. Solo edición Lite.
+- Validación de capacidad y nonce en el punto de entrada de la importación; justificación específica de escrituras sin caché y sección Installation estándar (avisos de Plugin Check del código existente).
+
+## [0.1.1] — 2026-12-03 — Corrección de activación (#3201)
+
+- Corrige un paréntesis sin cerrar en la validación JSON que provocaba un error de análisis PHP e impedía activar Redirects Lite.
+- Sin cambios de almacenamiento, reglas 301/302, configuraciones ni datos.
+
+# CHANGELOG — TaxoCommerce Redirects Lite
+
+## [0.1.0] — 2026-12-03 — Primera edición Lite y paquete de distribución (#3189, #3196)
+
+- Edición gratuita e independiente del gestor de redirecciones 301/302.
+- Creación, modificación y eliminación de reglas; comprobaciones de origen y destino, duplicados, cadenas y ciclos.
+- Importación y exportación JSON de reglas, sin datos de actividad.
+- Menú principal propio de WordPress «Redirects Lite», fuera de los menús de TaxoCommerce Core.
+- Tabla de reglas y opciones independientes de Redirects Pro, sin migrar ni alterar los datos existentes.
+- Lite no registra hits, últimas visitas ni estadísticas de tráfico.
+- Completa los metadatos de WordPress.org, `readme.txt` y el historial de la edición; evita el bloqueo del selector de paquetes de despliegue.
+- Pendiente de validación funcional en WordPress y Plugin Check oficial antes de publicación.

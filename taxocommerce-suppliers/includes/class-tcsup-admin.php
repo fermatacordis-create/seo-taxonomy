@@ -32,6 +32,84 @@ final class TCSUP_Admin {
 		TCSUP_History_Transfer::boot();
 		TCSUP_Profiles::boot();
 		TCSUP_Profiles_Transfer::boot();
+		TCSUP_URL_Sync::boot();
+		add_action( 'wp_ajax_tcsup_inventory_export', array( __CLASS__, 'inventory_export_batch' ) );
+		TCSUP_Inventory_Export::boot();
+		TCSUP_Inventory_Acceptance::boot();
+		TCSUP_Price_Preview::boot();
+	}
+
+	/** Retain the bounded read-only AJAX API; the persistent worker shares its query. */
+	public static function inventory_export_batch() {
+		if ( ! current_user_can( self::capability() ) ) {
+			wp_send_json_error( array(), 403 );
+		}
+		check_ajax_referer( 'tcsup_inventory_export' );
+		foreach ( array( 'supplier', 'selection', 'country', 's', 'cursor', 'linked', 'batch_size' ) as $key ) {
+			if ( isset( $_POST[ $key ] ) && ! is_string( $_POST[ $key ] ) ) {
+				wp_send_json_error( array(), 400 );
+			}
+		}
+		$filters = self::inventory_export_filters();
+		$cursor = isset( $_POST['cursor'] ) ? absint( $_POST['cursor'] ) : 0;
+		$linked = isset( $_POST['linked'] ) ? absint( $_POST['linked'] ) : 0;
+		$limit = isset( $_POST['batch_size'] ) ? absint( $_POST['batch_size'] ) : 100;
+		$data = self::inventory_export_data( $filters, $cursor, $linked, $limit );
+		if ( false === $data ) {
+			wp_send_json_error( array(), 500 );
+		}
+		wp_send_json_success( $data );
+	}
+
+	/** Called only after the authenticated export command has checked its nonce. */
+	public static function inventory_export_filters() {
+		$filters = array();
+		foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Both public callers validate the export nonce before reading filters.
+			$filters[ $key ] = isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+		}
+		return $filters;
+	}
+
+	/** Fixed schema and stable cursor, without depending on the HTTP request. */
+	public static function inventory_export_data( $filters, $cursor, $linked, $limit, $format = 'inventory' ) {
+		global $wpdb;
+		$country = strtoupper( $filters['country'] );
+		$search = $filters['s'];
+		$like = '%' . $wpdb->esc_like( $search ) . '%';
+		$limit = max( 1, min( 200, absint( $limit ) ) );
+		$headers = array( 'id', 'object_id', 'proveedor', 'proveedor_id_externo', 'source_row_key', 'sku', 'mpn', 'pais_origen', 'idioma_origen', 'nombre', 'descripcion', 'marca', 'categoria_proveedor', 'url_origen', 'url_canonica', 'precio_sin_iva', 'precio_con_iva', 'iva_porcentaje', 'moneda', 'stock_estado', 'stock_cantidad', 'stock_texto', 'imagenes', 'estado_seleccion', 'estado_sincronizacion', 'primera_importacion', 'ultima_importacion', 'ultima_sincronizacion', 'actualizado' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Current inventory, explicit columns, bounded read-only export.
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT id,object_id,proveedor,proveedor_id_externo,source_row_key,sku,mpn,pais_origen,idioma_origen,nombre,descripcion,marca,categoria_proveedor,url_origen,url_canonica,precio_sin_iva,precio_con_iva,iva_porcentaje,moneda,stock_estado,stock_cantidad,stock_texto,imagenes,estado_seleccion,estado_sincronizacion,primera_importacion,ultima_importacion,ultima_sincronizacion,actualizado FROM %i WHERE id>%d AND (%s='' OR proveedor=%s) AND (%s='' OR estado_seleccion=%s) AND (%s='' OR COALESCE(NULLIF(contexto_comercial,''),pais_origen)=%s) AND (%s='' OR nombre LIKE %s OR sku LIKE %s OR proveedor_id_externo LIKE %s) AND (%d=0 OR object_id>0) ORDER BY id ASC LIMIT %d",
+			TCSUP_Schema::catalog_table(), $cursor, $filters['supplier'], $filters['supplier'], $filters['selection'], $filters['selection'], $country, $country, $search, $like, $like, $like, $linked, $limit
+		), ARRAY_A );
+		if ( ! is_array( $rows ) || $wpdb->last_error ) {
+			return false;
+		}
+		if ( 'prices' === $format ) {
+			$headers = array( 'id', 'object_id', 'proveedor', 'proveedor_id_externo', 'sku', 'nombre', 'marca', 'pais_origen', 'precio_sin_iva', 'precio_con_iva', 'iva_porcentaje', 'moneda', 'estado_seleccion', 'woo_regular_price', 'woo_sale_price', 'woo_price', 'woo_currency', 'woo_prices_include_tax' );
+		}
+		$payload = array();
+		foreach ( $rows as $row ) {
+			$cursor = (int) $row['id'];
+			if ( 'prices' === $format ) {
+				$product = ! empty( $row['object_id'] ) && function_exists( 'wc_get_product' ) ? wc_get_product( absint( $row['object_id'] ) ) : false;
+				if ( $product ) {
+					$row['woo_regular_price'] = $product->get_regular_price( 'edit' );
+					$row['woo_sale_price'] = $product->get_sale_price( 'edit' );
+					$row['woo_price'] = $product->get_price( 'edit' );
+					$row['woo_currency'] = get_woocommerce_currency();
+					$row['woo_prices_include_tax'] = wc_prices_include_tax() ? '1' : '0';
+				}
+			}
+			$line = array();
+			foreach ( $headers as $key ) {
+				$line[] = (string) ( $row[ $key ] ?? '' );
+			}
+			$payload[] = $line;
+		}
+		return array( 'headers' => $headers, 'rows' => $payload, 'cursor' => $cursor, 'done' => count( $rows ) < $limit );
 	}
 
 	public static function capability() {
@@ -65,6 +143,70 @@ final class TCSUP_Admin {
 	public static function assets( $hook ) {
 		if ( false === strpos( (string) $hook, self::PAGE ) ) {
 			return;
+		}
+		if ( 'sync' === self::active_tab() ) {
+			wp_enqueue_script( 'tcsup-catalog-preferences', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/catalog-preferences.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
+		}
+		if ( 'inventory' === self::active_tab() ) {
+			wp_enqueue_script( 'tcsup-inventory-acceptance', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/inventory-acceptance.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
+			wp_localize_script( 'tcsup-inventory-acceptance', 'tcsupAcceptance', TCSUP_Inventory_Acceptance::labels() );
+		}
+		if ( in_array( self::active_tab(), array( 'inventory', 'prices' ), true ) ) {
+			wp_enqueue_script( 'tcsup-inventory-export', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/inventory-export.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
+			wp_localize_script( 'tcsup-inventory-export', 'tcsupInventoryExport', array(
+				'inventory' => __( 'Inventory', 'taxocommerce-suppliers' ),
+				'prices' => __( 'Prices', 'taxocommerce-suppliers' ),
+				'done' => __( 'CSV exported. Rows: ', 'taxocommerce-suppliers' ),
+				'error' => __( 'Server request failed.', 'taxocommerce-suppliers' ),
+				'stop' => __( 'Inventory export cancelled.', 'taxocommerce-suppliers' ),
+				'running' => __( 'Inventory export running in the background. Rows: ', 'taxocommerce-suppliers' ),
+				'waiting' => __( 'Export has not advanced recently. Check the scheduler or resume.', 'taxocommerce-suppliers' ),
+				'failed' => __( 'Inventory export interrupted. Resume to continue.', 'taxocommerce-suppliers' ),
+			) );
+		}
+		if ( 'sync' === self::active_tab() ) {
+			wp_enqueue_script( 'tcsup-url-sync', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/url-sync.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
+			wp_localize_script( 'tcsup-url-sync', 'tcsupSyncStrings', array(
+				'stopped' => __( 'Stopped', 'taxocommerce-suppliers' ),
+				'done' => __( 'Completed', 'taxocommerce-suppliers' ),
+				'error' => __( 'Server request failed.', 'taxocommerce-suppliers' ),
+			) );
+		}
+		if ( 'prices' === self::active_tab() ) {
+			wp_enqueue_script( 'taxocommerce-suppliers-price-preview', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/price-preview.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
+			wp_localize_script( 'taxocommerce-suppliers-price-preview', 'tcsupPricePreview', array(
+				'calculating' => __( 'Calculating proposed prices...', 'taxocommerce-suppliers' ),
+				'applying' => __( 'Updating WooCommerce selling prices...', 'taxocommerce-suppliers' ),
+				'paused' => __( 'Paused', 'taxocommerce-suppliers' ),
+				'busy' => __( 'A price update is already active. Stop or complete it first.', 'taxocommerce-suppliers' ),
+				'idle' => __( 'No price update has been started.', 'taxocommerce-suppliers' ),
+				'delayed' => __( 'The background scheduler is delayed. Check scheduled tasks.', 'taxocommerce-suppliers' ),
+				'stopConfirm' => __( 'Stop this price update? Completed changes are retained.', 'taxocommerce-suppliers' ),
+				'pending' => __( 'Pending', 'taxocommerce-suppliers' ),
+				'excluded' => __( 'Excluded from preview', 'taxocommerce-suppliers' ),
+				'choose' => __( 'Select one or more suppliers and enter valid margins.', 'taxocommerce-suppliers' ),
+				'all' => __( 'All suppliers', 'taxocommerce-suppliers' ),
+				'previewDone' => __( 'Prices ready for confirmation:', 'taxocommerce-suppliers' ),
+				'confirm' => __( 'Apply all proposed price changes to the selected suppliers? No supplier costs will be changed.', 'taxocommerce-suppliers' ),
+				'includingTax' => __( 'Prices include tax', 'taxocommerce-suppliers' ),
+				'saleMargin' => __( 'Default sale margin %', 'taxocommerce-suppliers' ),
+				'regularMargin' => __( 'Default regular margin %', 'taxocommerce-suppliers' ),
+				'excludingTax' => __( 'Prices exclude tax', 'taxocommerce-suppliers' ),
+				'ready' => __( 'Ready', 'taxocommerce-suppliers' ),
+				'unchanged' => __( 'Unchanged', 'taxocommerce-suppliers' ),
+				'skip' => __( 'Skipped', 'taxocommerce-suppliers' ),
+				'applied' => __( 'Applied', 'taxocommerce-suppliers' ),
+				'skipped' => __( 'Changed since preview; skipped', 'taxocommerce-suppliers' ),
+				'errors' => __( 'Error; review the product', 'taxocommerce-suppliers' ),
+				'appliedCount' => __( 'Applied:', 'taxocommerce-suppliers' ),
+				'skippedCount' => __( 'Skipped:', 'taxocommerce-suppliers' ),
+				'errorCount' => __( 'Errors:', 'taxocommerce-suppliers' ),
+				'completed' => __( 'Completed', 'taxocommerce-suppliers' ),
+				'cancelled' => __( 'Preview cancelled. No prices changed.', 'taxocommerce-suppliers' ),
+				'stopped' => __( 'Stopped. Completed price changes are retained.', 'taxocommerce-suppliers' ),
+				'retry' => __( 'Recalculate to review any remaining changes.', 'taxocommerce-suppliers' ),
+				'error' => __( 'Server request failed.', 'taxocommerce-suppliers' ),
+			) );
 		}
 		if ( 'history' === self::active_tab() ) {
 			wp_enqueue_script( 'taxocommerce-suppliers-history', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/price-history.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
@@ -122,7 +264,7 @@ final class TCSUP_Admin {
 	private static function active_tab() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation.
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'import';
-		return in_array( $tab, array( 'import', 'templates', 'inventory', 'prices', 'history', 'images', 'purchasing', 'providers', 'manual', 'autotest' ), true ) ? $tab : 'import';
+		return in_array( $tab, array( 'import', 'templates', 'inventory', 'sync', 'prices', 'history', 'images', 'purchasing', 'providers', 'manual', 'autotest' ), true ) ? $tab : 'import';
 	}
 
 	public static function render() {
@@ -145,6 +287,7 @@ final class TCSUP_Admin {
 					'import'    => __( 'CSV Import', 'taxocommerce-suppliers' ),
 					'templates' => __( 'CSV Templates', 'taxocommerce-suppliers' ),
 					'inventory' => __( 'Inventory', 'taxocommerce-suppliers' ),
+					'sync' => __( 'Sincronización', 'taxocommerce-suppliers' ),
 					'prices'    => __( 'Prices', 'taxocommerce-suppliers' ),
 					'history'   => __( 'Price history', 'taxocommerce-suppliers' ),
 					'images'     => __( 'External Images', 'taxocommerce-suppliers' ),
@@ -171,6 +314,10 @@ final class TCSUP_Admin {
 					break;
 				case 'inventory':
 					self::render_inventory();
+					break;
+				case 'sync':
+					TCSUP_Catalog_Automation::render();
+					TCSUP_URL_Sync::render();
 					break;
 				case 'prices':
 					self::render_prices();
@@ -208,6 +355,7 @@ final class TCSUP_Admin {
 		}
 		if ( isset( $_GET['tc_error'] ) ) {
 			$codes = array(
+				'catalog_busy'     => __( 'A supplier update is using the inventory. Pause it or retry the CSV import; the analyzed file is preserved.', 'taxocommerce-suppliers' ),
 				'upload'           => __( 'The CSV upload failed.', 'taxocommerce-suppliers' ),
 				'csv_only'         => __( 'Only CSV files are accepted. XLS/XLSX and web scraping are intentionally excluded.', 'taxocommerce-suppliers' ),
 				'too_large'        => __( 'The CSV exceeds the WordPress upload limit.', 'taxocommerce-suppliers' ),
@@ -215,6 +363,7 @@ final class TCSUP_Admin {
 				'read'             => __( 'The CSV could not be read.', 'taxocommerce-suppliers' ),
 				'header'           => __( 'The CSV header is not valid.', 'taxocommerce-suppliers' ),
 				'state'            => __( 'The analyzed CSV session expired. Upload the file again.', 'taxocommerce-suppliers' ),
+				'market_country'   => __( 'Invalid market country.', 'taxocommerce-suppliers' ),
 				'provider'         => __( 'A supplier name is required.', 'taxocommerce-suppliers' ),
 				'required_mapping' => __( 'Supplier product ID and product name must be mapped before importing.', 'taxocommerce-suppliers' ),
 				'vevor_headers'     => __( 'The VEVOR CSV is missing one or more required official feed columns.', 'taxocommerce-suppliers' ),
@@ -279,7 +428,8 @@ final class TCSUP_Admin {
 		?>
 		<section class="tcsup-card">
 			<h2><?php esc_html_e( '1. Upload supplier CSV', 'taxocommerce-suppliers' ); ?></h2>
-			<p><?php esc_html_e( 'Only supplier-provided CSV files are processed. This plugin contains no scraper, crawler, remote runner, or automatic web extraction.', 'taxocommerce-suppliers' ); ?></p>
+			<p><?php esc_html_e( 'Import supplier CSV files manually using the selected template.', 'taxocommerce-suppliers' ); ?></p>
+			<p class="description"><a href="<?php echo esc_url( self::tab_url( 'sync' ) ); ?>"><?php esc_html_e( 'For automatic supplier updates and schedules, open Synchronization.', 'taxocommerce-suppliers' ); ?></a></p>
 			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="tcsup_analyze_csv">
 				<?php wp_nonce_field( 'tcsup_analyze_csv' ); ?>
@@ -356,6 +506,15 @@ final class TCSUP_Admin {
 				<input type="hidden" name="template_id" value="<?php echo esc_attr( (string) $state['template_id'] ); ?>">
 				<?php wp_nonce_field( 'tcsup_import_csv' ); ?>
 				<p><label><strong><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></strong> <input type="text" name="provider" value="<?php echo esc_attr( (string) ( $state['provider'] ?? $template['provider'] ?? '' ) ); ?>" required></label></p>
+				<p><label><strong><?php esc_html_e( 'Default market country', 'taxocommerce-suppliers' ); ?></strong>
+					<select name="default_country">
+						<option value="">—</option>
+						<?php foreach ( TCSUP_CSV::market_countries() as $code => $country_name ) : ?>
+							<option value="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $country_name . ' (' . $code . ')' ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</label></p>
+				<p class="description"><?php esc_html_e( 'Used only when the CSV has no market country. New references without a country are skipped.', 'taxocommerce-suppliers' ); ?></p>
 				<?php if ( 'vevor' !== $mode ) : ?>
 					<table class="widefat striped tcsup-map-table">
 						<thead><tr><th><?php esc_html_e( 'TaxoCommerce field', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'CSV column', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Required', 'taxocommerce-suppliers' ); ?></th></tr></thead>
@@ -508,7 +667,7 @@ final class TCSUP_Admin {
 						(%d=0 AND (%s='' OR estado_seleccion=%s))
 					 )
 					 AND (%s='' OR proveedor=%s)
-					 AND (%s='' OR pais_origen=%s)
+					 AND (%s='' OR COALESCE(NULLIF(contexto_comercial,''),pais_origen)=%s)
 					 AND (%s='' OR nombre LIKE %s OR sku LIKE %s OR proveedor_id_externo LIKE %s)",
 					$table,
 					$accepted_flag,
@@ -540,7 +699,7 @@ final class TCSUP_Admin {
 					(%d=0 AND (%s='' OR estado_seleccion=%s))
 				 )
 				 AND (%s='' OR proveedor=%s)
-				 AND (%s='' OR pais_origen=%s)
+				 AND (%s='' OR COALESCE(NULLIF(contexto_comercial,''),pais_origen)=%s)
 				 AND (%s='' OR nombre LIKE %s OR sku LIKE %s OR proveedor_id_externo LIKE %s)
 				 ORDER BY actualizado DESC,id DESC
 				 LIMIT %d OFFSET %d",
@@ -638,7 +797,7 @@ final class TCSUP_Admin {
 				<?php endforeach; ?>
 			</select>
 			<?php endif; ?>
-			<input type="text" name="country" value="<?php echo esc_attr( self::request_filter( 'country' ) ); ?>" placeholder="<?php echo esc_attr__( 'Country', 'taxocommerce-suppliers' ); ?>">
+			<input type="text" name="country" value="<?php echo esc_attr( self::request_filter( 'country' ) ); ?>" placeholder="<?php echo esc_attr__( 'Market', 'taxocommerce-suppliers' ); ?>">
 			<input type="search" name="s" value="<?php echo esc_attr( self::request_filter( 's' ) ); ?>" placeholder="<?php echo esc_attr__( 'Name, SKU or external ID', 'taxocommerce-suppliers' ); ?>">
 			<button class="button"><?php esc_html_e( 'Filter', 'taxocommerce-suppliers' ); ?></button>
 		</form>
@@ -684,13 +843,24 @@ final class TCSUP_Admin {
 		<section class="tcsup-card">
 			<div class="tcsup-card-head"><div><h2><?php esc_html_e( 'Intermediate supplier inventory', 'taxocommerce-suppliers' ); ?></h2><p><?php esc_html_e( 'CSV rows stay here until they are accepted, sent to review, or discarded.', 'taxocommerce-suppliers' ); ?></p></div></div>
 			<?php self::filter_bar( 'inventory', true ); ?>
+			<?php
+			$applied_filters = array();
+			foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) {
+				$applied_filters[ $key ] = self::request_filter( $key );
+			}
+			TCSUP_Inventory_Acceptance::render( $applied_filters, $result['total'] );
+			?>
+			<?php self::render_inventory_export(); ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="tcsup_bulk_action">
 				<?php wp_nonce_field( 'tcsup_bulk_action' ); ?>
+				<?php foreach ( $applied_filters as $key => $value ) : ?>
+					<input type="hidden" name="return_<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( $value ); ?>">
+				<?php endforeach; ?>
 				<div class="tcsup-bulk">
 					<select name="bulk_supplier_action">
 						<option value=""><?php esc_html_e( 'Bulk action', 'taxocommerce-suppliers' ); ?></option>
-						<option value="accept"><?php esc_html_e( 'Accept / link to WooCommerce', 'taxocommerce-suppliers' ); ?></option>
+						<option value="accept"><?php esc_html_e( 'Accept selected products', 'taxocommerce-suppliers' ); ?></option>
 						<option value="review"><?php esc_html_e( 'Mark for review', 'taxocommerce-suppliers' ); ?></option>
 						<option value="discard"><?php esc_html_e( 'Discard', 'taxocommerce-suppliers' ); ?></option>
 						<option value="pending"><?php esc_html_e( 'Return to pending', 'taxocommerce-suppliers' ); ?></option>
@@ -715,9 +885,21 @@ final class TCSUP_Admin {
 							}
 							?>
 							<td><?php if ( '' !== $supplier_url ) : ?><a class="button button-small" href="<?php echo esc_url( $supplier_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Purchase', 'taxocommerce-suppliers' ); ?></a><?php else : ?>—<?php endif; ?></td>
-							<td><?php echo esc_html( $row['pais_origen'] ?: '—' ); ?></td>
+							<td><?php echo esc_html( ( $row['contexto_comercial'] ?? '' ) ?: ( $row['pais_origen'] ?: '—' ) ); ?></td>
 							<td><?php echo esc_html( ( '' !== (string) $row['precio_con_iva'] ? $row['precio_con_iva'] : $row['precio_sin_iva'] ) . ' ' . $row['moneda'] ); ?></td>
-							<td><?php echo esc_html( '' !== (string) $row['stock_cantidad'] ? $row['stock_cantidad'] : $row['stock_estado'] ); ?></td>
+							<td><?php echo esc_html( '' !== (string) $row['stock_cantidad'] ? $row['stock_cantidad'] : $row['stock_estado'] ); ?>
+								<?php if ( ! empty( $row['stock_checked_at'] ) ) : ?>
+									<br><small><?php esc_html_e( 'Last check', 'taxocommerce-suppliers' ); ?>: <?php echo esc_html( $row['stock_checked_at'] ); ?> UTC · <?php echo esc_html( TCSUP_Stock_Admin::label( $row['stock_observation_status'] ?? '' ) ); ?></small>
+								<?php endif; ?>
+								<?php if ( ! empty( $row['stock_availability_confirmed_at'] ) ) : ?>
+									<br><small><?php echo esc_html( TCSUP_Stock_Admin::label( $row['stock_confirmed_status'] ) . ' · ' . $row['stock_availability_confirmed_at'] ); ?> UTC</small>
+									<?php if ( TCSUP_Stock_Store::stale( $row['stock_availability_confirmed_at'] ) ) : ?>
+										<br><small><?php esc_html_e( 'Stale availability', 'taxocommerce-suppliers' ); ?></small>
+									<?php endif; ?>
+								<?php elseif ( 'aceptado' === $row['estado_seleccion'] ) : ?>
+									<br><small><?php esc_html_e( 'Not verified', 'taxocommerce-suppliers' ); ?></small>
+								<?php endif; ?>
+							</td>
 							<td><strong><?php echo esc_html( self::selection_label( $row['estado_seleccion'] ) ); ?></strong></td>
 							<td><?php echo esc_html( self::sync_label( $row['estado_sincronizacion'] ) ); ?><?php echo $row['cambios_detectados'] ? '<br><small>' . esc_html( $row['cambios_detectados'] ) . '</small>' : ''; ?><?php if ( ! empty( $row['ultimo_error_sync'] ) ) : ?><br><small style="color:#b32d2e"><?php echo esc_html( $row['ultimo_error_sync'] ); ?></small><?php endif; ?></td>
 							<td>
@@ -789,6 +971,33 @@ final class TCSUP_Admin {
 		<?php
 	}
 
+	/** Shared private export controls; the CSV schema is selected when the job starts. */
+	private static function render_inventory_export( $prices = false ) {
+		?>
+			<div id="tcsup-inventory-export" data-format="<?php echo esc_attr( $prices ? 'prices' : 'inventory' ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_inventory_export' ) ); ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
+				<?php foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) : ?>
+					<input type="hidden" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( self::request_filter( $key ) ); ?>">
+				<?php endforeach; ?>
+				<p class="description"><?php esc_html_e( 'Export all matching inventory rows using the applied filters, not just the current page. No product data is changed.', 'taxocommerce-suppliers' ); ?></p>
+				<p><button type="button" class="button button-primary" id="tcsup-export-start"><?php if ( $prices ) { echo esc_html( __( 'Download CSV', 'taxocommerce-suppliers' ) . ' — ' . __( 'Prices', 'taxocommerce-suppliers' ) ); } else { esc_html_e( 'Export inventory CSV', 'taxocommerce-suppliers' ); } ?></button>
+				<label><input type="checkbox" id="tcsup-export-linked"> <?php esc_html_e( 'Only linked products', 'taxocommerce-suppliers' ); ?></label>
+				<label><?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?> <select id="tcsup-export-speed">
+					<?php foreach ( array( 25 => '1', 50 => '2', 100 => '3', 150 => '4', 200 => '5' ) as $size => $label ) : ?><option value="<?php echo esc_attr( $size ); ?>" <?php selected( $size, 100 ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?>
+				</select></label>
+				<button type="button" class="button" id="tcsup-export-stop" disabled><?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></button>
+				<button type="button" class="button" id="tcsup-export-resume" hidden><?php esc_html_e( 'Resume', 'taxocommerce-suppliers' ); ?></button>
+				<span id="tcsup-export-status" role="status" aria-live="polite"></span></p>
+				<p class="description"><?php if ( $prices ) { esc_html_e( 'The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB.', 'taxocommerce-suppliers' ); } else { esc_html_e( 'You can leave this screen while the server exports. Return to Inventory to download the CSV.', 'taxocommerce-suppliers' ); } ?></p>
+				<form id="tcsup-export-download" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
+					<input type="hidden" name="action" value="tcsup_inventory_download">
+					<input type="hidden" name="token" value="">
+					<?php wp_nonce_field( 'tcsup_inventory_download' ); ?>
+					<button type="submit" class="button button-primary"><?php esc_html_e( 'Download CSV', 'taxocommerce-suppliers' ); ?></button>
+				</form>
+			</div>
+		<?php
+	}
+
 	private static function render_prices() {
 		$result = self::catalogue_query( 40, false );
 		$rows = $result['rows'];
@@ -799,14 +1008,91 @@ final class TCSUP_Admin {
 			<h2><?php esc_html_e( 'Price control', 'taxocommerce-suppliers' ); ?></h2>
 			<p><a class="button" href="<?php echo esc_url( self::tab_url( 'history' ) ); ?>"><?php esc_html_e( 'Price history', 'taxocommerce-suppliers' ); ?></a></p>
 			<p><?php esc_html_e( 'Supplier cost remains separate from the WooCommerce selling price. You can correct imported supplier prices without re-importing a CSV.', 'taxocommerce-suppliers' ); ?></p>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="tcsup-settings">
-				<input type="hidden" name="action" value="tcsup_settings">
-				<?php wp_nonce_field( 'tcsup_settings' ); ?>
-				<label><?php esc_html_e( 'Default sale margin %', 'taxocommerce-suppliers' ); ?> <input type="number" step="0.01" name="sale_margin" value="<?php echo esc_attr( $sale_margin ); ?>"></label>
-				<label><?php esc_html_e( 'Default regular margin %', 'taxocommerce-suppliers' ); ?> <input type="number" step="0.01" name="regular_margin" value="<?php echo esc_attr( $regular_margin ); ?>"></label>
-				<button class="button"><?php esc_html_e( 'Save margins', 'taxocommerce-suppliers' ); ?></button>
-			</form>
 			<?php self::filter_bar( 'prices', true ); ?>
+			<section class="tcsup-price-operation" id="tcsup-price-preview" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_price_preview' ) ); ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
+				<h3><?php esc_html_e( 'Bulk WooCommerce selling price update', 'taxocommerce-suppliers' ); ?></h3>
+				<p class="description"><?php esc_html_e( 'Select the suppliers to update. Other applied filters are retained. Preview first; no product changes until you confirm. Review applicable prior-price requirements before advertising a reduction.', 'taxocommerce-suppliers' ); ?></p>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="tcsup-settings" data-settings>
+					<input type="hidden" name="action" value="tcsup_settings">
+					<?php wp_nonce_field( 'tcsup_settings' ); ?>
+					<label><?php esc_html_e( 'Default sale margin %', 'taxocommerce-suppliers' ); ?> <input type="number" step="0.01" name="sale_margin" value="<?php echo esc_attr( $sale_margin ); ?>"></label>
+					<label><?php esc_html_e( 'Default regular margin %', 'taxocommerce-suppliers' ); ?> <input type="number" step="0.01" name="regular_margin" value="<?php echo esc_attr( $regular_margin ); ?>"></label>
+					<button class="button"><?php esc_html_e( 'Save margins', 'taxocommerce-suppliers' ); ?></button>
+				</form>
+				<p class="description"><?php esc_html_e( 'Saving margins only changes the defaults, not existing selling prices.', 'taxocommerce-suppliers' ); ?></p>
+				<form data-filters>
+					<?php foreach ( array( 'selection', 'country', 's' ) as $key ) : ?>
+						<input type="hidden" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( self::request_filter( $key ) ); ?>">
+					<?php endforeach; ?>
+					<fieldset class="tcsup-price-suppliers">
+						<legend><?php esc_html_e( 'Suppliers to update', 'taxocommerce-suppliers' ); ?></legend>
+						<p><button type="button" class="button" data-select-all><?php esc_html_e( 'Select all suppliers', 'taxocommerce-suppliers' ); ?></button> <button type="button" class="button" data-select-none><?php esc_html_e( 'Clear selection', 'taxocommerce-suppliers' ); ?></button></p>
+						<div class="tcsup-price-supplier-list">
+							<?php foreach ( self::providers() as $provider ) : ?>
+								<label><input type="checkbox" name="suppliers[]" value="<?php echo esc_attr( $provider ); ?>" <?php checked( self::request_filter( 'supplier' ), $provider ); ?>> <?php echo esc_html( $provider ); ?></label>
+							<?php endforeach; ?>
+						</div>
+					</fieldset>
+				</form>
+				<p class="tcsup-price-actions">
+					<button type="button" class="button button-primary" id="tcsup-recalculate-prices" disabled><?php esc_html_e( 'Recalculate prices', 'taxocommerce-suppliers' ); ?></button>
+					<label><?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?>
+						<select data-speed>
+							<?php for ( $level = 1; $level <= 5; ++$level ) : ?><option value="<?php echo esc_attr( $level ); ?>" <?php selected( 2, $level ); ?>><?php echo esc_html( $level ); ?></option><?php endfor; ?>
+						</select>
+					</label>
+					<button type="button" class="button button-primary" data-confirm disabled><?php esc_html_e( 'Accept all price changes', 'taxocommerce-suppliers' ); ?></button>
+					<button type="button" class="button" data-pause disabled><?php esc_html_e( 'Pause', 'taxocommerce-suppliers' ); ?></button>
+					<button type="button" class="button" data-resume disabled><?php esc_html_e( 'Resume', 'taxocommerce-suppliers' ); ?></button>
+					<button type="button" class="button" data-cancel disabled><?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></button>
+				</p>
+				<p class="description"><?php esc_html_e( 'Price updates use the server scheduler and can continue after closing this screen. The preview excludes external products, ambiguous links and invalid costs. Stopping retains completed changes. Download the latest detailed report before starting another run.', 'taxocommerce-suppliers' ); ?></p>
+				<div class="tcsup-price-progress" data-progress-panel hidden>
+					<p><strong data-basis></strong></p>
+					<p data-job-filters></p>
+					<p data-job-date></p>
+					<p role="status" aria-live="polite"></p>
+					<progress data-progress max="100" value="0" aria-label="<?php esc_attr_e( 'Progress', 'taxocommerce-suppliers' ); ?>"></progress>
+					<p data-position></p>
+					<div class="tcsup-price-metrics">
+						<?php foreach ( array( 'ready' => __( 'Ready', 'taxocommerce-suppliers' ), 'unchanged' => __( 'Unchanged', 'taxocommerce-suppliers' ), 'excluded' => __( 'Excluded from preview', 'taxocommerce-suppliers' ), 'applied' => __( 'Applied', 'taxocommerce-suppliers' ), 'skipped' => __( 'Changed since preview; skipped', 'taxocommerce-suppliers' ), 'errors' => __( 'Errors:', 'taxocommerce-suppliers' ), 'pending' => __( 'Pending', 'taxocommerce-suppliers' ) ) as $key => $label ) : ?>
+							<div><strong data-count="<?php echo esc_attr( $key ); ?>">0</strong><span><?php echo esc_html( $label ); ?></span></div>
+						<?php endforeach; ?>
+					</div>
+					<form method="post" data-report action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
+						<input type="hidden" name="action" value="tcsup_price_update_report">
+						<input type="hidden" name="token" value="">
+						<?php wp_nonce_field( 'tcsup_price_update_report' ); ?>
+						<p><button type="submit" class="button"><?php esc_html_e( 'Download price update report (CSV)', 'taxocommerce-suppliers' ); ?></button></p>
+					</form>
+					<details>
+						<summary><?php esc_html_e( 'Price preview sample (up to 20 references)', 'taxocommerce-suppliers' ); ?></summary>
+						<div class="tcsup-scroll"><table class="widefat striped">
+							<thead><tr>
+								<th><?php esc_html_e( 'Product', 'taxocommerce-suppliers' ); ?></th>
+								<th><?php esc_html_e( 'Supplier cost', 'taxocommerce-suppliers' ); ?></th>
+								<th><?php esc_html_e( 'Woo regular', 'taxocommerce-suppliers' ); ?></th>
+								<th><?php esc_html_e( 'Woo sale', 'taxocommerce-suppliers' ); ?></th>
+								<th><?php esc_html_e( 'Proposed regular price', 'taxocommerce-suppliers' ); ?></th>
+								<th><?php esc_html_e( 'Proposed sale price', 'taxocommerce-suppliers' ); ?></th>
+								<th><?php esc_html_e( 'Status', 'taxocommerce-suppliers' ); ?></th>
+							</tr></thead><tbody data-sample></tbody>
+						</table></div>
+					</details>
+				</div>
+				<details data-history hidden>
+					<summary><?php esc_html_e( 'Recent price update runs (last 20)', 'taxocommerce-suppliers' ); ?></summary>
+					<div class="tcsup-scroll"><table class="widefat striped">
+						<thead><tr><th><?php esc_html_e( 'Date', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Prices', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Status', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Progress', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Applied', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Unchanged', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Skipped', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Errors:', 'taxocommerce-suppliers' ); ?></th></tr></thead>
+						<tbody data-history-rows></tbody>
+					</table></div>
+				</details>
+			</section>
+			<section class="tcsup-price-export">
+				<h3><?php esc_html_e( 'Read-only price CSV export', 'taxocommerce-suppliers' ); ?></h3>
+				<?php self::render_inventory_export( true ); ?>
+			</section>
+			<h3><?php esc_html_e( 'Individual price editing', 'taxocommerce-suppliers' ); ?></h3>
 			<div class="tcsup-price-list">
 			<?php foreach ( $rows as $row ) : ?>
 				<?php

@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: images, media, thumbnails, optimization, webp
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.30
+Stable tag: 0.2.38
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,7 +26,9 @@ TaxoCommerce Images manages WordPress Media and WooCommerce product images, incl
 * On-demand read-only Auto Test, 17 checks, user-specific temporary report (no new tables).
 * Bounded image audit in batches.
 * Reports for missing ALT text, unattached images, missing physical files, oversized dimensions/bytes, missing registered thumbnails and generic titles.
-* Product-without-image KPI when WooCommerce is active.
+* Product-without-local-featured-image KPI when WooCommerce is active.
+* Explicit automatic product assignment reuses its own local Media or imports one image from this product's supplier registry/accepted inventory with three bounded source URL attempts per batch until all exact-product alternatives have been checked. Unresolved products remain available for manual assignment. External galleries remain unchanged.
+* View registered supplier image links and explicitly select one for authorized local import; display the last HTTP status or transport error without altering remote galleries.
 * Metadata editing: title, ALT, caption and description.
 * Registered thumbnail-size inventory.
 * Thumbnail regeneration.
@@ -46,12 +48,37 @@ TaxoCommerce Images manages WordPress Media and WooCommerce product images, incl
 
 * The read-only unused/duplicate Media scan now uses a signed, bounded local HTTP worker without WordPress Cron, with an authenticated admin-tab fallback for hosts that reject internal requests. It retains the persisted cursor and adaptive workload regulation.
 * For cleanup reporting, expensive references across products, posts and metadata are checked once per bounded 512-image window rather than again for each 1-5-image hashing batch. Each new scan invalidates its cache; suspected unused or duplicate Media are never deleted automatically.
-* Other image tasks retain their existing persisted WordPress Cron workers.
+* Assignment groups also use signed internal requests and an authenticated admin-tab fallback; other image tasks retain their persisted WordPress Cron workers.
 * For other tasks, WordPress Cron requires site visits unless a hosting cron invokes wp-cron.php. The unused/duplicate scan is independent of WP-Cron but uninterrupted unattended execution still depends on successful local loopback requests. No Action Scheduler is required.
 * Each task stores its own cursor, state, owner, errors and last heartbeat. Administrators can pause, resume or stop from Images without leaving the tab open.
 * The reported CPU percentage is limited to the PHP request; it is not the server-wide CPU utilization.
 
 == Changelog ==
+
+= 0.2.38 =
+* View and select registered supplier images for authorized local import, with HTTP/transport diagnostics. Issue #3609.
+
+= 0.2.37 =
+* Resolve exact forward catalog links and continue through all supplier gallery alternatives in bounded batches. Issue #3491.
+
+= 0.2.36 =
+* Recover missing local featured product images with bounded supplier URL alternatives from the same product. No changes to existing images or remote galleries. Issue #3491.
+
+= 0.2.35 =
+* Cleanup scan verifies removal eligibility. Confirmed deletion uses the completed report without re-scanning references; previous reports require a new scan. Issue #3484.
+
+= 0.2.34 =
+* The inventory and assignment screens distinguish missing local featured Media from a possibly functional remote supplier gallery.
+* Success counters report Media reuses separately from supplier image assignments, across AJAX and signed background batches. External galleries and existing featured images remain unchanged. Issue #3472.
+
+= 0.2.33 =
+* Explicit confirmed deletion of revalidated unused and duplicate Media candidates, with protected originals and active references, adaptive batches, resumable progress and verified file removal. No deletion on scan or page load. Issue #3457.
+
+= 0.2.32 =
+* Reuse a product's own local image or import one active supplier image as its featured image. Preserve external galleries, existing thumbnails and manual assignment. Signed adaptive assignment workers without WP-Cron. Issues #3448 and #3444.
+
+= 0.2.31 =
+* Completed 73 administrative gettext keys per locale in five languages, including Code Check diagnostics and controls; preserved all prior translations. No image, audit, optimization or cleanup changes. Issue #3123.
 
 = 0.2.29 =
 * Fixed the complete unused/duplicate Media scan: safe server-side continuation without WP-Cron, browser fallback if the host blocks loopbacks, bounded reusable reference checks, persistent cursor and no automatic deletion. Issue #2580.

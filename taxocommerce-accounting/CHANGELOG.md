@@ -1,3 +1,13 @@
+## 0.1.36 — 2026-12-08 — Supplier credit notes (#3437)
+
+- Accept supplier credit notes as separate signed purchase, expense or intra-EU drafts: negative base/VAT with consistent signs, signed preview and CSV round-trip. Keep fiscal review and deduction percentages unchanged, post actual supplier refunds as positive-magnitude money-in settlements only after confirmation, and reject sign changes of settled documents. Preserve sales/customer refunds, asset depreciation, original invoices and existing data. Issue #3437.
+- Refresh the WordPress compatibility header to 7.2 after successful activation and official Plugin Check against the current WordPress environment.
+
+## 0.1.35 — 2026-11-29 — Complete active admin translations (#3057)
+
+- Replace 17 untranslated admin messages and guide strings in each of fr_FR, de_DE and nl_NL (51 translations); regenerate the three MO files. Preserve all other catalog entries, English and Spanish catalogs, financial behavior and stored data.
+- Leave potentially obsolete or inconsistent help text for separate review; no production deployment.
+
 ## 0.1.34 — 2026-11-21 — Complete Accounting admin translation inventory (#2917)
 
 - Extract and translate 156 missing static gettext strings across invoice validation, WooCommerce synchronization, depreciation, supplier CSV, corrections, settlements, original documents, Hacienda and Treasury in es_ES, en_US, fr_FR, de_DE and nl_NL.

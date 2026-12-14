@@ -1,3 +1,114 @@
+## [0.2.53] — 2026-12-12 — Persistent multi-supplier selling price updates (#3540)
+
+- Separate bulk WooCommerce selling-price updates, read-only CSV export and individual price editing. Explicit multiple-supplier selection and applied filters, up to 100,000 references, persisted preview and confirmation, scheduled adaptive batches (speed 1–5), progress, pause/resume/stop, latest detailed CSV and last 20 run summaries. Store bounded preview chunks and checkpoint price writes; revalidate owner, tax settings, supplier costs and links; interrupted uncertain writes are flagged rather than replayed. Exclude affiliates, unlinked or ambiguous products, invalid costs/currency and scheduled sales. Existing supplier costs, stock, contents, decisions, inventory export and price history remain unchanged. Issue #3540.
+
+## [0.2.52] — 2026-12-11 — Filtered WooCommerce price CSV (#3527)
+
+- Add a compact read-only CSV export under Prices using the applied supplier, decision, market and search filters across all pages. Include supplier costs, tax and currency, linked WooCommerce regular, sale and effective stored prices, store currency and tax-entry basis. Reuse the private bounded export worker; distinguish price and inventory files, preserve legacy 29-column inventory exports and pending jobs. Missing linked prices remain empty; zero is preserved. No changes to prices or catalogue. Issue #3527.
+
+## [0.2.51] — 2026-12-11 — Supplier price preview (#3515)
+
+- Preview filtered supplier direct-sale prices in blocks of 15, using current entered margins and the WooCommerce tax-entry setting. Show current and proposed prices, require explicit confirmation before writing, skip invalid costs, affiliate/external products, ambiguous links and scheduled sales, and revalidate the preview before each write. Preserve supplier costs, stock, content, status and selection; use WooCommerce CRUD and existing price history. Browser-driven processing; stop retains completed batches. Global default margins remain a separate action. Issue #3515.
+
+## [0.2.50] — 2026-12-11 — Second cleanup 5/5 (#3501)
+
+- Second cleanup 5/5 (#3501): Remove unused private CSV template mapping method; retain the active template import, validation and mapping engine. Verify removed identifiers and run existing functional regressions.
+
+## [0.2.49] — 2026-12-10 — Conservative adaptive supplier pacing (#3378)
+
+- Conservative adaptive supplier pacing: start at level two or below, recover one level after 15 consecutive verified fast same-host responses at a completed block boundary, never exceed the configured ceiling. Ordinary blocks rest 60–120 seconds, retain 2–5 seconds between direct requests and smaller request blocks; slow responses reduce speed. Preserve memory-pressure rests, honor Retry-After and existing long cooldowns, strengthen 429 and access-denied cooldowns, and apply pacing to direct discovery verification too. Add current effective speed and rest to existing JSON diagnostics. No parallel requests, new schedules, provider-specific logic, commercial rule or indexed-source changes. Issue #3378.
+- Add collapsed native speed/safety help beside both synchronization speed selectors, fold general schedule guidance, and document adaptive pacing in both manuals. One table is generated from the worker limits; all new text is translated in the five bundled languages, with render and catalogue parity regressions. No configuration or runtime changes in this follow-up.
+
+## [0.2.48] — 2026-12-08 — CSV market country (#3398)
+
+- Select a default market country at CSV confirmation; preserve explicit CSV or regional feed country, validate against WooCommerce's country directory, skip new rows without a market, and keep existing markets on partial updates. Scope generic identity lookups by market and reject ambiguity. Transfer an explicit supplier market to WooCommerce on acceptance without overwriting conflicting country metadata. Price-only imports do not reassign the country. No database schema changes.
+
+## [0.2.47] — 2026-12-07 — Centralized synchronization (#3384, #3361)
+
+- Centralize supplier run-now actions, per-supplier schedules, current/last progress, price and discovery counters, and the shared completed-cycle history in Synchronization (#3384). CSV Import remains manual with a navigation link. Targeted stock-only and read-only checks retain their original filters, controls and permissions, distinct from full catalogue plans. Preserve saved plans, queues, checkpoints, schedules, JSON exports and commercial rules. Complete the supplier scan URL/method preference integration (#3361), translations and legacy supplier-profile CSV compatibility tests.
+
+## [0.2.46] — 2026-12-06 — Automatic supplier catalogue pilot (#3345)
+
+- Add opt-in automatic supplier catalogue updates (#3345) beneath manual CSV import: per-supplier civil-time schedules, one shared stock worker, run-now queue, 1–7 day intervals, direct confirmed availability and optional guarded intermediate supplier price updates with history (never selling prices). Optional Google/Bing discovery uses one SerpApi query per selected source and at most 20 unique HTTPS candidate paths per cycle; verify a single self-identifying Product and Offer directly before inserting a new unlinked pending row. No automatic publication, removals, indexed commercial writes or access-control bypass. Preserve old jobs, serialize manual CSV catalogue imports and automatic inserts, and expose per-supplier cycle summaries and authenticated JSON. No schedules are installed or enabled by default. This is a bounded discovery pilot, not a complete catalogue feed.
+
+## [0.2.45] — 2026-12-06 — Unified supplier synchronization (#3324)
+
+- Consolidate supplier synchronization (#3324): one persistent direct worker and JSON-LD adapter for read-only checks and explicit availability updates, with the same supplier/market/ID/SKU/product/hierarchy/category filters. Prices remain informational; no price or content writes. Indexed search remains explicit, provisional and bounded. Preserve old job tokens, checkpoints, schedules and safeguards. Show the operation mode, recent observations and the last 30 completed cycle summaries in the diagnostic JSON. Older link logs remain accessible until expiry. Independent per-provider recurring schedules remain a separate enhancement; the installation still runs a single active job.
+
+## [0.2.44] — 2026-12-06 — Verified WooCommerce stock synchronization (#3310)
+
+- Add explicit optional WooCommerce availability propagation to the persistent worker for any selected supplier. Require HTTP 200, exact matched availability, current committed observation, explicit product identity and permissions. Preserve stock on HTTP errors or ambiguity, skip uncertain alternative sources, unsupported and quantity-managed products; update only the stock status of published simple status-only products using WooCommerce CRUD. Persist latest outcome per reference and cycle counters; old jobs remain inventory-only. No price, quantity, content or publication changes. Issue #3310.
+
+## [0.2.43] — 2026-12-05 — Shared synchronization filters (#3241)
+
+- Use the existing Synchronization filters for indexed availability searches. Place source controls above the direct HTTP log, resolve at most five matching references locally before any paid search, derive each reference's market from its origin country, preserve explicit source selection and throttle, and display per-reference results. Direct link checks remain available independently. No price or inventory changes. Issue #3241.
+
+## [0.2.42] — 2026-12-04 — Multi-source availability (#3241)
+
+- Expand indexed availability to public reference/title searches, Google Shopping seller details and optional independent ScraperAPI Google Search. One explicit combined check or individual source; bounded requests, per-source HTTP/results/exact matches and timestamps. Ignore only known attribution query parameters, retain variants and market. Never infer stock from missing offers, delivery or other sellers; conflicting signals remain provisional. No price extraction, inventory writes or background paid queries. Issue #3241.
+
+## [0.2.41] — 2026-12-04 — Indexed availability pilot (#3241)
+
+- Optional single-reference indexed availability pilot in Synchronization via SerpApi Google/Bing. Explicit action may consume quota. Exact URL matching, isolated availability markers, conflicting/unknown results and separate search timestamp; no stock crawl date inferred. No prices, catalogue or WooCommerce writes, no automatic fallback or scheduled external requests. Existing direct synchronization unchanged. Issue #3241.
+
+## [0.2.40] — 2026-12-03 — Unattended adaptive acceptance (#3181)
+
+- Run filtered mass acceptance unattended on the server via WooCommerce Action Scheduler, with WP-Cron fallback and independent recovery watchdog. Migrate an already confirmed running 0.2.39 job using its existing token, selection and position; paused jobs stay paused. Browser only controls and reads progress. Five adjustable workload ceilings, adaptive batch size and backoff from PHP process CPU, elapsed time, memory and errors; display last and next batch. Preserve native acceptance, permissions, per-row checks and uncertain-write safeguards. Issue #3181.
+
+## [0.2.39] — 2026-12-03 — Filtered mass acceptance (#3181)
+
+- Separate acceptance of checked rows from explicit acceptance of all applied-filter matches. Show the total, snapshot confirmed row identities, and process native acceptance in sequential bounded browser batches with durable checkpoints, progress, pause/resume/stop and per-reference errors. Existing acceptance, supplier markets and other inventory operations remain unchanged. Preserve filters after selected actions. Five-language UI and manuals; no automatic production changes. Issue #3181.
+
+## [0.2.38] — 2026-12-01 — Mercado de afiliación y aceptación externa (#3167)
+
+- Campo comercial independiente del país y de la identidad original del proveedor; filtro Mercado en inventario y exportación. Contexto vacío conserva venta directa.
+- Aceptación de contextos `<CC>-AF` como productos externos WooCommerce en borrador, ocultos y en la categoría predeterminada. Validación HTTPS, identidad exacta, protección frente a duplicados, sin márgenes ni stock gestionado de venta directa. No modifica automáticamente los productos existentes ajenos a la referencia.
+- Conserva las URL de imágenes en inventario sin reescribir el registro legado por SKU al aceptar afiliados. La edición y publicación se realizan después de la revisión. Migración de esquema, manual y comprobaciones. No activa filas ni publica productos automáticamente.
+
+## [0.2.37] — 2026-11-30 — Diagnóstico y protección HTTP 202 (#3129)
+
+- HTTP 202, 401 y respuestas 5xx transitorias activan la reducción de carga y el aplazamiento del proveedor/host. Para HTTP 202: mínimo 5 minutos desde el primer fallo, al menos 6 horas tras tres fallos consecutivos, respetando Retry-After. Nunca confirman stock.
+- Nuevo informe paginado de últimas observaciones por referencia (incluidas las ya guardadas), filtros de proveedor, estado, HTTP, ID y fecha UTC. Descarga JSON autenticada y registro acotado de los últimos 100 eventos nuevos, con duración, tamaño, MIME, error y aplazamiento; no se guardan cuerpos, cookies, credenciales ni URLs completas. No es un histórico exhaustivo. Sin nuevas tablas ni reactivación automática de tareas detenidas.
+- Regresiones de HTTP 202, aislamiento, conservación de stock, paginación y traducciones en cinco idiomas. No modifica WooCommerce, precios ni datos comerciales sin evidencia concluyente.
+
+## [0.2.36] — 2026-11-30 — Corrección de Plugin Check (#3129)
+
+- Utiliza una proyección SQL literal y preparada en la lectura por cursor del sincronizador de disponibilidad; elimina la concatenación de columnas rechazada por WordPress Plugin Check. Mantiene exactamente los campos y filtros anteriores. Añade regresión de la consulta. Sin cambios en datos, stock de WooCommerce ni precios.
+
+## [0.2.35] — 2026-11-30 — Sincronización de disponibilidad (#3129)
+
+- Nuevo proceso opt-in en Sincronización: filtros proveedor, país e ID de inventario, cinco niveles, pausa, reanudación, parada, repetición a las 24 horas de finalizar cada ciclo y contadores por resultado.
+- Una consulta HTTP por ejecución, sin esperas bloqueantes, identificación exacta JSON-LD, bloqueo compartido con comprobador manual, aplazamiento por proveedor y host, Retry-After y reducción de ritmo por presión de memoria, latencia y errores. Los niveles son límites, no garantías de rendimiento.
+- Escritura exclusiva en inventario intermedio aceptado, con revisión de importación CSV, marcador idempotente y fechas independientes de comprobación, estado y cantidad. Si falta evidencia, se conserva lo confirmado. Cuando se confirma estado pero no cantidad, la cantidad anterior queda como histórico, no como cantidad actual. Vigencia informativa de 72 horas.
+- Se mantienen los catálogos de traducción de 0.2.34 y se añaden 31 claves en los cinco idiomas (805 claves de interfaz en total). Sin actualización automática de WooCommerce, precios, productos, pedidos, enlaces, contenidos ni decisiones de selección. El adaptador genérico inicial no garantiza cobertura de todos los proveedores o variantes.
+
+## [0.2.34] — 2026-11-30 — Traducciones administrativas de sincronización e inventario (#3139)
+
+- Añade 74 claves gettext en ES/EN/FR/DE/NL (370 entradas), manteniendo las 700 anteriores; 774 claves y 3.870 traducciones en total.
+- Completa 53 mensajes y recomendaciones de Code Check y 21 etiquetas, avisos y controles de sincronización, estados de inventario y protección de disponibilidad. Regenera los cinco MO y amplía la regresión POT/PO/MO para comparar cada valor compilado.
+- Sin cambios funcionales en proveedores, inventario, precios, stock, productos, filtros, datos ni otros plugins.
+
+## [0.2.33] — 2026-11-29 — Exportación persistente de inventario (#3072)
+
+- La exportación pasa de la memoria del navegador a una tarea de servidor por lotes (Action Scheduler o WP-Cron). Se conservan filtros, 29 columnas, cinco velocidades y cancelación.
+- El progreso y el punto de control persisten al navegar por WordPress. Descarga privada autenticada desde Inventario, automática si se permanece en la pantalla, recuperación de un trabajo interrumpido y limpieza tras 48 horas de inactividad. Límite de archivo: 512 MiB.
+- Sin cambios en inventario, productos, histórico, precios, stock ni sincronización de proveedores. No requiere otros plugins TaxoCommerce. La ejecución depende de un programador operativo.
+
+## [0.2.32] — 2026-11-29 — Exportación del inventario de proveedores (#3030)
+
+- Exportación CSV de todos los registros que coinciden con los filtros aplicados, opción de solo productos vinculados, cinco tamaños de lote y cancelación.
+- 29 campos de identidad, contenido, costes, IVA, disponibilidad, URLs, imágenes y sincronización. Descarga local, permisos y nonce, protección frente a fórmulas CSV; sin modificaciones de datos ni exportación de fichas privadas o JSON bruto.
+
+## [0.2.31] — 2026-11-27 — Filtros de sincronización (#3007)
+
+- Selectores de proveedores del directorio, ID de WooCommerce y SKU de WooCommerce o proveedor, y filtros de clúster, hubs y categoría mediante relaciones opcionales. Los filtros se combinan en la consulta del inventario; no cambian los datos comerciales. Sin Core se mantienen categorías nativas.
+
+## [0.2.30] — 2026-11-27 — Sincronización por URL, fase inicial (#3003)
+
+- Pestaña Sincronización: observaciones HTTP y JSON-LD por producto, proveedor o inventario completo, secuenciales, cancelables y sin cambios automáticos de precios ni existencias. Registro de las últimas 100 observaciones por usuario durante 24 horas.
+- Vinculación explícita de productos WooCommerce existentes con proveedores registrados y URL, sin CSV ni cambios editoriales; rechaza vínculos preexistentes y conflictos.
+- Sin nuevas tablas ni dependencias. La automatización comercial queda pendiente de validación por proveedor.
+
 ## [0.2.29] — 2026-11-22 — Protección de ventas cuando se descarta la última fuente de suministro (#2935)
 
 - La decisión «Descartar» ahora retira de publicación un producto WooCommerce solo cuando su vinculación al proveedor está verificada y no existen otras fuentes aceptadas para ese producto. Nunca elimina artículos, modifica stock, pedidos ni precios; la reaceptación no republica automáticamente.

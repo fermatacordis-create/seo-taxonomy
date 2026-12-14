@@ -3862,3 +3862,49 @@ msgstr "Vous n'êtes pas autorisé à exécuter l'autocontrôle."
 #: includes/class-taxocommerce-core.php
 msgid "Private task agenda, calendar, categories and indicators."
 msgstr "Agenda privée des tâches, calendrier, catégories et indicateurs."
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Edición masiva"
+msgstr "Modification groupée"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Elementos por página"
+msgstr "Éléments par page"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Recargar"
+msgstr "Recharger"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Detener"
+msgstr "Arrêter"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Añadir"
+msgstr "Ajouter"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Precio normal"
+msgstr "Prix normal"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Precio de oferta"
+msgstr "Prix promotionnel"
+
+#: includes/class-taxocommerce-core-menu-editor.php
+msgid "Subir"
+msgstr "Monter"
+
+#: includes/class-taxocommerce-core-menu-editor.php
+msgid "Bajar"
+msgstr "Descendre"
+
+#: includes/class-taxocommerce-core-menu-editor.php
+#: includes/class-taxocommerce-core-block-navigation.php
+#: includes/class-taxocommerce-core-user-guide.php
+msgid "Usa Subir y Bajar para cambiar el orden de elementos del mismo nivel; sus submenús se mueven con ellos. Pulsa Guardar menú para aplicar el nuevo orden."
+msgstr "Utilisez Monter et Descendre pour réorganiser les éléments de même niveau ; leurs sous-menus se déplacent avec eux. Cliquez sur Enregistrer le menu pour appliquer le nouvel ordre."
+
+#: includes/class-taxocommerce-core-technical-guide.php
+msgid "El orden clásico se guarda en menu_order; la navegación de bloques valida una permutación de enlaces hermanos y conserva los bloques y atributos restantes."
+msgstr "L’ordre des menus classiques est enregistré dans menu_order ; la navigation par blocs valide une permutation des liens de même niveau et conserve les autres blocs et attributs."

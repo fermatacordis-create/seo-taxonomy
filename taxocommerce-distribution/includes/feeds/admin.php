@@ -12,6 +12,18 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'admin_post_tcdist_feed_save_settings', 'tcdist_feed_admin_save_settings' );
 add_action( 'admin_post_tcdist_feed_regenerate', 'tcdist_feed_admin_regenerate' );
 add_action( 'admin_post_tcdist_feed_stop', 'tcdist_feed_admin_stop' );
+add_action( 'admin_post_tcdist_feed_workload', 'tcdist_feed_admin_workload' );
+
+function tcdist_feed_admin_workload() {
+    if ( ! current_user_can( 'manage_options' ) ) {
+        wp_die( esc_html__( 'You do not have permission to configure commercial feeds.', 'taxocommerce-distribution' ) );
+    }
+    check_admin_referer( 'tcdist_feed_workload' );
+    $level = isset( $_POST['workload_level'] ) && is_scalar( $_POST['workload_level'] ) ? absint( wp_unslash( $_POST['workload_level'] ) ) : 3;
+    update_option( 'tcdist_feed_workload_v1', max( 1, min( 5, $level ) ), false );
+    wp_safe_redirect( add_query_arg( array( 'page' => 'taxocommerce-distribution', 'tcdist_tab' => 'automation' ), admin_url( 'admin.php' ) ) );
+    exit;
+}
 add_action( 'wp_ajax_tcdist_feed_tick', 'tcdist_feed_admin_ajax_tick' );
 
 function tcdist_feed_admin_redirect_url( array $args = [] ) {
@@ -333,6 +345,7 @@ function tcdist_feed_render_admin() {
                         </label>
                     <?php endforeach; ?>
 
+                    <p class="description">OpenAI / ChatGPT: <?php esc_html_e( 'Organic search only. A generated file does not mean the merchant or market has been approved by OpenAI.', 'taxocommerce-distribution' ); ?> <a href="https://chatgpt.com/business-hub/" target="_blank" rel="noopener noreferrer">Business Hub</a></p>
                     <p style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;">
                         <label>
                             <strong><?php esc_html_e( 'Country', 'taxocommerce-distribution' ); ?></strong><br>
@@ -373,7 +386,7 @@ function tcdist_feed_render_admin() {
                 <p><strong><?php esc_html_e( 'Status:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( tcdist_feed_admin_status_label( $status ) ); ?></p>
                 <p><strong><?php esc_html_e( 'Source:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( tcdist_feed_admin_origin_label( $state['origin'] ?? '' ) ); ?></p>
                 <p><strong><?php esc_html_e( 'Candidates:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( $total ) ); ?></p>
-                <p><strong><?php esc_html_e( 'Processed:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( $processed ) ); ?> · <strong><?php esc_html_e( 'published:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( absint( $state['written'] ?? 0 ) ) ); ?> · <strong><?php esc_html_e( 'excluded:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( absint( $state['excluded'] ?? 0 ) ) ); ?></p>
+                <p><strong><?php esc_html_e( 'Processed:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( $processed ) ); ?> · <strong><?php echo 'completed' === $status ? esc_html__( 'published:', 'taxocommerce-distribution' ) : esc_html__( 'prepared:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( absint( $state['written'] ?? 0 ) ) ); ?> · <strong><?php esc_html_e( 'excluded:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( absint( $state['excluded'] ?? 0 ) ) ); ?></p>
 
                 <p><strong><?php esc_html_e( 'Regulator:', 'taxocommerce-distribution' ); ?></strong>
                     <?php esc_html_e( 'next batch', 'taxocommerce-distribution' ); ?> <?php echo esc_html( number_format_i18n( absint( $state['adaptive_next_batch_size'] ?? TCDIST_FEED_BATCH_SIZE ) ) ); ?>
@@ -388,6 +401,20 @@ function tcdist_feed_render_admin() {
                     <p class="description"><?php esc_html_e( 'Waiting for the first Distribution worker window.', 'taxocommerce-distribution' ); ?></p>
                 <?php endif; ?>
 
+                <p><strong><?php esc_html_e( 'Completed batches', 'taxocommerce-distribution' ); ?>:</strong> <?php echo esc_html( number_format_i18n( absint( $state['batch_count'] ?? 0 ) ) ); ?> · <strong><?php esc_html_e( 'Retries', 'taxocommerce-distribution' ); ?>:</strong> <?php echo esc_html( number_format_i18n( absint( $state['total_retries'] ?? 0 ) ) ); ?> · <strong><?php esc_html_e( 'Remaining candidates', 'taxocommerce-distribution' ); ?>:</strong> <?php echo esc_html( number_format_i18n( max( 0, $total - $processed ) ) ); ?></p>
+                <p class="description">CPU PHP: <?php echo isset( $state['last_batch_cpu_percent'] ) ? esc_html( number_format_i18n( $state['last_batch_cpu_percent'], 1 ) . '%' ) : '—'; ?> · <?php esc_html_e( 'PHP memory', 'taxocommerce-distribution' ); ?>: <?php echo isset( $state['last_batch_memory_ratio'] ) ? esc_html( number_format_i18n( 100 * $state['last_batch_memory_ratio'], 1 ) . '%' ) : '—'; ?>. <?php esc_html_e( 'These are PHP process measurements, not hosting account quotas.', 'taxocommerce-distribution' ); ?></p>
+                <?php if ( ! empty( $state['last_retry_reason'] ) ) : ?>
+                    <p class="description"><?php esc_html_e( 'Last recovery reason', 'taxocommerce-distribution' ); ?>: <?php echo esc_html( $state['last_retry_reason'] ); ?></p>
+                <?php endif; ?>
+                <?php if ( ! empty( $state['excluded_examples']['missing_image'] ) ) : ?>
+                    <p class="description"><?php esc_html_e( 'Example product IDs without a resolved image', 'taxocommerce-distribution' ); ?>: <?php echo esc_html( implode( ', ', array_map( 'absint', $state['excluded_examples']['missing_image'] ) ) ); ?></p>
+                <?php endif; ?>
+                <?php if ( $processed > 0 && absint( $state['excluded_reasons']['missing_image'] ?? 0 ) > $processed / 2 ) : ?>
+                    <p class="notice notice-warning"><?php esc_html_e( 'More than half of processed candidates have no resolved image. Review image sources before assuming server overload.', 'taxocommerce-distribution' ); ?></p>
+                <?php endif; ?>
+                <?php if ( 'completed' !== $status && 'never' !== $status ) : ?>
+                    <p class="description"><?php esc_html_e( 'Prepared records are not yet published. Public feeds contain complete files only.', 'taxocommerce-distribution' ); ?></p>
+                <?php endif; ?>
                 <?php if ( 'running' === $status ) : ?>
                     <div style="height:14px;background:#dcdcde;border-radius:7px;overflow:hidden;max-width:620px;">
                         <div style="height:100%;width:<?php echo esc_attr( (string) $progress ); ?>%;background:#2271b1;"></div>
@@ -425,6 +452,12 @@ function tcdist_feed_render_admin() {
                 <p class="description"><?php esc_html_e( 'Start creates a new generation and hands it to the Distribution worker. Stop invalidates the current run without replacing the last valid feed. Batch size, pause, pressure, and recovery are controlled by Processes; this plugin keeps a single bounded worker.', 'taxocommerce-distribution' ); ?></p>
                 <p class="description"><?php esc_html_e( 'Google, Microsoft y Pinterest descargan despues los archivos desde sus URLs; no existe un envio directo.', 'taxocommerce-distribution' ); ?></p>
 
+                <?php if ( isset( $state['files']['openai'] ) ) : ?>
+                    <p><strong>OpenAI:</strong> <?php echo 'completed' === $status ? esc_html__( 'published:', 'taxocommerce-distribution' ) : esc_html__( 'prepared:', 'taxocommerce-distribution' ); ?> <?php echo esc_html( number_format_i18n( absint( $state['openai_written'] ?? 0 ) ) ); ?> · <?php esc_html_e( 'excluded:', 'taxocommerce-distribution' ); ?> <?php echo esc_html( number_format_i18n( absint( $state['openai_excluded'] ?? 0 ) ) ); ?></p>
+                    <?php foreach ( (array) ( $state['openai_excluded_reasons'] ?? [] ) as $reason => $count ) : ?>
+                        <p class="description"><code><?php echo esc_html( $reason ); ?></code>: <?php echo esc_html( number_format_i18n( absint( $count ) ) ); ?></p>
+                    <?php endforeach; ?>
+                <?php endif; ?>
                 <?php if ( ! empty( $state['excluded_reasons'] ) ) : ?>
                     <details>
                         <summary><?php esc_html_e( 'Exclusion reasons', 'taxocommerce-distribution' ); ?></summary>
@@ -454,6 +487,7 @@ function tcdist_feed_render_admin() {
             <p><?php esc_html_e( 'These are stable URLs registered once with each platform. The platform then downloads them again according to its own schedule.', 'taxocommerce-distribution' ); ?></p>
             <p class="description"><?php esc_html_e( 'The plugin records feed generation, not each remote download: these files are served directly by the web server.', 'taxocommerce-distribution' ); ?></p>
 
+            <p><strong>ChatGPT Search:</strong> <a href="<?php echo esc_url( home_url( '/robots.txt' ) ); ?>" target="_blank" rel="noopener noreferrer">robots.txt</a> · <a href="<?php echo esc_url( home_url( '/sitemap.xml' ) ); ?>" target="_blank" rel="noopener noreferrer">sitemap.xml</a> · <a href="https://developers.openai.com/api/docs/bots" target="_blank" rel="noopener noreferrer">OAI-SearchBot</a>. <?php esc_html_e( 'Review crawler access and the active sitemap before registration. No crawler permission is changed automatically.', 'taxocommerce-distribution' ); ?></p>
             <table class="widefat striped" style="max-width:1180px;">
                 <thead>
                     <tr>
@@ -540,7 +574,7 @@ function tcdist_feed_render_admin() {
             var tickUrl = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
             var nonce = <?php echo wp_json_encode( wp_create_nonce( 'tcdist_feed_tick' ) ); ?>;
 
-            // Este pulso no procesa lotes: solo mantiene visible y elegible el worker propio.
+            // Bounded fallback only if the scheduled worker has not progressed.
             window.setTimeout(function () {
                 var body = new URLSearchParams();
                 body.append('action', 'tcdist_feed_tick');
@@ -554,9 +588,9 @@ function tcdist_feed_render_admin() {
                 }).catch(function () {
                     // La recarga permite volver a intentar sin bloquear la UI.
                 }).finally(function () {
-                    window.setTimeout(function () { window.location.reload(); }, 1200);
+                    window.setTimeout(function () { window.location.reload(); }, 4000);
                 });
-            }, 7000);
+            }, 15000);
         }());
         </script>
     <?php endif; ?>

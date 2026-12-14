@@ -5,7 +5,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "1. Set the start date; 2. import paid WooCommerce orders page by page; 3. enter actual supplier invoices and expenses; 4. verify tax classification and the issued invoice before validating an entry; 5. review months and export the ledger for your accountant."
-msgstr "1. Set the start date; 2. import paid WooCommerce orders page by page; 3. enter actual supplier invoices and expenses; 4. verify tax classification and the issued invoice before validating an entry; 5. review months and export the ledger for your accountant."
+msgstr "1. Définissez la date de début ; 2. importez les commandes WooCommerce payées page par page ; 3. saisissez les factures fournisseurs et les dépenses réelles ; 4. vérifiez le traitement fiscal et la facture émise avant de valider une écriture ; 5. examinez les mois et exportez le registre pour votre comptable."
 
 msgid "Accounting"
 msgstr "Comptabilité"
@@ -20,34 +20,34 @@ msgid "Add received invoice / expense"
 msgstr "Ajouter une facture ou une dépense"
 
 msgid "All records live in a dedicated WordPress-prefix table, with unique source/source_id keys. Imports use WooCommerce WC_Order APIs and never change orders. No TaxoCommerce sibling is required. Validated entries are immutable; corrections need a new adjustment record in a later version."
-msgstr "All records live in a dedicated WordPress-prefix table, with unique source/source_id keys. Imports use WooCommerce WC_Order APIs and never change orders. No TaxoCommerce sibling is required. Validated entries are immutable; corrections need a new adjustment record in a later version."
+msgstr "Toutes les écritures sont stockées dans une table dédiée avec le préfixe WordPress et des clés source/source_id uniques. Les imports utilisent les API WC_Order de WooCommerce et ne modifient jamais les commandes. Aucun autre plugin TaxoCommerce n’est nécessaire. Les écritures validées sont immuables ; les corrections nécessitent une nouvelle écriture d’ajustement dans une version ultérieure."
 
 msgid "Assets"
 msgstr "Immobilisations"
 
 msgid "Autocheck"
-msgstr "Autocheck"
+msgstr "Contrôle automatique"
 
 msgid "Base"
 msgstr "Base"
 
 msgid "Base country:"
-msgstr "Base country:"
+msgstr "Pays de référence :"
 
 msgid "CSV and JSON are internal fiscal registers, not official AEAT files. Each export has a 20,000-row upper bound."
-msgstr "CSV and JSON are internal fiscal registers, not official AEAT files. Each export has a 20,000-row upper bound."
+msgstr "Les fichiers CSV et JSON sont des registres fiscaux internes, et non des fichiers officiels de l’AEAT. Chaque export est limité à 20 000 lignes."
 
 msgid "Cannot read orders."
-msgstr "Cannot read orders."
+msgstr "Impossible de lire les commandes."
 
 msgid "Changing this date does not erase previously imported records."
-msgstr "Changing this date does not erase previously imported records."
+msgstr "La modification de cette date ne supprime pas les écritures déjà importées."
 
 msgid "Concept"
 msgstr "Objet"
 
 msgid "Currency:"
-msgstr "Currency:"
+msgstr "Devise :"
 
 msgid "Date"
 msgstr "Date"
@@ -83,10 +83,10 @@ msgid "Exports"
 msgstr "Exports"
 
 msgid "Failure of draft/review checks means fiscal data needs validation, not that the plugin runtime has failed."
-msgstr "Failure of draft/review checks means fiscal data needs validation, not that the plugin runtime has failed."
+msgstr "Un échec des contrôles des brouillons ou des écritures à vérifier signifie que les données fiscales doivent être validées, et non que l’extension présente une défaillance de fonctionnement."
 
 msgid "Fecha de ejecución:"
-msgstr "Fecha de ejecución:"
+msgstr "Date d’exécution :"
 
 msgid "Financial year:"
 msgstr "Exercice :"
@@ -98,19 +98,19 @@ msgid "Fiscal ledger settings"
 msgstr "Paramètres du registre fiscal"
 
 msgid "Fiscal register, VAT review, supplier invoices and export. No tax return is filed automatically."
-msgstr "Fiscal register, VAT review, supplier invoices and export. No tax return is filed automatically."
+msgstr "Registre fiscal, contrôle de la TVA, factures fournisseurs et export. Aucune déclaration fiscale n’est déposée automatiquement."
 
 msgid "Import page %d (up to 25 orders)"
 msgstr "Importer la page %d (25 commandes maximum)"
 
 msgid "Imports only paid-status orders dated after the configured start. All imported records remain drafts until invoice and VAT verification; repeated imports do not duplicate them."
-msgstr "Imports only paid-status orders dated after the configured start. All imported records remain drafts until invoice and VAT verification; repeated imports do not duplicate them."
+msgstr "Seules les commandes au statut payé et datées après la date de début configurée sont importées. Toutes les écritures importées restent à l’état de brouillon jusqu’à la vérification de la facture et de la TVA ; les importations répétées ne créent pas de doublons."
 
 msgid "Input VAT amount"
 msgstr "TVA déductible potentielle"
 
 msgid "Insufficient permissions."
-msgstr "Insufficient permissions."
+msgstr "Droits insuffisants."
 
 msgid "Internal exports"
 msgstr "Exports internes"
@@ -119,7 +119,7 @@ msgid "Intra-EU"
 msgstr "Intracommunautaire"
 
 msgid "Invalid year."
-msgstr "Invalid year."
+msgstr "Année non valide."
 
 msgid "Invoice number"
 msgstr "Numéro de facture"
@@ -131,7 +131,7 @@ msgid "Manual"
 msgstr "Manuel"
 
 msgid "Model 303 — preliminary working figures"
-msgstr "Model 303 — preliminary working figures"
+msgstr "Formulaire 303 — chiffres de travail préliminaires"
 
 msgid "Month"
 msgstr "Mois"
@@ -149,7 +149,7 @@ msgid "Notes / document reference"
 msgstr "Notes / justificatif"
 
 msgid "Other tax forms (390, 347, 349, 200) require their own eligibility rules and are not generated in this first version."
-msgstr "Other tax forms (390, 347, 349, 200) require their own eligibility rules and are not generated in this first version."
+msgstr "Les autres formulaires fiscaux (390, 347, 349, 200) nécessitent des règles d’éligibilité propres et ne sont pas générés dans cette première version."
 
 msgid "Output VAT"
 msgstr "TVA collectée"
@@ -170,7 +170,7 @@ msgid "Received invoices"
 msgstr "Factures reçues"
 
 msgid "Refund requires credit-note and VAT verification."
-msgstr "Refund requires credit-note and VAT verification."
+msgstr "Un remboursement nécessite la vérification de l’avoir et de la TVA."
 
 msgid "Requires review"
 msgstr "À vérifier"
@@ -212,13 +212,13 @@ msgid "TaxoCommerce Accounting"
 msgstr "Comptabilité TaxoCommerce"
 
 msgid "The simplified amounts above are NOT an official Model 303, and do not include reverse charge, imports, exemptions, regional VAT regimes, carryovers or corrections. Do not submit them to the tax authority without professional review."
-msgstr "The simplified amounts above are NOT an official Model 303, and do not include reverse charge, imports, exemptions, regional VAT regimes, carryovers or corrections. Do not submit them to the tax authority without professional review."
+msgstr "Les montants simplifiés ci-dessus ne constituent PAS un formulaire 303 officiel et ne tiennent pas compte de l’autoliquidation, des importations, des exonérations, des régimes régionaux de TVA, des reports ni des corrections. Ne les transmettez pas à l’administration fiscale sans vérification par un professionnel."
 
 msgid "Total"
 msgstr "Total"
 
 msgid "Unverified order: reconcile the issued invoice, taxes and possible refunds before approval."
-msgstr "Unverified order: reconcile the issued invoice, taxes and possible refunds before approval."
+msgstr "Commande non vérifiée : rapprochez la facture émise, les taxes et les éventuels remboursements avant validation."
 
 msgid "User guide"
 msgstr "Guide utilisateur"
@@ -233,13 +233,13 @@ msgid "Validate"
 msgstr "Valider"
 
 msgid "WooCommerce is unavailable."
-msgstr "WooCommerce is unavailable."
+msgstr "WooCommerce est indisponible."
 
 msgid "WooCommerce sales / refunds"
 msgstr "Ventes et remboursements WooCommerce"
 
 msgid "Year contains over 400 entries; use the exports for full reporting. This dashboard is limited."
-msgstr "Year contains over 400 entries; use the exports for full reporting. This dashboard is limited."
+msgstr "L’année contient plus de 400 écritures ; utilisez les exports pour obtenir des rapports complets. Ce tableau de bord est limité."
 
 msgid "Invoice storage is unavailable."
 msgstr "Le stockage des factures est indisponible."
@@ -1402,3 +1402,18 @@ msgstr "Lors du lien avec un solde initial, le capital du prêt doit correspondr
 
 msgid "Select opening balance when funds from the lender are already included in the bank opening balance: no second receipt is created. Select new receipt only when funds have newly arrived. This is a repayable loan, not a donation or VAT sale. Instalments remain forecasts until confirmed."
 msgstr "Sélectionnez solde initial si les fonds du prêteur figurent déjà dans le solde bancaire initial : aucun second encaissement n’est créé. Sélectionnez nouvel encaissement uniquement pour des fonds nouvellement reçus. Il s’agit d’un prêt remboursable, ni d’un don ni d’une vente soumise à TVA. Les échéances restent prévisionnelles jusqu’à confirmation."
+
+msgid "Enter negative amounts for a supplier credit note. Use a positive amount when recording the actual refund."
+msgstr "Saisissez des montants négatifs pour un avoir fournisseur. Utilisez un montant positif lors de l’enregistrement du remboursement effectif."
+
+msgid "Supplier credit note"
+msgstr "Avoir fournisseur"
+
+msgid "Only reconcile actual payments and receipts not yet linked to Treasury. Check each amount, account and date. Supplier credit notes are money in; customer refunds are money out. No movements are generated until confirmed."
+msgstr "Rapprochez uniquement les paiements et encaissements réels qui ne sont pas encore liés à la trésorerie. Vérifiez chaque montant, compte et date. Les avoirs fournisseurs sont des entrées d’argent ; les remboursements clients sont des sorties. Aucun mouvement n’est généré avant confirmation."
+
+msgid "I confirm each selected payment or receipt occurred using this account on the dates shown, with no matching Treasury movement already recorded."
+msgstr "Je confirme que chaque paiement ou encaissement sélectionné a eu lieu sur ce compte aux dates indiquées et qu’aucun mouvement correspondant n’est déjà enregistré dans la trésorerie."
+
+msgid "Amounts must have a consistent sign for this document."
+msgstr "Les montants doivent avoir un signe cohérent avec ce document."

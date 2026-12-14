@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Auditor - Content Quality for WooCommerce
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-auditor/
  * Description: Read-only WordPress and WooCommerce content quality audits with detailed KPIs and full JSON exports.
- * Version: 0.3.26
- * Release Date: 2026-11-16
+ * Version: 0.3.35
+ * Release Date: 2026-12-08
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: David Perez
@@ -23,7 +23,6 @@ require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Auditor_Autotest_Code::boot();
 
 require_once __DIR__ . '/includes/class-rules.php';
-require_once __DIR__ . '/includes/class-ai-recommendations.php';
 require_once __DIR__ . '/includes/class-editorial-specialist.php';
 require_once __DIR__ . '/includes/class-category-review.php';
 require_once __DIR__ . '/includes/class-priority.php';
@@ -40,11 +39,15 @@ require_once __DIR__ . '/includes/class-auto-test.php';
  * Standalone entry point. No SEO_SYSTEM_* globals or legacy source files.
  */
 final class Plugin {
-    const VERSION = '0.3.26';
+    const VERSION = '0.3.35';
     const MENU_SLUG = 'taxocommerce-auditor';
 
     public static function boot() {
         Runner::register();
+        // Optional read-only service. Vocabulary owns its batch and writes.
+        add_filter( 'taxocommerce_auditor_inspect_product_for_enrichment', array( __NAMESPACE__ . '\Rules', 'inspect_for_enrichment' ), 10, 2 );
+        add_filter( 'taxocommerce_auditor_product_audit_busy', array( __NAMESPACE__ . '\Runner', 'product_audit_busy' ) );
+        add_filter( 'taxocommerce_auditor_start_product_audit', array( __NAMESPACE__ . '\Runner', 'start_product_audit' ), 10, 3 );
         Admin::register();
         Auto_Test::register();
 
@@ -56,22 +59,14 @@ final class Plugin {
 
     public static function register_core_module( $core ) {
         if ( is_object( $core ) && method_exists( $core, 'register_module' ) ) {
-            // Core can request module metadata before init. Translate only
-            // after the catalog is ready; keep the module registration intact.
-            if ( ! did_action( 'init' ) ) {
-                add_action( 'init', static function () use ( $core ) {
-                    self::register_core_module( $core );
-                }, 11 );
-                return;
-            }
-
+            // Technical registry metadata is language-neutral; translate only in administration screens.
             $core->register_module(
                 'auditor',
                 array(
                     'name'        => 'TaxoCommerce Auditor',
                     'version'     => self::VERSION,
                     'status'      => 'active',
-                    'description' => __( 'Auditoria de calidad editorial por bloques, solo lectura.', 'taxocommerce-auditor' ),
+                    'description' => 'Auditoria de calidad editorial por bloques, solo lectura.',
                     'admin_url'   => admin_url( 'admin.php?page=' . self::MENU_SLUG ),
                 )
             );

@@ -175,7 +175,7 @@ final class Runner {
         $rows = absint( $filters['rows'] ?? 25 );
         if ( 'full' === $mode ) {
             $rows = 0;
-        } elseif ( ! in_array( $rows, array( 10,25,50,100,250 ), true ) ) {
+        } elseif ( 'products' === $scope ? ( $rows < 1 || $rows > 250 ) : ! in_array( $rows, array( 10,25,50,100,250 ), true ) ) {
             $rows = 25;
         }
         return array(
@@ -213,8 +213,31 @@ final class Runner {
         return '';
     }
 
+    /** Coordinate the optional product enrichment worker, not other scopes. */
+    public static function product_audit_busy( $busy = false ) {
+        $state = self::state( 'products' );
+        $worker = absint( get_option( 'taxocommerce_auditor_worker_products', 0 ) );
+        return $busy || in_array( $state['status'] ?? '', array( 'queued', 'running', 'paused' ), true ) ||
+            ( $worker > 0 && $worker >= time() - 180 ) || (bool) get_transient( 'taxocommerce_auditor_lock_products' );
+    }
+
+    /** Optional shared form dispatch: native read-only Auditor, never enrichment. */
+    public static function start_product_audit( $started, $filters, $level ) {
+        if ( $started || ! current_user_can( 'manage_options' ) ||
+            self::product_audit_busy() || apply_filters( 'taxocommerce_auditor_product_improvement_busy', false ) ) {
+            return false;
+        }
+        if ( ! Workload::set_speed( 'products', $level ) ) {
+            return false;
+        }
+        return self::start( 'products', self::sanitize_filters( 'products', $filters ) );
+    }
+
     public static function start( $scope, $filters = array() ) {
         if ( ! self::valid_scope( $scope ) ) {
+            return false;
+        }
+        if ( 'products' === $scope && apply_filters( 'taxocommerce_auditor_product_improvement_busy', false ) ) {
             return false;
         }
         // Never reset a queued/running audit or discard its cursor/JSONL.
@@ -315,7 +338,7 @@ final class Runner {
     }
 
     public static function resume( $scope ) {
-        if ( ! self::valid_scope( $scope ) ) {
+        if ( ! self::valid_scope( $scope ) || ( 'products' === $scope && apply_filters( 'taxocommerce_auditor_product_improvement_busy', false ) ) ) {
             return;
         }
         $state = self::state( $scope );

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.28\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.53\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2075,3 +2075,991 @@ msgstr "Het verwijderen van een fiche verwijdert alleen privécontactgegevens. L
 
 msgid "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. Incluye los proveedores importados y los creados manualmente, incluso con cero productos. Rellena las columnas y vuelve a importarlo: los nombres deben existir ya en el listado; el CSV no da de alta proveedores nuevos. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y puede detenerse."
 msgstr "Download de CSV via Leveranciersbeheer om veel fiches te wijzigen. Deze bevat geïmporteerde en handmatig aangemaakte leveranciers, ook zonder producten. Vul de kolommen in en importeer opnieuw: namen moeten al bestaan; deze CSV maakt geen nieuwe leveranciers. Lege cellen overschrijven eerdere waarden. Import gebeurt in stopbare blokken."
+
+msgid "Export inventory CSV"
+msgstr "Voorraad exporteren als CSV"
+
+msgid "Only linked products"
+msgstr "Alleen gekoppelde producten"
+
+msgid "Inventory export cancelled."
+msgstr "Voorraadexport geannuleerd."
+
+msgid "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
+msgstr "Exporteert alle voorraadregels die aan de toegepaste filters voldoen, niet alleen de huidige pagina. Productgegevens worden niet gewijzigd."
+
+msgid "Download CSV"
+msgstr "CSV downloaden"
+
+msgid "Inventory export running in the background. Rows: "
+msgstr "Voorraadexport wordt op de achtergrond uitgevoerd. Rijen: "
+
+msgid "Export has not advanced recently. Check the scheduler or resume."
+msgstr "De export is onlangs niet gevorderd. Controleer de planner of hervat de export."
+
+msgid "Inventory export interrupted. Resume to continue."
+msgstr "Voorraadexport onderbroken. Hervat de export om verder te gaan."
+
+msgid "You can leave this screen while the server exports. Return to Inventory to download the CSV."
+msgstr "Je kunt dit scherm verlaten terwijl de server exporteert. Ga terug naar Voorraad om het CSV-bestand te downloaden."
+
+msgid "The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB."
+msgstr "Voor de export is een werkende planner vereist. Privébestanden verlopen na 48 uur inactiviteit; de bestandslimiet is 512 MiB."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "The check failed but returned no source location."
+msgstr "De controle is mislukt, maar heeft geen locatie in de broncode teruggegeven."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect this check and rerun the analysis."
+msgstr "Bekijk deze controle en voer de analyse opnieuw uit."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in the checks implemented for this file."
+msgstr "Geen bevindingen in de voor dit bestand geïmplementeerde controles."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "De installatie- of updatebewerking van de plugin moet worden beoordeeld."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin activation must require an explicit user action."
+msgstr "Het activeren van de plugin moet een expliciete gebruikersactie vereisen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "Het deactiveren van de plugin moet een expliciete gebruikersactie vereisen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs a verified nonce in its execution path."
+msgstr "Verzoekinvoer vereist een geverifieerde nonce in het uitvoeringspad."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request handler needs an appropriate user permission check."
+msgstr "De verzoekhandler moet de juiste gebruikersmachtigingen controleren."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs contextual sanitization and validation."
+msgstr "Verzoekinvoer vereist contextafhankelijke opschoning en validatie."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "File upload requires validation and safe handling."
+msgstr "Bestandsuploads vereisen validatie en veilige verwerking."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "Het tijdelijke pad van het geüploade bestand vereist veilige validatie."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "Dynamische CSS vereist contextspecifieke validatie."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output variable needs context-appropriate escaping."
+msgstr "De uitvoervariabele moet passend bij de context worden geëscapet."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "De aangepaste WordPress-hook mist het pluginspecifieke voorvoegsel."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "De uitvoerbuffer wordt mogelijk niet binnen dezelfde uitvoeringsstroom afgesloten."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "An early exit may bypass output buffer closure."
+msgstr "Een voortijdige afsluiting kan het sluiten van de uitvoerbuffer overslaan."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "De dynamische SQL-query vereist validatie van identificatoren en parameters."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "SQL construction and prepared statements need review."
+msgstr "De SQL-opbouw en voorbereide statements moeten worden beoordeeld."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "AJAX handler may be missing nonce verification."
+msgstr "De AJAX-handler mist mogelijk nonceverificatie."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Direct-file access protection needs review."
+msgstr "De bescherming tegen directe bestandstoegang moet worden beoordeeld."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "PHP syntax error."
+msgstr "PHP-syntaxisfout."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Controleer of de gemarkeerde code voldoet aan de WordPress-vereisten."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr "Controleer of er een expliciete beheerdersactie en WordPress-machtigingen zijn. Gebruik anders het native pluginbeheer van WordPress."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr "Controleer de nonce en gebruikersbevoegdheid in het daadwerkelijke invoerverwerkingspad."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr "Valideer het invoertype, schoon waarden op en controleer uploads met de WordPress-API's."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr "Controleer de SQL-parameters en gebruik $wpdb->prepare() voor niet-vertrouwde waarden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr "Controleer de uitvoeringscontext en escape de uitvoer op het moment van weergave."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr "Gebruik een uniek pluginspecifiek voorvoegsel en behoud compatibiliteit via een beoordeelde migratie."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr "Zorg dat elke ob_start() binnen dezelfde logische stroom wordt afgesloten, ook bij fouten."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "Corrigeer de PHP-syntaxis en voer de controle opnieuw uit."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr "Controleer de bronregel en bepaal of deze waarschuwing een codewijziging vereist."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors to fix"
+msgstr "Te verhelpen fouten"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No confirmed errors in the implemented checks."
+msgstr "Geen bevestigde fouten in de geïmplementeerde controles."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Warnings to review"
+msgstr "Te beoordelen waarschuwingen"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No warnings detected."
+msgstr "Geen waarschuwingen gedetecteerd."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files without findings"
+msgstr "Bestanden zonder bevindingen"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No fully checked clean files yet."
+msgstr "Nog geen volledig gecontroleerde bestanden zonder bevindingen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Unchecked or incomplete"
+msgstr "Niet gecontroleerd of onvolledig"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All inventoried files have been checked."
+msgstr "Alle geïnventariseerde bestanden zijn gecontroleerd."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Line"
+msgstr "Regel"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Not checked."
+msgstr "Niet gecontroleerd."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Recommended action:"
+msgstr "Aanbevolen actie:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors detected"
+msgstr "Fouten gedetecteerd"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review required: warnings found"
+msgstr "Beoordeling vereist: waarschuwingen gevonden"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr "Geen bevindingen in de geïmplementeerde controles (geen WordPress.org-certificering)"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Incomplete: not all files were checked"
+msgstr "Onvolledig: niet alle bestanden zijn gecontroleerd"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files analysed:"
+msgstr "Geanalyseerde bestanden:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Findings:"
+msgstr "Bevindingen:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Distinct rules:"
+msgstr "Unieke regels:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Security:"
+msgstr "Beveiliging:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All rules with findings"
+msgstr "Alle regels met bevindingen"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr "Alleen ingebouwde statische indicatoren. De officiële Plugin Check, beveiligingstests tijdens uitvoering en tests met oudere PHP-versies zijn hier niet uitgevoerd."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Detailed results by file (technical view)"
+msgstr "Gedetailleerde resultaten per bestand (technische weergave)"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Select supplier"
+msgstr "Leverancier selecteren"
+
+#: includes/class-tcsup-url-sync.php
+msgid "All"
+msgstr "Alle"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Sincronización"
+msgstr "Synchronisatie"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Consulta de solo lectura: no modifica precios, stock ni contenidos."
+msgstr "Alleen-lezen raadpleging: wijzigt geen prijzen, voorraad of inhoud."
+
+#: includes/class-tcsup-url-sync.php
+msgid "ID de inventario (opcional)"
+msgstr "Inventaris-ID (optioneel)"
+
+#: includes/class-tcsup-url-sync.php
+msgid "WooCommerce product ID"
+msgstr "WooCommerce-product-ID"
+
+#: includes/class-tcsup-url-sync.php
+msgid "SKU"
+msgstr "SKU"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Clúster"
+msgstr "Cluster"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Hub primario"
+msgstr "Primaire hub"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Hub secundario"
+msgstr "Secundaire hub"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Category"
+msgstr "Categorie"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Comprobar enlaces"
+msgstr "Links controleren"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Price"
+msgstr "Prijs"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Vincular producto manual"
+msgstr "Product handmatig koppelen"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Supplier URL"
+msgstr "URL van leverancier"
+
+#: includes/class-tcsup-admin.php
+msgid "Stopped"
+msgstr "Gestopt"
+
+#: includes/class-tcsup-admin.php
+msgid "Completed"
+msgstr "Voltooid"
+
+#: includes/class-tcsup-admin.php
+msgid "Possible published WooCommerce product without a verified supplier link. Review before selling."
+msgstr "Mogelijk gepubliceerd WooCommerce-product zonder geverifieerde leverancierskoppeling. Controleer het vóór verkoop."
+
+#: includes/class-tcsup-autotest.php
+msgid "Supplier availability protection"
+msgstr "Bescherming van leveranciersbeschikbaarheid"
+
+#: includes/class-tcsup-autotest.php
+msgid "Supplier discard guards are registered for WooCommerce visibility and purchasing."
+msgstr "De beveiligingen voor afgewezen leveranciersbronnen zijn geregistreerd voor zichtbaarheid en aankoop in WooCommerce."
+
+#: includes/class-tcsup-autotest.php
+msgid "Missing purchase or visibility filter for discarded supplier sources."
+msgstr "Aankoop- of zichtbaarheidsfilter ontbreekt voor afgewezen leveranciersbronnen."
+
+msgid "Running"
+msgstr "Actief"
+
+msgid "Waiting for next cycle"
+msgstr "Wachten op de volgende cyclus"
+
+msgid "Paused"
+msgstr "Gepauzeerd"
+
+msgid "Confirmed available"
+msgstr "Beschikbaarheid bevestigd"
+
+msgid "Confirmed unavailable"
+msgstr "Niet beschikbaar bevestigd"
+
+msgid "Backorder"
+msgstr "Nabestelling"
+
+msgid "Preorder"
+msgstr "Voorbestelling"
+
+msgid "Discontinued"
+msgstr "Uit assortiment"
+
+msgid "Ambiguous identity or availability"
+msgstr "Onduidelijke identiteit of beschikbaarheid"
+
+msgid "Not verified"
+msgstr "Niet geverifieerd"
+
+msgid "Changed during the check"
+msgstr "Gewijzigd tijdens de controle"
+
+msgid "Stale availability"
+msgstr "Verouderde beschikbaarheid"
+
+msgid "Job settings saved."
+msgstr "Taakinstellingen opgeslagen."
+
+msgid "Another availability operation is active. Try again after the current request."
+msgstr "Er is een andere beschikbaarheidsbewerking actief. Probeer het opnieuw na het huidige verzoek."
+
+msgid "The background scheduler is unavailable."
+msgstr "De achtergrondplanner is niet beschikbaar."
+
+msgid "Invalid availability job request."
+msgstr "Ongeldig verzoek voor een beschikbaarheidstaak."
+
+msgid "Availability job interrupted. Review the scheduler and resume."
+msgstr "Beschikbaarheidstaak onderbroken. Controleer de planner en hervat."
+
+msgid "Update supplier availability"
+msgstr "Beschikbaarheid van leveranciers bijwerken"
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. Does not update WooCommerce products or prices."
+msgstr "Werkt alleen geaccepteerde leveranciersvoorraad bij wanneer de exacte referentie is geverifieerd. Wijzigt geen WooCommerce-producten of prijzen."
+
+msgid "Next scheduled step"
+msgstr "Volgende geplande stap"
+
+msgid "The background scheduler is delayed. Check scheduled tasks."
+msgstr "De achtergrondplanner heeft vertraging. Controleer de geplande taken."
+
+msgid "Rows"
+msgstr "Rijen"
+
+msgid "Last check"
+msgstr "Laatste controle"
+
+msgid "Supplier deferred until"
+msgstr "Leverancier uitgesteld tot"
+
+msgid "Repeat 24 hours after each completed cycle"
+msgstr "Herhalen 24 uur na voltooiing van elke cyclus"
+
+msgid "Pause"
+msgstr "Pauzeren"
+
+msgid "Refresh"
+msgstr "Vernieuwen"
+
+msgid "Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability."
+msgstr "Begin met één referentie. U kunt dit scherm verlaten terwijl de planner actief is. Ontbrekend of onduidelijk bewijs overschrijft de beschikbaarheid niet."
+
+msgid "Every five minutes"
+msgstr "Elke vijf minuten"
+
+msgid "An availability confirmation older than 72 hours is flagged as stale. A complete cycle may take longer on large catalogues."
+msgstr "Een bevestiging van beschikbaarheid ouder dan 72 uur wordt als verouderd gemarkeerd. Bij grote catalogi kan een volledige cyclus langer duren."
+
+msgid "No borra el producto WooCommerce; si es su última fuente vinculada y verificable, lo despublica y bloquea nuevas compras. Las coincidencias sin vínculo requieren revisión."
+msgstr "Verwijdert het WooCommerce-product niet. Als dit de laatste gekoppelde en verifieerbare bron is, wordt het product gedepubliceerd en worden nieuwe aankopen geblokkeerd. Overeenkomsten zonder koppeling moeten worden gecontroleerd."
+
+msgid "Unable to read availability diagnostics."
+msgstr "Beschikbaarheidsdiagnose kan niet worden gelezen."
+
+msgid "Availability diagnostics"
+msgstr "Beschikbaarheidsdiagnose"
+
+msgid "Latest observation per reference, including earlier scans. This is not a complete scan history."
+msgstr "Laatste waarneming per referentie, inclusief eerdere scans. Dit is geen volledige scangeschiedenis."
+
+msgid "HTTP 202 does not confirm availability. Requests to that supplier are deferred; its previous stock is preserved."
+msgstr "HTTP 202 bevestigt geen beschikbaarheid. Verzoeken aan die leverancier worden uitgesteld en de vorige voorraad blijft behouden."
+
+msgid "Up to 100 references per page and the last 100 matching recent events."
+msgstr "Maximaal 100 referenties per pagina en overeenkomende gebeurtenissen uit de laatste 100."
+
+msgid "Consecutive failures"
+msgstr "Opeenvolgende fouten"
+
+msgid "No scan results match these filters."
+msgstr "Geen scanresultaten komen overeen met deze filters."
+
+msgid "First page"
+msgstr "Eerste pagina"
+
+msgid "Next page"
+msgstr "Volgende pagina"
+
+msgid "Recent scan events (last 100)"
+msgstr "Recente scangebeurtenissen (laatste 100)"
+
+msgid "Duration"
+msgstr "Duur"
+
+msgid "Response"
+msgstr "Antwoord"
+
+msgid "A filtered acceptance job is already active."
+msgstr "Er is al een gefilterde acceptatietaak actief."
+
+msgid "Apply at least one filter before accepting all matching products."
+msgstr "Pas minstens één filter toe voordat je alle overeenkomende producten accepteert."
+
+msgid "The filter matches more than 100,000 references. Narrow it before starting; no products have been accepted."
+msgstr "Het filter komt overeen met meer dan 100.000 referenties. Beperk het voordat je begint; er zijn geen producten geaccepteerd."
+
+msgid "The filter results changed. Reload the inventory and confirm again."
+msgstr "De filterresultaten zijn gewijzigd. Laad de voorraad opnieuw en bevestig nogmaals."
+
+msgid "Interrupted reference: review its WooCommerce link before retrying. It will be recorded as an error when you resume."
+msgstr "Onderbroken referentie: controleer de WooCommerce-koppeling voordat je het opnieuw probeert. Bij hervatten wordt deze als fout geregistreerd."
+
+msgid "The acceptance job is unavailable or has changed."
+msgstr "De acceptatietaak is niet beschikbaar of is gewijzigd."
+
+msgid "Paused due to memory pressure."
+msgstr "Gepauzeerd wegens geheugendruk."
+
+msgid "Another administrator owns this acceptance job."
+msgstr "Een andere beheerder is eigenaar van deze acceptatietaak."
+
+msgid "This operation can link and update existing WooCommerce products (including prices and stock). New products are created as drafts. Continue with all filtered references?"
+msgstr "Deze bewerking kan bestaande WooCommerce-producten koppelen en bijwerken (inclusief prijzen en voorraad). Nieuwe producten worden als concepten aangemaakt. Doorgaan met alle gefilterde referenties?"
+
+msgid "Matching references"
+msgstr "Overeenkomende referenties"
+
+msgid "Accept all filtered products"
+msgstr "Massale acceptatie: alle gefilterde resultaten"
+
+msgid "Refresh inventory results"
+msgstr "Voorraadresultaten vernieuwen"
+
+msgid "Applied job filters"
+msgstr "Toegepaste taakfilters"
+
+msgid "New drafts"
+msgstr "Nieuwe concepten"
+
+msgid "Existing products linked or updated"
+msgstr "Bestaande producten gekoppeld of bijgewerkt"
+
+msgid "Skipped"
+msgstr "Overgeslagen"
+
+msgid "Recent errors or skipped references (up to 100)"
+msgstr "Recente fouten of overgeslagen referenties (maximaal 100)"
+
+msgid "Accept selected products"
+msgstr "Geselecteerde producten accepteren"
+
+msgid "The supplier reference changed after confirmation; review it before accepting."
+msgstr "De leveranciersreferentie is na bevestiging gewijzigd; controleer deze voordat je hem accepteert."
+
+msgid "Acceptance scheduler recovery"
+msgstr "Herstel van de acceptatieplanner"
+
+msgid "Acceptance runs on the server through scheduled tasks. You can close this tab; return to check progress or change speed. A working Action Scheduler or WP-Cron runner is required."
+msgstr "Acceptatie wordt op de server uitgevoerd via geplande taken. Je kunt dit tabblad sluiten en later de voortgang bekijken of de snelheid wijzigen. Action Scheduler of WP-Cron moet werken."
+
+msgid "Last batch"
+msgstr "Laatste batch"
+
+msgid "Next batch limit"
+msgstr "Limiet volgende batch"
+
+msgid "PHP CPU"
+msgstr "PHP-CPU"
+
+msgid "PHP memory"
+msgstr "PHP-geheugen"
+
+msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The server continues after closing the tab. Choose a speed from 1 to 5; batch size adapts to measured time, PHP CPU and memory. Pause, resume or stop; completed changes are retained. Up to 100,000 references per job, with no partial start above that limit. Scheduled tasks must be working."
+msgstr "Geselecteerde producten accepteren verwerkt alleen aangevinkte rijen. Massale acceptatie verwerkt alle resultaten van het toegepaste filter, ongeacht de paginering. Bevestig het aantal en het effect op bestaande producten. De server gaat door na het sluiten van het tabblad. Kies een snelheid van 1 tot 5: de batchgrootte past zich aan gemeten tijd, PHP-CPU en geheugen aan. Pauzeer, hervat of stop; voltooide wijzigingen blijven behouden. Maximaal 100.000 referenties per taak, zonder gedeeltelijke start boven de limiet. Geplande taken moeten werken."
+
+msgid "The filtered acceptance job keeps its existing snapshot, token, position and counters. Action Scheduler or WP-Cron dispatches a single generation at a time; a watchdog recovers lost dispatches. The worker revalidates the initiating user and uses site-wide and per-row locks. Changed rows are skipped; uncertain writes require review. The load controller measures local PHP CPU time, wall time and memory, not host-wide CPU. Browser requests only control the job or read its progress."
+msgstr "De gefilterde acceptatietaak behoudt de momentopname, het token, de positie en de tellers. Action Scheduler of WP-Cron start telkens één generatie; een bewakingsmechanisme herstelt verloren starts. De worker controleert de initiërende gebruiker opnieuw en gebruikt site- en rijvergrendelingen. Gewijzigde rijen worden overgeslagen; onzekere schrijfbewerkingen vereisen controle. De regelaar meet lokale PHP-CPU-tijd, verstreken tijd en geheugen, niet de CPU van de gehele server. Browseraanvragen besturen alleen de taak of lezen de voortgang."
+
+msgid "Enter a valid inventory ID and search market."
+msgstr "Voer een geldige voorraad-ID en zoekmarkt in."
+
+msgid "SerpApi is not configured."
+msgstr "SerpApi is niet geconfigureerd."
+
+msgid "Reference not found or market does not match."
+msgstr "Referentie niet gevonden of markt komt niet overeen."
+
+msgid "Invalid supplier URL."
+msgstr "Ongeldige leveranciers-URL."
+
+msgid "Indexed availability: available"
+msgstr "Geïndexeerde beschikbaarheid: beschikbaar"
+
+msgid "Indexed availability: unavailable"
+msgstr "Geïndexeerde beschikbaarheid: niet beschikbaar"
+
+msgid "Conflicting indexed availability"
+msgstr "Tegenstrijdige geïndexeerde beschikbaarheid"
+
+msgid "No exact product URL found."
+msgstr "Geen exacte product-URL gevonden."
+
+msgid "Check indexed availability"
+msgstr "Geïndexeerde beschikbaarheid controleren"
+
+msgid "One SerpApi search per click; quota may be consumed. Sends the public product URL path and search market only. No inventory changes."
+msgstr "Eén SerpApi-zoekopdracht per klik; dit kan quotum verbruiken. Alleen het openbare product-URL-pad en de zoekmarkt worden verzonden. Geen voorraadwijzigingen."
+
+msgid "Search results are provisional. The actual stock observation date is unknown."
+msgstr "Zoekresultaten zijn voorlopig. De werkelijke datum van de voorraadwaarneming is onbekend."
+
+msgid "Search market (language-country)"
+msgstr "Zoekmarkt (taal-land)"
+
+msgid "In Synchronization, enter one inventory ID and a search market, then choose Google or Bing. Each explicit click can consume SerpApi quota. Configure TCSUP_SERPAPI_KEY in wp-config.php or reuse the existing optional site connection. Results are provisional and never modify inventory. No prices are retrieved by this pilot."
+msgstr "Voer in Synchronisatie een voorraad-ID en zoekmarkt in en kies Google of Bing. Elke expliciete klik kan SerpApi-quotum verbruiken. Configureer TCSUP_SERPAPI_KEY in wp-config.php of hergebruik de optionele bestaande siteverbinding. Resultaten zijn voorlopig en wijzigen nooit de voorraad. Deze pilot haalt geen prijzen op."
+
+msgid "Search service is not configured."
+msgstr "De zoekdienst is niet geconfigureerd."
+
+msgid "All configured sources"
+msgstr "Alle geconfigureerde bronnen"
+
+msgid "Searches may consume API credits. Google Shopping uses up to two requests; each other source uses one. Only the public product title, URL path and market are sent. No inventory changes."
+msgstr "Zoekopdrachten kunnen API-tegoed verbruiken. Google Shopping gebruikt maximaal twee verzoeken; elke andere bron gebruikt er één. Alleen de openbare producttitel, het URL-pad en de markt worden verzonden. Geen voorraadwijzigingen."
+
+msgid "In Synchronization, enter one inventory ID and a search market, then choose a source or All configured sources. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "Voer bij Synchronisatie een voorraad-ID en zoekmarkt in en kies een bron of Alle geconfigureerde bronnen. SerpApi ondersteunt Google, Bing en Google Shopping; ScraperAPI biedt onafhankelijke Google-resultaten. Configureer TCSUP_SERPAPI_KEY en/of TCSUP_SCRAPERAPI_KEY in wp-config.php of hergebruik de optionele siteverbinding. Resultaten zijn voorlopig en wijzigen nooit de voorraad. Er worden geen prijzen opgehaald."
+
+msgid "Affiliate markets use a separate commercial context such as ES-AF. Filter by Market and accept the existing inventory rows as usual. New affiliate products are external WooCommerce drafts, hidden from the catalog, in the configured default product category. No direct-sale prices or managed stock are applied. Review the destination, images, content and final category before publication. Conflicting existing products are not converted."
+msgstr "Affiliatemarkten gebruiken een afzonderlijke commerciële context, zoals ES-AF. Filter op Markt en accepteer de bestaande voorraadregels zoals gebruikelijk. Nieuwe affiliateproducten worden aangemaakt als externe WooCommerce-productconcepten, verborgen in de catalogus, in de ingestelde standaardproductcategorie. Directe verkoopprijzen en voorraadbeheer worden niet toegepast. Controleer de bestemming, afbeeldingen, inhoud en definitieve categorie vóór publicatie. Bestaande producten met conflicten worden niet omgezet."
+
+msgid "The commercial context is stored separately from the supplier country. Empty context preserves the direct-sale workflow. CSV imports do not assign affiliate contexts. The legacy image registry is not rewritten during affiliate acceptance; source images remain in inventory for review."
+msgstr "De commerciële context wordt afzonderlijk van het land van de leverancier opgeslagen. Een lege context behoudt het proces voor directe verkoop. CSV-imports wijzen geen affiliatecontexten toe. Het oude afbeeldingenregister wordt niet overschreven bij het accepteren van affiliateproducten; de bronafbeeldingen blijven ter controle in de voorraad."
+
+msgid "Indexed searches use the filters above. Up to five references per run and up to five API requests per reference. Narrow the filters before starting."
+msgstr "Geïndexeerde zoekopdrachten gebruiken de bovenstaande filters. Maximaal vijf referenties per uitvoering en maximaal vijf API-aanvragen per referentie. Beperk de filters voordat u begint."
+
+msgid "In Synchronization, use the supplier, SKU, inventory ID or other filters, then choose a source or All configured sources above the direct HTTP log. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "Gebruik bij Synchronisatie de filters voor leverancier, SKU, voorraad-ID of andere criteria en kies vervolgens een bron of Alle geconfigureerde bronnen boven het directe HTTP-logboek. Het land van elke referentie bepaalt de zoekmarkt. SerpApi ondersteunt Google, Bing en Google Shopping; ScraperAPI levert onafhankelijke Google-resultaten. Configureer TCSUP_SERPAPI_KEY en/of TCSUP_SCRAPERAPI_KEY in wp-config.php of hergebruik de optionele siteverbinding. Resultaten zijn voorlopig en wijzigen nooit de voorraad. Er worden geen prijzen opgehaald."
+
+msgid "Update WooCommerce stock for the selected supplier"
+msgstr "WooCommerce-voorraad van de geselecteerde leverancier bijwerken"
+
+msgid "Only HTTP 200 with a verified product and explicit availability can change linked WooCommerce stock. Errors preserve stock. Simple published products with status-only stock are supported; quantity-managed products, unverified links and uncertain alternative suppliers are logged without changes."
+msgstr "Alleen HTTP 200 met een geverifieerd product en expliciete beschikbaarheid kan de gekoppelde WooCommerce-voorraad wijzigen. Bij fouten blijft de voorraad behouden. Gepubliceerde eenvoudige producten met alleen statusbeheer worden ondersteund; producten met voorraadhoeveelheden, ongeverifieerde koppelingen en onzekere alternatieve leveranciers worden zonder wijzigingen gelogd."
+
+msgid "WooCommerce stock result"
+msgstr "WooCommerce-voorraadresultaat"
+
+msgid "Select a supplier before enabling WooCommerce stock updates."
+msgstr "Selecteer een leverancier voordat je WooCommerce-voorraadupdates inschakelt."
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. WooCommerce stock is optional. Prices are never updated."
+msgstr "Werkt de geaccepteerde leveranciersvoorraad alleen bij wanneer de exacte referentie is geverifieerd. WooCommerce-voorraad is optioneel. Prijzen worden nooit bijgewerkt."
+
+msgid "Filters apply to new scans and indexed checks; they never change a running scan."
+msgstr "De filters gelden voor nieuwe controles en geïndexeerde zoekopdrachten; ze wijzigen nooit een lopende controle."
+
+msgid "Previous link checks (read-only)"
+msgstr "Eerdere linkcontroles (alleen lezen)"
+
+msgid "Refresh status"
+msgstr "Status vernieuwen"
+
+msgid "Repetition and WooCommerce updates apply only to availability updates, never to read-only checks."
+msgstr "Herhaling en WooCommerce-updates gelden alleen voor beschikbaarheidsupdates, nooit voor controles die alleen lezen."
+
+msgid "Completed scan cycles (last 30)"
+msgstr "Voltooide controlecycli (laatste 30)"
+
+msgid "In Synchronization, use the common filters, then expand Check indexed availability and choose a source or All configured sources. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "Gebruik in Synchronisatie de gemeenschappelijke filters, open daarna Geïndexeerde beschikbaarheid controleren en kies een bron of Alle geconfigureerde bronnen. Het land van elke referentie bepaalt de zoekmarkt. SerpApi ondersteunt Google, Bing en Google Shopping; ScraperAPI levert onafhankelijke Google-resultaten. Configureer TCSUP_SERPAPI_KEY en/of TCSUP_SCRAPERAPI_KEY in wp-config.php of hergebruik de optionele siteverbinding. Resultaten zijn voorlopig en wijzigen nooit de voorraad. Er worden geen prijzen opgehaald."
+
+msgid "Supplier domain"
+msgstr "Leveranciersdomein"
+
+msgid "Schedule time (site timezone)"
+msgstr "Tijdstip (tijdzone van de site)"
+
+msgid "Interval (days)"
+msgstr "Interval (dagen)"
+
+msgid "Discovery source"
+msgstr "Ontdekkingsbron"
+
+msgid "Direct HTTP only (existing inventory)"
+msgstr "Alleen directe HTTP (bestaande voorraad)"
+
+msgid "Optional search keywords"
+msgstr "Optionele zoekwoorden"
+
+msgid "Supplier price basis"
+msgstr "Grondslag leveranciersprijs"
+
+msgid "Do not update prices"
+msgstr "Prijzen niet bijwerken"
+
+msgid "Enable schedule"
+msgstr "Planning inschakelen"
+
+msgid "Run now"
+msgstr "Nu uitvoeren"
+
+msgid "2. Automatic supplier updates"
+msgstr "2. Automatische leveranciersupdates"
+
+msgid "One worker for all suppliers. Existing inventory uses direct HTTP; optional Google and Bing discovery uses up to one paid search per source and verifies up to 20 candidate URLs. New products are pending, never published. Selling prices are never changed."
+msgstr "Eén proces voor alle leveranciers. De bestaande voorraad wordt via directe HTTP opgevraagd; de optionele ontdekking via Google en Bing gebruikt maximaal één betaalde zoekopdracht per bron en controleert maximaal 20 kandidaat-URL’s. Nieuwe producten blijven in afwachting en worden nooit automatisch gepubliceerd. Verkoopprijzen worden nooit gewijzigd."
+
+msgid "Schedules use the WordPress timezone and queue behind running or paused jobs. A legacy repeating job must be stopped before the queue can advance."
+msgstr "Planningen gebruiken de WordPress-tijdzone en wachten achter actieve of gepauzeerde taken. Een oude terugkerende taak moet worden gestopt voordat de wachtrij verder kan."
+
+msgid "Price updates require a verified offer, matching currency and known tax basis; otherwise existing prices are preserved."
+msgstr "Prijsupdates vereisen een geverifieerde aanbieding, overeenkomende valuta en bekende belastinggrondslag; anders blijven de bestaande prijzen behouden."
+
+msgid "Indexed searches are a limited discovery pilot, not a complete catalogue. Configure a public supplier domain and use only public search keywords. A SerpApi key is required; no search runs unless explicitly selected."
+msgstr "Geïndexeerde zoekopdrachten zijn een beperkte ontdekkingstest en geen volledige catalogus. Configureer een openbaar leveranciersdomein en gebruik uitsluitend openbare zoekwoorden. Een SerpApi-sleutel is vereist; zonder uitdrukkelijke selectie wordt niet gezocht."
+
+msgid "Configuration saved."
+msgstr "Configuratie opgeslagen."
+
+msgid "Queued"
+msgstr "In wachtrij"
+
+msgid "Enabled"
+msgstr "Ingeschakeld"
+
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+msgid "Supplier price results"
+msgstr "Resultaten leveranciersprijzen"
+
+msgid "Discovery results"
+msgstr "Ontdekkingsresultaten"
+
+msgid "Add supplier schedule"
+msgstr "Leveranciersplanning toevoegen"
+
+msgid "A supplier update is using the inventory. Pause it or retry the CSV import; the analyzed file is preserved."
+msgstr "Een leveranciersupdate gebruikt de voorraad. Pauzeer deze of probeer de CSV-import opnieuw; het geanalyseerde bestand blijft behouden."
+
+msgid "Import supplier CSV files manually using the selected template."
+msgstr "Importeer leveranciers-CSV-bestanden handmatig met de geselecteerde sjabloon."
+
+msgid "Haz una copia de seguridad de las tablas de proveedores y de la base de datos antes de una importación importante. Importar un CSV <strong>no publica productos de inmediato</strong>, pero aceptar una fila sí puede crear un producto o modificar otro ya vinculado. Trabaja primero con pocas referencias y comprueba país, proveedor, SKU, precios e IVA."
+msgstr "Maak vóór een grote import een back-up van de leverancierstabellen en de database. Een CSV importeren <strong>publiceert producten niet onmiddellijk</strong>, maar het accepteren van een rij kan een product aanmaken of een reeds gekoppeld product wijzigen. Begin met enkele referenties en controleer land, leverancier, SKU, prijzen en btw."
+
+msgid "WooCommerce es obligatorio para aceptación de productos y consultas de compras; TaxoCommerce Core es opcional para agrupar el menú. El módulo no gestiona pesos y transportes (Logistics) ni publica automáticamente productos. No modificar el plugin monolítico ni asumir que sus clases antiguas siguen disponibles."
+msgstr "WooCommerce is verplicht voor productacceptatie en inkoopoverzichten; TaxoCommerce Core is optioneel voor het groeperen van het menu. De module beheert geen gewichten en transport (Logistics) en publiceert geen producten automatisch. Wijzig de monolithische plugin niet en ga er niet van uit dat de oude klassen nog beschikbaar zijn."
+
+msgid "For automatic supplier updates and schedules, open Synchronization."
+msgstr "Open Synchronisatie voor automatische leveranciersupdates en planningen."
+
+msgid "Use supplier preferences"
+msgstr "Leveranciersvoorkeuren gebruiken"
+
+msgid "Supplier synchronization and schedules"
+msgstr "Leverancierssynchronisatie en planningen"
+
+msgid "Run or schedule a complete supplier synchronization here. Use the separate stock-only and read-only checks for targeted diagnostics."
+msgstr "Voer hier een volledige leverancierssynchronisatie uit of plan deze. Gebruik de afzonderlijke voorraadupdates of alleen-lezencontroles voor gerichte diagnoses."
+
+msgid "Enter a public domain or full HTTP(S) URL. Only the domain is used for discovery; existing products use their own URLs. These preferences prefill new schedules without changing saved schedules or active scans."
+msgstr "Voer een openbaar domein of een volledige HTTP(S)-URL in. Alleen het domein wordt gebruikt om producten te ontdekken; bestaande producten gebruiken hun eigen URL’s. Deze voorkeuren vullen nieuwe planningen vooraf in zonder opgeslagen planningen of lopende controles te wijzigen."
+
+msgid "Current or last synchronization"
+msgstr "Huidige of laatste synchronisatie"
+
+msgid "Download synchronization report (JSON)"
+msgstr "Synchronisatierapport downloaden (JSON)"
+
+msgid "Download filtered availability diagnostics (JSON)"
+msgstr "Gefilterde beschikbaarheidsdiagnose downloaden (JSON)"
+
+msgid "Targeted checks and stock-only updates"
+msgstr "Gerichte controles en uitsluitend voorraadupdates"
+
+msgid "Scan URL"
+msgstr "Scan-URL"
+
+msgid "Preferred scanning method"
+msgstr "Voorkeursmethode voor scans"
+
+msgid "Not configured"
+msgstr "Niet geconfigureerd"
+
+msgid "Invalid scan URL or preferred scanning method."
+msgstr "Ongeldige scan-URL of voorkeursmethode."
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "Default market country"
+msgstr "Standaardmarktland"
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "Used only when the CSV has no market country. New references without a country are skipped."
+msgstr "Alleen gebruikt als het CSV-bestand geen marktland bevat. Nieuwe referenties zonder land worden overgeslagen."
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "Invalid market country."
+msgstr "Ongeldig marktland."
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "The supplier market conflicts with the WooCommerce product country."
+msgstr "De markt van de leverancier komt niet overeen met het land van het WooCommerce-product."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "How synchronization works"
+msgstr "Hoe de synchronisatie werkt"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Speed levels and safety pauses"
+msgstr "Snelheidsniveaus en veiligheidspauzes"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Requests per block (maximum)"
+msgstr "Verzoeken per blok (maximum)"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Minimum spacing (seconds)"
+msgstr "Minimale tussenpoos (seconden)"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Block rest (seconds)"
+msgstr "Pauze tussen blokken (seconden)"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Choose level 3 initially. The selected level is a ceiling, not a guaranteed rate. New scans start at level 2 or lower; after 15 consecutive verified HTTP 200 responses within 3 seconds from the same host, speed may increase one level at the end of a block. Slow or blocked responses reduce speed. Unverified results reset the success streak."
+msgstr "Begin met niveau 3. Het gekozen niveau is een bovengrens, geen gegarandeerde snelheid. Nieuwe scans starten op niveau 2 of lager; na 15 opeenvolgende geverifieerde HTTP 200-antwoorden binnen 3 seconden van dezelfde host kan de snelheid aan het einde van een blok één niveau stijgen. Trage of geblokkeerde antwoorden verlagen de snelheid. Niet-geverifieerde resultaten zetten de succesreeks terug."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "HTTP 202 and 429 defer the affected host for at least 5 minutes; HTTP 401 and 403 for at least 6 hours. Repeated restrictions or a longer Retry-After can extend the wait. HTTP 404 does not change stock. No access restriction is bypassed."
+msgstr "HTTP 202 en 429 stellen verzoeken aan de betreffende host minstens 5 minuten uit; HTTP 401 en 403 minstens 6 uur. Herhaalde beperkingen of een langere Retry-After kunnen de wachttijd verlengen. HTTP 404 wijzigt de voorraad niet. Toegangsbeperkingen worden niet omzeild."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Only one synchronization runs at a time. Other schedules wait. These are minimum waits for direct HTTP checks, not completion-time estimates; scheduler delays, memory pressure and provider restrictions can extend them. Google and Bing discovery has separate search limits and direct verification still follows this pacing."
+msgstr "Er draait slechts één synchronisatie tegelijk. Andere planningen wachten. Dit zijn minimale wachttijden voor directe HTTP-controles, geen schattingen van de totale duur; de planner, geheugendruk en leveranciersbeperkingen kunnen ze verlengen. Ontdekking via Google en Bing heeft eigen zoeklimieten en directe verificatie volgt nog steeds dit tempo."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Adaptive pacing and persistent worker"
+msgstr "Adaptieve dosering en persistente worker"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "The worker uses TCSUP_Stock_Job::limits() for request ceilings, spacing, HTTP time budget, block rests and repeated-error cooldowns. Each invocation makes at most one network request. The persisted level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due and hosts fields preserve adaptive state and deferrals. The installation lock, token and step protect checkpoints; Action Scheduler or WP-Cron dispatches the next step without sleeping in PHP. The same limits table is rendered in the configuration help; the global JSON exposes the requested/effective level and recent pacing diagnostics."
+msgstr "De worker gebruikt TCSUP_Stock_Job::limits() voor verzoeklimieten, tussenpozen, HTTP-tijdbudget, blokpauzes en wachttijden bij herhaalde fouten. Elke aanroep doet maximaal één netwerkverzoek. De persistente velden level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due en hosts bewaren de adaptieve toestand en uitstel. De installatielock, token en step beschermen checkpoints; Action Scheduler of WP-Cron plant de volgende stap zonder PHP te laten slapen. Dezelfde tabel met limieten staat in de configuratiehulp; de globale JSON toont het gevraagde/effectieve niveau en recente tempodiagnostiek."
+
+msgid "Calculating proposed prices..."
+msgstr "Voorgestelde prijzen berekenen…"
+
+msgid "Prices ready for confirmation:"
+msgstr "Prijzen gereed voor bevestiging:"
+
+msgid "Apply all proposed price changes to the selected supplier? No supplier costs will be changed."
+msgstr "Alle voorgestelde prijswijzigingen voor de geselecteerde leverancier toepassen? De leverancierskosten blijven ongewijzigd."
+
+msgid "Prices include tax"
+msgstr "Prijzen inclusief btw"
+
+msgid "Prices exclude tax"
+msgstr "Prijzen exclusief btw"
+
+msgid "Ready"
+msgstr "Gereed"
+
+msgid "Applied"
+msgstr "Toegepast"
+
+msgid "Changed since preview; skipped"
+msgstr "Gewijzigd sinds het voorbeeld; overgeslagen"
+
+msgid "Error; review the product"
+msgstr "Fout; controleer het product"
+
+msgid "Applied:"
+msgstr "Toegepast:"
+
+msgid "Skipped:"
+msgstr "Overgeslagen:"
+
+msgid "Errors:"
+msgstr "Fouten:"
+
+msgid "Preview cancelled. No prices changed."
+msgstr "Voorbeeld geannuleerd. Geen prijzen gewijzigd."
+
+msgid "Stopped. Completed price changes are retained."
+msgstr "Gestopt. Voltooide prijswijzigingen blijven behouden."
+
+msgid "Recalculate to review any remaining changes."
+msgstr "Herbereken om resterende wijzigingen te bekijken."
+
+msgid "Recalculate prices"
+msgstr "Prijzen herberekenen"
+
+msgid "Save margins changes the defaults only. Recalculate previews prices for the selected supplier and applied filters, including other pages. It does not save margins or change products. Confirm the preview to change WooCommerce prices only. Review applicable prior-price requirements before advertising a reduction."
+msgstr "Marges opslaan wijzigt alleen de standaardwaarden. Herberekenen toont de prijzen voor de geselecteerde leverancier en toegepaste filters, inclusief andere pagina’s. Het slaat geen marges op en wijzigt geen producten. Bevestig het voorbeeld om uitsluitend WooCommerce-prijzen te wijzigen. Controleer de regels voor de eerdere prijs voordat u een korting aankondigt."
+
+msgid "Proposed WooCommerce prices"
+msgstr "Voorgestelde WooCommerce-prijzen"
+
+msgid "Accept all price changes"
+msgstr "Alle prijswijzigingen accepteren"
+
+msgid "Cancel / stop"
+msgstr "Annuleren / stoppen"
+
+msgid "Keep this screen open while processing. Cancellation after confirmation stops future batches; completed changes are retained. External products, ambiguous links and invalid costs are excluded."
+msgstr "Houd dit scherm tijdens de verwerking open. Annuleren na bevestiging stopt volgende batches; voltooide wijzigingen blijven behouden. Externe producten, onduidelijke koppelingen en ongeldige kosten zijn uitgesloten."
+
+msgid "Proposed regular price"
+msgstr "Voorgestelde normale prijs"
+
+msgid "Proposed sale price"
+msgstr "Voorgestelde actieprijs"
+
+msgid "Select one supplier and enter valid margins."
+msgstr "Selecteer één leverancier en voer geldige marges in."
+
+msgid "No matching references, or more than 2,000 references. Narrow the filters and try again."
+msgstr "Geen overeenkomende referenties of meer dan 2.000 referenties. Beperk de filters en probeer het opnieuw."
+
+msgid "Not eligible for direct-sale repricing."
+msgstr "Niet geschikt voor herberekening van directe verkoopprijzen."
+
+msgid "Ambiguous supplier link."
+msgstr "Onduidelijke leverancierskoppeling."
+
+msgid "Scheduled sale; review manually."
+msgstr "Geplande aanbieding; handmatig controleren."
+
+msgid "Missing or invalid supplier cost."
+msgstr "Ontbrekende of ongeldige leverancierskosten."
+
+msgid "Preview expired. Recalculate before applying prices."
+msgstr "Voorbeeld verlopen. Herbereken voordat u prijzen toepast."
+
+msgid "Store price settings changed. Recalculate before applying prices."
+msgstr "De prijsinstellingen van de winkel zijn gewijzigd. Herbereken voordat u prijzen toepast."
+
+msgid "Invalid operation"
+msgstr "Ongeldige bewerking"
+
+msgid "Another price request is active. Try again."
+msgstr "Er is een andere prijsaanvraag actief. Probeer het opnieuw."
+
+msgid "Select a supplier, apply the filters, enter the margins and click Recalculate prices. Review the current and proposed WooCommerce prices, then confirm or cancel. The price-only operation uses the store tax-entry basis; it does not save global margins, accept inventory, or change supplier costs or stock. Keep the screen open during batches. Stopping after confirmation retains completed changes."
+msgstr "Selecteer een leverancier, pas de filters toe, voer de marges in en klik op Prijzen herberekenen. Controleer de huidige en voorgestelde WooCommerce-prijzen en bevestig of annuleer. De bewerking gebruikt de btw-instelling voor prijsinvoer van de winkel; zij slaat geen globale marges op, accepteert geen inventaris en wijzigt geen leverancierskosten of voorraad. Houd het scherm open tijdens de batches. Stoppen na bevestiging behoudt voltooide wijzigingen."
+
+msgid "A price update is already active. Stop or complete it first."
+msgstr "Er is al een prijsupdate actief. Stop of voltooi deze eerst."
+
+msgid "Select one or more suppliers and enter valid margins."
+msgstr "Selecteer een of meer leveranciers en voer geldige marges in."
+
+msgid "More than 100,000 references. Narrow the filters and try again."
+msgstr "Meer dan 100.000 referenties. Beperk de filters en probeer het opnieuw."
+
+msgid "No linked WooCommerce product."
+msgstr "Geen geldig gekoppeld WooCommerce-product."
+
+msgid "Price update scheduler recovery"
+msgstr "Herstel van prijsplanner"
+
+msgid "Interrupted price write; review actual WooCommerce prices."
+msgstr "Prijsschrijfopdracht onderbroken; controleer de werkelijke WooCommerce-prijzen."
+
+msgid "The price update is unavailable or has changed."
+msgstr "De prijsupdate is niet beschikbaar of is gewijzigd."
+
+msgid "Updating WooCommerce selling prices..."
+msgstr "WooCommerce-verkoopprijzen worden bijgewerkt…"
+
+msgid "No price update has been started."
+msgstr "Er is geen prijsupdate gestart."
+
+msgid "Stop this price update? Completed changes are retained."
+msgstr "Deze prijsupdate stoppen? Voltooide wijzigingen blijven behouden."
+
+msgid "Excluded from preview"
+msgstr "Uitgesloten van voorbeeld"
+
+msgid "Apply all proposed price changes to the selected suppliers? No supplier costs will be changed."
+msgstr "Alle voorgestelde prijswijzigingen toepassen op de geselecteerde leveranciers? Leverancierskosten worden niet gewijzigd."
+
+msgid "Bulk WooCommerce selling price update"
+msgstr "Bulkupdate van WooCommerce-verkoopprijzen"
+
+msgid "Select the suppliers to update. Other applied filters are retained. Preview first; no product changes until you confirm. Review applicable prior-price requirements before advertising a reduction."
+msgstr "Selecteer de leveranciers die u wilt bijwerken. Andere toegepaste filters blijven behouden. Bekijk eerst het voorbeeld; producten wijzigen pas na bevestiging. Controleer de regels voor de vorige prijs voordat u een korting aankondigt."
+
+msgid "Saving margins only changes the defaults, not existing selling prices."
+msgstr "Marges opslaan wijzigt alleen de standaardwaarden, niet de bestaande verkoopprijzen."
+
+msgid "Suppliers to update"
+msgstr "Bij te werken leveranciers"
+
+msgid "Select all suppliers"
+msgstr "Alle leveranciers selecteren"
+
+msgid "Clear selection"
+msgstr "Selectie wissen"
+
+msgid "Price updates use the server scheduler and can continue after closing this screen. The preview excludes external products, ambiguous links and invalid costs. Stopping retains completed changes. Download the latest detailed report before starting another run."
+msgstr "De prijsupdate gebruikt de serverplanner en kan doorgaan nadat dit scherm is gesloten. Het voorbeeld sluit externe producten, onduidelijke koppelingen en ongeldige kosten uit. Bij stoppen blijven voltooide wijzigingen behouden. Download het laatste detailrapport voordat u een nieuwe uitvoering start."
+
+msgid "Download price update report (CSV)"
+msgstr "Prijsupdaterapport downloaden (CSV)"
+
+msgid "Price preview sample (up to 20 references)"
+msgstr "Prijsvoorbeeld (tot 20 referenties)"
+
+msgid "Recent price update runs (last 20)"
+msgstr "Recente prijsupdates (laatste 20)"
+
+msgid "Read-only price CSV export"
+msgstr "Alleen-lezen prijs-CSV-export"
+
+msgid "Individual price editing"
+msgstr "Individuele prijzen bewerken"
+
+msgid "Affiliate or external product; selling price unchanged."
+msgstr "Affiliate- of extern product; verkoopprijs ongewijzigd."
+
+msgid "Supplier reference is not eligible under the applied filters."
+msgstr "Leveranciersreferentie komt niet in aanmerking onder de toegepaste filters."
+
+msgid "Supplier and store currencies do not match."
+msgstr "De valuta van de leverancier en winkel komen niet overeen."

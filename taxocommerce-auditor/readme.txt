@@ -4,7 +4,7 @@ Tags: woocommerce, audit, seo, content, quality
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.26
+Stable tag: 0.3.35
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,8 @@ The plugin reads canonical WordPress posts, taxonomies and metadata, supported W
 * Only two reports per administrator are held for 30 days to compare results between updates; absent old audit reports are not a failure.
 * Integrated user and technical manuals explain all five content areas, filtered and full audits, priorities, JSONL reports, WP-Cron, security and limits.
 
+* Optional report views via the taxocommerce_auditor_report_views filter and taxocommerce_auditor_render_report_view action. The AI recommendations view is now supplied only by TaxoCommerce AI when authorized; Auditor remains independent.
+
 == Installation ==
 
 1. Install the standalone plugin on a supported WordPress/WooCommerce site.
@@ -55,6 +57,33 @@ No. Core and other TaxoCommerce modules provide optional integrations.
 No. It reads already-saved local evidence; no third-party requests are started.
 
 == Changelog ==
+
+= 0.3.35 =
+* Register static Core module metadata without gettext or deferred initialization. Keep administrative translations and existing behavior unchanged. Issue #3433.
+
+= 0.3.34 =
+* Unify product audit and improvement controls into one shared scope and speed selector. Preserve standalone read-only audit and global checks, with optional Vocabulary integration.
+
+= 0.3.33 =
+* Expose optional read-only per-product inspection for the single audit/improvement traversal with separate applied and pending JSON reports; prevent concurrent product audits. Independent catalogue audits retain global checks.
+
+= 0.3.32 =
+* Remove redundant bulk enrichment controls from the prioritized plan; retain individual actions, audit history and authorized AI report extensions.
+
+= 0.3.31 =
+* Optional product improvement launcher between the full and filtered audits. Uses Vocabulary's existing batch engine; Auditor remains read-only and runs without Vocabulary.
+
+= 0.3.30 =
+* Optional read-only semantic diagnostics and local enrichment controls contributed by Vocabulary in the prioritized plan, even when the report has zero findings. No dependency or AI requests.
+
+= 0.3.29 =
+* Move AI recommendations to the optional AI plugin. Preserve all audit rules, persisted reports, exports and native report views. Refs #3325.
+
+= 0.3.28 =
+* Add 110 administrative gettext strings in ES, EN, FR, DE and NL, including Code Check findings and remedies, AI recommendations, manuals, and diagnostics. Localize displayed status and area labels while preserving technical identifiers, reports and audit behavior. Verify complete POT/PO/MO key and value parity. Continue using the WordPress administrator locale. Refs #3188.
+
+= 0.3.27 =
+* Document the product AI-recommendations view introduced in 0.3.26 (#2807) in the integrated user and technical manuals: persisted sample, evidence, edit destination, read-only scope and limitations. Documentation only; no audit rule, data or recommendation changes. Refs #3155.
 
 = 0.3.19 =
 * Use Description and Plugin URI from the local plugin header, without HTTP or cached REST excerpts. Issue #2494.

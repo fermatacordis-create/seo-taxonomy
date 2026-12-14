@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Templates
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-templates/
  * Description: Standalone WordPress/WooCommerce request-template routing, SEO role assignments and migration audit.
- * Version: 0.4.33
- * Release Date: 2026-11-13
+ * Version: 0.4.67
+ * Release Date: 2026-12-13
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: David Perez
@@ -18,7 +18,7 @@ defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Templates_Autotest_Code::boot();
-define('TCT_VERSION','0.4.33');
+define('TCT_VERSION','0.4.67');
 define('TCT_FILE',__FILE__);
 define('TCT_DIR',plugin_dir_path(__FILE__));
 define('TCT_URL',plugin_dir_url(__FILE__));
@@ -28,13 +28,20 @@ require_once TCT_DIR . 'includes/class-tct-request-registry.php';
 require_once TCT_DIR . 'includes/class-tct-request-admin.php';
 require_once TCT_DIR . 'includes/class-tct-template-editor.php';
 require_once TCT_DIR . 'includes/class-tct-front-composer.php';
+require_once TCT_DIR . 'includes/class-tct-style-model.php';
+require_once TCT_DIR . 'includes/class-tct-header-editor.php';
+require_once TCT_DIR . 'includes/class-tct-header-shortcodes.php';
+require_once TCT_DIR . 'includes/class-tct-header-renderer.php';
+require_once TCT_DIR . 'includes/class-tct-header-publication.php';
+require_once TCT_DIR . 'includes/class-tct-header-frontend.php';
+require_once TCT_DIR . 'includes/class-tct-footer-frontend.php';
+require_once TCT_DIR . 'includes/class-tct-complements.php';
 require_once TCT_DIR . 'includes/class-tct-unified-manager.php';
 require_once TCT_DIR . 'includes/class-tct-routing-admin.php';
 require_once TCT_DIR . 'includes/class-tct-designs.php';
 require_once TCT_DIR . 'includes/class-tct-association-audit.php';
 require_once TCT_DIR . 'includes/class-tct-autocheck.php';
 require_once TCT_DIR . 'includes/class-tct-seo-title.php';
-require_once TCT_DIR . 'includes/class-tct-category-content-sync.php';
 require_once TCT_DIR . 'includes/class-tct-manual.php';
 require_once TCT_DIR . 'includes/class-tct-legacy-email-compat.php';
 require_once TCT_DIR . 'includes/class-tct-pilot-router.php';
@@ -125,7 +132,6 @@ final class TaxoCommerce_Templates {
         add_action('admin_enqueue_scripts',array(__CLASS__,'enqueue_policy_control'));
         add_action('admin_menu',array(__CLASS__,'menu'),65);
         add_action('admin_post_tct_save_role',array(__CLASS__,'save_role'));
-        add_action('admin_post_' . TCT_Category_Content_Sync::ACTION,array('TCT_Category_Content_Sync','handle'));
         add_action('admin_post_tct_save_template',array(__CLASS__,'save_template'));
         add_action('admin_post_tct_settings',array(__CLASS__,'settings'));
         add_action('admin_post_tct_save_page_role',array(__CLASS__,'save_page_role'));
@@ -136,11 +142,24 @@ final class TaxoCommerce_Templates {
         add_action('admin_post_tct_save_code',array('TCT_Template_Editor','save'));
         add_action('admin_post_tct_front_composer_save',array('TCT_Front_Composer','save'));
         add_action('admin_enqueue_scripts',array('TCT_Front_Composer','enqueue'));
+        add_action('admin_enqueue_scripts',array('TCT_Header_Editor','enqueue'));
+        add_action('admin_post_tct_header_save',array('TCT_Header_Editor','save'));
+        add_action('admin_post_tct_footer_save',array('TCT_Header_Editor','save'));
+        add_action('admin_post_tct_style_model_save',array('TCT_Style_Model','save'));
+        add_action('wp_ajax_tct_style_draft_save',array('TCT_Header_Editor','save_style_draft'));
+        add_action('admin_post_tct_header_publication',array('TCT_Header_Publication','handle'));
+        add_action('admin_post_tct_footer_publication',array('TCT_Header_Publication','handle'));
+        add_action('wp_ajax_tct_header_audit',array('TCT_Header_Publication','ajax_audit'));
+        add_action('wp_ajax_tct_footer_audit',array('TCT_Header_Publication','ajax_audit'));
+        TCT_Header_Frontend::boot();
+        TCT_Footer_Frontend::boot();
+        TCT_Complements::boot();
         add_action('admin_enqueue_scripts',array('TCT_Designs','enqueue'));
         add_action('admin_post_tct_design_create',array('TCT_Designs','create'));
         add_action('admin_post_tct_design_save',array('TCT_Designs','save'));
-        // No frontend hooks at all while policies are suspended. Admin/editor,
-        // saved routes and the master switch remain fully operational.
+        add_action('admin_post_tct_body_save',array('TaxoCommerce_Templates_Body_Editor','save'));
+        // Public routing and header adapters stay suspended with policies off.
+        // The header shortcode remains registered but produces no public output.
         if (self::policies_enabled()) {
             add_filter( 'document_title_parts', array( 'TCT_SEO_Title', 'concise_parts' ), 99 );
             add_filter('wc_get_template',array('TCT_Request_Registry','resolve_woocommerce_partial'),40,5);
@@ -433,15 +452,18 @@ final class TaxoCommerce_Templates {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter parameter; writes use separate nonce-protected handlers.
         $tab = isset($_GET['tab']) && is_string($_GET['tab']) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter, sanitized and without state-changing effects.
             ? sanitize_key(wp_unslash($_GET['tab'])) : 'routing'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter, sanitized and without state-changing effects.
-        if (!in_array($tab, array('routing','designer','manager','requests','roles','editor','audit','composer','category-sync','autocheck','manual'), true)) {
+        if (!in_array($tab, array('routing','designer','manager','requests','roles','editor','audit','composer','autocheck','manual','header','footer','styles','complements'), true)) {
             $tab = 'routing';
         }
-        $main_tab = in_array($tab, array('autocheck','manual','category-sync'), true) ? $tab : ( in_array($tab, array('routing','requests','roles','audit'), true) ? 'routing' : 'designer' );
+        $main_tab = in_array($tab, array('autocheck','manual','header','footer','styles','complements'), true) ? $tab : ( in_array($tab, array('routing','requests','roles','audit'), true) ? 'routing' : 'designer' );
         echo '<div class="wrap">' . '<h1>' . esc_html__( 'TaxoCommerce Templates', 'taxocommerce-templates' ) . '</h1>' . '<nav class="nav-tab-wrapper">';
         foreach (array(
             'routing'  => __( 'Enrutamiento', 'taxocommerce-templates' ),
             'designer' => __( 'Diseñador de plantillas', 'taxocommerce-templates' ),
-            'category-sync' => __( 'SEO content', 'taxocommerce-templates' ),
+            'header' => __( 'Cabecera', 'taxocommerce-templates' ),
+            'footer' => __( 'Pie de página', 'taxocommerce-templates' ),
+            'complements' => __( 'Complementos', 'taxocommerce-templates' ),
+            'styles' => __( 'Estilos', 'taxocommerce-templates' ),
             'autocheck' => __( 'Autocheck', 'taxocommerce-templates' ),
             'manual' => __( 'Manual', 'taxocommerce-templates' ),
         ) as $key => $label) {
@@ -456,12 +478,18 @@ final class TaxoCommerce_Templates {
         }
         echo '</div>';
 
-        if ('autocheck' === $main_tab) {
+        if ('header' === $main_tab) {
+            TCT_Header_Editor::render();
+        } elseif ('footer' === $main_tab) {
+            TCT_Header_Editor::render( 'footer' );
+        } elseif ('complements' === $main_tab) {
+            TCT_Complements::render();
+        } elseif ('styles' === $main_tab) {
+            TCT_Style_Model::render();
+        } elseif ('autocheck' === $main_tab) {
             TCT_Autocheck::render();
         } elseif ('manual' === $main_tab) {
             TCT_Manual::render();
-        } elseif ('category-sync' === $main_tab) {
-            TCT_Category_Content_Sync::render();
         } elseif ('routing' === $main_tab) {
             if ('audit' === $tab) {
                 TCT_Association_Audit::render();
@@ -629,3 +657,4 @@ add_action( 'init', static function () {
         load_textdomain( $domain, $catalog );
     }
 }, 1 );
+

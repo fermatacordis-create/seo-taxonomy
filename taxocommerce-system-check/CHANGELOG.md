@@ -1,3 +1,101 @@
+## [0.2.67] — 2026-12-12 — Ejecuciones y trabajos activos en Procesos (#3543)
+
+- Diferenciar las peticiones PHP efectivamente observadas (AJAX/admin-post, WP-Cron y Action Scheduler de la familia) de los estados lógicos guardados de los plugins y de las colas simplemente programadas. El observador registra un pequeño marcador temporal por ejecución; no registra argumentos ni credenciales y solo consulta los registros al abrir la pestaña administrativa. El cierre normal o de PHP elimina el marcador.
+- Mostrar sincronizaciones de stock de Suppliers y trabajos de Images (auditoría, asignación, optimización, limpieza y WebP) con progreso y último avance; permitir parada conservadora mediante sus APIs, ligada a la generación del trabajo. Mantener sin cambios los workers existentes. Una parada no interrumpe PHP en ejecución.
+- Incorporar el auditor AJAX de código sin uso a la lista con estado ligero, y permitir pausa desde Procesos con marcador de detención resistente al final de un lote que ya estaba en marcha.
+- Añadir la validación familiar (piloto Core) como trabajo visible y pausado de forma segura desde Procesos, sin reiniciar chequeos ni modificar resultados.
+- Validar independencia, permisos, no interferencia en WooCommerce y ausencia de kill indiscriminado mediante pruebas aisladas. Sin cambios en los otros plugins de la familia y sin despliegue en producción. Issue #3543.
+
+## [0.2.66] — 2026-12-12 — Responsables de procesos (#3537)
+
+- Añadir columna «Responsable» a procesos lógicos, Action Scheduler y WP-Cron: determinar plugin o WordPress por el archivo real del callback registrado mediante Reflection, sin ejecutar tareas, cargar plugins ni recorrer archivos. Si no puede determinarse, mostrar el propietario inferido por hook/grupo o «Sin identificar».
+- Separar expresamente confirmado/inferido y avisar cuando no hay callback registrado en la petición actual, sin confundirlo con una tarea huérfana demostrada. Mantener intactos el listado, los estados y las cancelaciones protegidas, y admitir actualización FTPS incremental.
+- Ampliar regresiones de propiedad por callback, inferencia, origen desconocido y tres tablas. Sin cambios en los procesos programados ni en producción. Issue #3537.
+- Habilitar despliegue manual selectivo de System Check en el workflow existente sin permitir sincronización general, conservar la comprobación de instalación remota y verificar que no selecciona otros plugins. El envío exige `approve_deploy=true` en STAGING; PRO excluido.
+
+## [0.2.65] — 2026-12-11 — Second cleanup 1/5 (#3493)
+
+- Second cleanup 1/5 (#3493): physically remove 12 unreferenced legacy views and helpers (421 function-definition lines) from core validation and diagnostics reporting. Retain the historical validation entry point for compatibility, active validation and manual diagnostics, JSON/PDF exports, recommendation groups, text matching, PHP inventory, translations, scheduling and stored data. Add isolated bootstrap and family-wide source-reference regression; no new runtime work.
+
+## [0.2.64] — 2026-12-11 — Active-only code audit and orphan Scrappers schedules (#3485)
+
+- Limit manual unused-code reports to active TaxoCommerce definitions and active plugin reference roots; keep WordPress, MU-plugins and active/parent themes. Record the excluded inactive plugin count and explicit schema 2 scope; start a new analysis after upgrading instead of resuming an old all-installed snapshot. Static references are not execution measurements, and inactive consumers require separate review before code removal. Reuse the exact one-time WP-Cron migration to retire five historical empty-argument Scrappers hooks only when neither its owner nor a registered callback is active. Preserve Google Trends, all unrelated jobs, Action Scheduler, research data and optional log rotation. No new scheduled job or automatic diagnostic. Issue #3485.
+
+## [0.2.63] — 2026-12-09 — Limpieza 4/6: Cron heredado (#3391)
+
+- Cleanup 4/6 (#3391): retire exact orphaned legacy WP-Cron hook/argument pairs only once per site, on the actual Cron bootstrap after callbacks are registered. Verify scheduled events, preserve registered callbacks and all unrelated arguments/jobs, record removal/absence/failure, and never retry indefinitely. No new schedule, no Action Scheduler or stored business-data changes. Preserve active standalone workers and log rotation.
+
+## [0.2.62] — 2026-12-09 — Limpieza 2/6: optimización semántica y SQL (#3426)
+
+- Cleanup 2/6 (#3426): build the semantic category variant index once per diagnostic, preserve matching scores, tokens and tie order, and avoid repeated exhaustive category normalization per product. Store the latest explicitly collected SQL audit without autoload, retain existing history, and render the benchmark and export from the saved audit. Basic database metadata remains readable. Add equivalence, operation-count and passive SQL regression tests.
+
+## [0.2.61] — 2026-12-09 — Limpieza 1/6: diagnósticos bajo demanda (#3426)
+
+- Cleanup 1/6 (#3426): remove obsolete post-release scheduling, periodic reports, automatic email/visual dispatch and the permanent HTTP watchdog. Clear only exact retired schedules owned by this plugin; preserve manual HTTP batches, manual resume, saved reports, signed external ingestion and optional debug-log rotation. No implicit full server, semantic or sitemap check when reading missing snapshots. Report panels no longer build live exports on opening. External collector workflow is manual. Add regression tests for the policy, Autocheck functionality and code check, and localize the changed controls in five languages.
+
+## [0.2.60] — 2026-12-09 — Traducciones de Código sin uso (#3434)
+
+- Complete 30 missing gettext keys for the Unused code tab, descriptions, controls, progress, report and guide in ES/EN/FR/DE/NL (150 translations); rebuild the five MO files and preserve all previous entries. Add a catalog regression. No audit engine, saved state, JSON identifiers or scheduling changes. Issue #3434.
+- Plugin Check compatibility: retain the verified same-device atomic log rename (no copy/delete fallback), correct its specific PHPCS exception and align the tested WordPress version with the 7.2 preflight activation.
+
+## [0.2.59] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
+
+- El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks diferidos. No cambia el motor de diagnósticos, la auditoría de código ni la recuperación de Coherence.
+
+## [0.2.58] — 2026-12-08 — Coherence recovery (#3431)
+
+- Recover manual Coherence checks after connection loss or page reload: retain the administrator's checkpoint, persist pause/resume/stop and protective HTTP pauses, retry idempotent steps with bounded backoff and request timeout, display last activity, and never auto-start when opening the tab. Preserve completed results, reject stale tokens and prevent duplicate or replacement runs. No new cron or changes to sample rules. Issue #3431.
+
+## [0.2.57] — 2026-12-08 — Unused code audit (#3400)
+
+- Add System > Unused code (#3400): manually index PHP functions and methods of installed TaxoCommerce plugins, including inactive editions, using WordPress plugin discovery and the existing token parser. Search reference locations across all installed plugins, MU-plugins, WordPress core and active/parent themes; separate direct calls, callbacks, ambiguous names, existence guards, recursion, tests, inactive consumers and observed runtime callbacks. Five browser-driven speeds, pause/resume, paginated results, coverage/omissions and administrator/site-scoped expiring JSON. Bounded source reads, no code execution, deletions, cron or mandatory Core dependency. Candidates are not proof of dead code; dynamic calls and unscanned consumers require review.
+
+## [0.2.56] — 2026-12-06 — Rotación de logs (#3360)
+
+- Optional WordPress debug-log rotation in Storage, disabled by default. Configurable 5–50 MiB threshold, 0–10 retained copies, hourly WP-Cron or explicit manual check. Private same-device archives, no copying/truncation, exact file containment and reference checks, serialized operations and verified archive removal. No changes to PHP/WordPress debug settings, third-party logs or JSON cleanup; multisite read-only. Report rotated and removed bytes separately. Disable schedule on deactivation. Refs #3360.
+
+## [0.2.55] — 2026-12-06 — Limpieza de almacenamiento (#3346)
+
+- Add explicit, bounded storage inventory and reviewed cleanup of unreferenced Auditor JSONL reports, completed import JSON diagnostics and rotated WordPress logs older than 30 days. Protect active reports, original CSVs, feeds, learning data, current logs and unknown files. Administrator-only POST, nonces, expiring per-user/site manifest, path and identity revalidation, multisite read-only, real deletion results and independent fixture tests. No automatic cleanup.
+
+## [0.2.54] — 2026-12-03 — Traducciones del simulador de compra (#3221)
+
+- 36 cadenas nuevas por idioma (180 traducciones ES/EN/FR/DE/NL): estimación de portes, stock e impuestos, métodos de pago, medición del embudo, mensajes de acceso y diagnóstico. Conserva las 743 claves anteriores, recompila los cinco MO y amplía la regresión POT/PO/MO. No altera checkout, pedidos, stock, impuestos, pagos, medición, lógica ni datos.
+
+## [0.2.53] — 2026-12-03 — Traducciones del chequeo de código (#3212)
+
+- 53 nuevas cadenas por idioma (265 traducciones ES/EN/FR/DE/NL): hallazgos, recomendaciones, gravedad, secciones y resumen de diagnósticos. Conserva las 690 entradas anteriores, recompila los cinco MO y refuerza la regresión POT/PO/MO. Sin cambios en lógica, configuración ni datos.
+- Documenta en la línea señalada por Plugin Check la consulta taxonómica acotada del muestreo (12 raíces, 20 identificadores, sin recuento de paginación). No cambia la consulta ni sus exclusiones.
+
+## [0.2.52] — 2026-12-02 — Automatic coherence sample (#3176)
+
+- Make automatic sampling the default: discover configured markets, select public content by type, exclude external products and nonstandard affiliate routing codes when the optional Core metadata is available. Compare anonymous HTML with configured locale and native menu item IDs, labels and links; flag cross-market targets, report coverage gaps and per-market outcomes. Retain manual rules and the existing bounded HTTP controls. Store common menu rules once. Read and validate AJAX fields in the nonce-verified entrypoint. Add standalone and multi-market regression fixtures.
+
+## [0.2.51] — 2026-12-01 — Public navigation coherence (#3173)
+
+- Add an independent Coherence tab for administrator-defined market/language/menu expectations, sample paths, optional market label and selector links. Compare anonymous same-site HTML with evidence, explicit unknown states and a repeated observation. Bound sequential probes, pause on hosting failures, store rules and temporary JSON reports. No automatic corrections or new dependency. Include offline fixtures and both manuals.
+
+## [0.2.50] — 2026-11-30 — External monitor manuals (#3155)
+
+- Complete the integrated user and technical documentation for the optional external HTTP monitor (0.2.49, issue #3096): read-only views, coverage, signed ingestion, bounded history, recovery, actual crawler-access limits and verification. Documentation only; no monitor activation, diagnostic or route change. Refs #3155.
+
+## [0.2.49] — 2026-11-29 — External availability monitor (#3096)
+
+- Expose the existing HTTP monitor in System > Availability and performance, with saved-only visualization, HTTP/TTFB/DNS/connect/TLS, 24h/7d/30d, observed availability and coverage, and observed incident windows. Restore the existing signed REST route. Partition new history into bounded non-autoloaded UTC-day options, preserving legacy samples and idempotent ingestion. No diagnostic scan or secret creation on opening this tab.
+- Add opt-in external GitHub Actions producer, sequential bounded probes, failure backoff, encrypted durable pending samples outside the hosting, bounded replay on recovery and transition alerts. No automatic production activation. Add functional checks and synthetic regressions. Issue #3096.
+
+## [0.2.48] — 2026-11-29 — Adaptive purchase diagnostics (#3086)
+
+- Adapt purchase diagnostics to the configured installation and product. Select WooCommerce countries/states and resolve unique localized state names (e.g. Madrid); validate billing and physical shipping requirements separately. Add logistics and downloadable-file metadata without exposing private file URLs; new not-applicable and not-configured statuses; configured payment titles and honest incomplete inventory. Keep separate temporary reports per site/admin and site host in schema 2. Real browser/payment/events remain unexecuted; no commercial writes or synthetic analytics. Issue #3086.
+
+## [0.2.47] — 2026-11-29 — Local basket rehearsal (#3067)
+
+- Add local basket rehearsal to the purchase simulator: bounded recent-product selection or ID, quantity 1–10, fictional geographic destination, stored price/stock checks, native tax and zone matching, unambiguous flat-rate/free shipping estimates and partial payment settings inventory. Block WordPress HTTP within the rehearsal, never call actual checkout, gateways, orders or analytics. Preserve configuration preflight and JSON. Unknown dynamic quotes and all real funnel events remain unverified. Issue #3067.
+
+## [0.2.46] — 2026-11-29 — Non-invasive purchase simulator preflight (#3047)
+
+- Add a purchase simulator preflight: local WooCommerce pages, HTTPS, currency, checkout/shipping settings, and optional product. Actual cart, rates, payment, order and analytics event tests remain unexecuted. No customer data, session creation, network calls or commercial writes. Manual run, nonce, temporary per-admin/site JSON, optional WooCommerce, Autocheck integration and documentation. Issue #3047.
+
 ## [0.2.45] — 2026-11-20 — Checkout-safe Core registration (#2848)
 
 - Defer optional Core module description translation until WordPress `init` (priority 11) instead of performing gettext at `plugins_loaded`. This prevents System Check from emitting an early-loading notice that pollutes WooCommerce AJAX JSON during checkout.

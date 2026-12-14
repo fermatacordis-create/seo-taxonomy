@@ -26,7 +26,7 @@ final class TCV_Extractor {
         }
         $parts = preg_split( '/\s+[\x{2013}\x{2014}|-]\s+|:\s+/u', $raw['title'], 2 );
         $segments['identity'] = self::normalize( isset( $parts[0] ) ? $parts[0] : $raw['title'] );
-        return array( 'raw' => $raw, 'segments' => $segments );
+        return array( 'raw' => $raw, 'segments' => $segments, 'concept_sets' => self::concept_sets( $segments ) );
     }
 
     private static function concepts( $text ) {
@@ -60,6 +60,15 @@ final class TCV_Extractor {
         return array_values( array_unique( $out ) );
     }
 
+    /** Prepare the source token sets once per product, not once per label. */
+    private static function concept_sets( $segments ) {
+        $sets = array();
+        foreach ( (array) $segments as $source => $text ) {
+            $sets[ $source ] = array_fill_keys( self::concepts( $text ), true );
+        }
+        return $sets;
+    }
+
     /** Rank a canonical label; never create or assign a WordPress term. */
     public static function score( $label, $context ) {
         $needle = self::concepts( $label );
@@ -70,10 +79,7 @@ final class TCV_Extractor {
             'supplier' => 0.9, 'tags' => 0.88, 'attributes' => 0.92, 'excerpt' => 0.8,
             'categories' => 0.76, 'content' => 0.64 );
         $segments = isset( $context['segments'] ) ? $context['segments'] : array();
-        $sets = array();
-        foreach ( $weights as $source => $weight ) {
-            $sets[ $source ] = array_fill_keys( self::concepts( isset( $segments[ $source ] ) ? $segments[ $source ] : '' ), true );
-        }
+        $sets = isset( $context['concept_sets'] ) ? $context['concept_sets'] : self::concept_sets( $segments );
         $hits = 0;
         $sum = 0.0;
         $evidence = array();
@@ -105,12 +111,144 @@ final class TCV_Extractor {
             }
         }
         $coverage = $sum / count( $needle );
-        $title_hits = count( array_intersect( $needle, array_keys( $sets['title'] ) ) );
+        $title_hits = count( array_intersect( $needle, array_keys( $sets['title'] ?? array() ) ) );
         $score = 0.08 + 0.68 * $coverage + 0.14 * ( $title_hits / count( $needle ) ) + ( $exact ? 0.10 : 0.0 );
         if ( $hits < count( $needle ) ) {
             $score *= $hits / count( $needle );
         }
         return array( 'score' => round( min( 1.0, $score ), 4 ), 'evidence' => $evidence );
+    }
+
+    /**
+     * Rank live canonical candidates deterministically. Keep source evidence
+     * and omit unrelated labels. The prepared product context is reused.
+     */
+    public static function rank( $rows, $context, $limit = 4 ) {
+        if ( ! isset( $context['concept_sets'] ) ) {
+            $context['concept_sets'] = self::concept_sets( $context['segments'] ?? array() );
+        }
+        $out = array();
+        foreach ( (array) $rows as $row ) {
+            if ( empty( $row['id'] ) || empty( $row['label'] ) ) {
+                continue;
+            }
+            $match = self::score( $row['label'], $context );
+            if ( $match['score'] <= 0 ) {
+                continue;
+            }
+            $out[] = array_merge( $row, $match );
+        }
+        usort( $out, static function ( $a, $b ) {
+            $order = $b['score'] <=> $a['score'];
+            return $order ?: ( absint( $a['id'] ) <=> absint( $b['id'] ) );
+        } );
+        return array_slice( $out, 0, min( 100, max( 1, absint( $limit ) ) ) );
+    }
+
+    /**
+     * A native WooCommerce field is eligible only when its own name is an
+     * exact match for the canonical field and it has one non-variation value.
+     * Text mentioning an accessory, material or battery is NOT such evidence.
+     */
+    public static function native_field( $names, $context ) {
+        $names = array_map( array( __CLASS__, 'normalize' ), $names );
+        $matches = array();
+        foreach ( (array) ( $context['native_pairs'] ?? array() ) as $pair ) {
+            if ( ! in_array( self::normalize( $pair['name'] ?? '' ), $names, true ) ) {
+                continue;
+            }
+            if ( empty( $pair['single'] ) || 1 !== count( $pair['values'] ?? array() ) ) {
+                return array( 'reason' => 'multiple_or_variable_native_values' );
+            }
+            $value = trim( (string) $pair['values'][0] );
+            if ( '' === $value ) {
+                return array( 'reason' => 'empty_native_value' );
+            }
+            $matches[] = array( 'name' => (string) $pair['name'], 'value' => $value );
+        }
+        if ( ! $matches ) {
+            return array( 'reason' => 'no_exact_native_field' );
+        }
+        if ( 1 !== count( array_unique( array_column( $matches, 'value' ) ) ) ) {
+            return array( 'reason' => 'conflicting_native_values', 'fields' => $matches );
+        }
+        return array( 'value' => $matches[0]['value'], 'fields' => $matches );
+    }
+
+    /** Evidence of identity, not merely the occurrence of a word in text. */
+    public static function identity_support( $label, $group, $context ) {
+        $needle = self::normalize( $label );
+        if ( '' === $needle ) {
+            return '';
+        }
+        $field = self::native_field( array( $group ), $context );
+        if ( isset( $field['value'] ) && self::normalize( $field['value'] ) === $needle ) {
+            return 'exact_named_native_field';
+        }
+        if ( ! in_array( $group, array( 'tipo', 'subtipo' ), true ) ) {
+            return '';
+        }
+        $title = self::normalize( $context['raw']['title'] ?? '' );
+        foreach ( (array) ( $context['brand_names'] ?? array() ) as $brand ) {
+            $brand = self::normalize( $brand );
+            if ( '' !== $brand && 0 === strpos( $title, $brand . ' ' ) ) {
+                $title = trim( substr( $title, strlen( $brand ) ) );
+                break;
+            }
+        }
+        // "Soporte para taladro" is not a taladro. Negated/compatibility
+        // text elsewhere in a title cannot establish the primary identity.
+        return $title === $needle || 0 === strpos( $title, $needle . ' ' ) ? 'exact_title_identity_prefix' : '';
+    }
+
+    /**
+     * Strict initial automatic attribute policy. Only copy a single explicit
+     * native field to the existing canonical master; no unit conversion, range
+     * interpretation, fuzzy label or free-text inference is authorized.
+     */
+    public static function native_attribute( $attribute, $terms, $context ) {
+        $field = self::native_field( array( $attribute['nombre'], str_replace( array( '_', '-' ), ' ', $attribute['slug'] ) ), $context );
+        if ( ! isset( $field['value'] ) ) {
+            return array( 'reason' => $field['reason'], 'fields' => $field['fields'] ?? array() );
+        }
+        $raw = $field['value'];
+        $candidate = array(
+            'attribute_id' => absint( $attribute['id'] ), 'attribute' => (string) $attribute['nombre'],
+            'confidence' => 0.99, 'source' => 'native_named_attribute',
+            'auto_evidence' => array( 'policy' => 'native_exact_single_v1', 'fields' => $field['fields'] ),
+        );
+        if ( 'termino' === $attribute['tipo'] ) {
+            $matches = array_values( array_filter( (array) $terms, static function ( $term ) use ( $raw ) {
+                return self::normalize( $term['label'] ) === self::normalize( $raw );
+            } ) );
+            if ( 1 !== count( $matches ) ) {
+                return array( 'reason' => 'no_unique_canonical_value', 'fields' => $field['fields'] );
+            }
+            $candidate['term_id'] = absint( $matches[0]['id'] );
+            $candidate['value'] = (string) $matches[0]['label'];
+        } elseif ( 'numero' === $attribute['tipo'] ) {
+            $base = trim( (string) ( $attribute['unidad_base'] ?? '' ) );
+            // DECIMAL(20,6): at most 14 integer and six fractional digits.
+            if ( '' === $base || ! preg_match( '/^([0-9]{1,14}(?:[.,][0-9]{1,6})?)\s*' . preg_quote( $base, '/' ) . '$/uD', $raw, $m ) ) {
+                return array( 'reason' => 'native_value_not_exact_base_unit', 'fields' => $field['fields'] );
+            }
+            $candidate['value'] = str_replace( ',', '.', $m[1] );
+            $candidate['unit'] = $base;
+        } else {
+            return array( 'reason' => 'unsupported_automatic_attribute_type', 'fields' => $field['fields'] );
+        }
+        return array( 'candidate' => $candidate );
+    }
+
+    /** Any disagreement with the independent local extraction blocks writing. */
+    public static function same_attribute_value( $a, $b ) {
+        if ( isset( $a['term_id'] ) || isset( $b['term_id'] ) ) {
+            return ! empty( $a['term_id'] ) && absint( $a['term_id'] ) === absint( $b['term_id'] ?? 0 );
+        }
+        return isset( $a['value'], $b['value'], $a['unit'], $b['unit'] ) &&
+            is_numeric( $a['value'] ) && is_numeric( $b['value'] ) &&
+            abs( (float) $a['value'] - (float) $b['value'] ) < 0.0000001 &&
+            trim( (string) $a['unit'] ) === trim( (string) $b['unit'] );
     }
 
     /**

@@ -1,3 +1,47 @@
+## [0.3.33] — 2026-12-12 — Aprobación por bloques (#3548)
+
+- Complete the 15 new approval strings in ES, EN, FR, DE and NL and regenerate the MO catalogs, preserving existing translations. Issue #3548.
+- Classifier bulk approval (#3548): review all proposals from the exact latest filtered analysis (up to 100 products) and apply them in small authenticated requests with progress and applied/skipped/error counts. Revalidate product text fingerprint, permissions, current proposal payload and state; skip stale, conflicting and already applied proposals. Keep individual approval and existing guarded writer. No deletion of product text; relocation requires separate evidence and verification (#3549).
+
+- Preflight: validate the existing local filter parser nonce at the point of use; run the official check against WordPress 7.2.
+
+## [0.3.32] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
+
+- El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks de traducción diferidos a init. Se conservan las traducciones administrativas y los procesos existentes.
+
+## [0.3.31] — 2026-12-06 — Controles unificados (#3363)
+
+- Selección común de ámbito y velocidad para auditoría de solo lectura y mejora segura, conservando el motor existente y los dos informes JSON.
+
+## [0.3.30] — 2026-12-06 — Auditoría y mejora en un recorrido (#3355)
+
+- Auditoría inicial, aplicación segura y verificación posterior en el mismo recorrido. Control de CPU existente, alcance completo o filtrado y dos JSON por ID del mismo recorrido (mejoras aplicadas y pendientes, con evidencia y motivo); bloqueo de escrituras ante evidencia insuficiente grave. Actualización de versión y regresiones de la política local estricta integrada previamente.
+
+## [0.3.29] — 2026-12-06 — Limpieza de controles duplicados (#3340)
+
+- Remove superseded Auditor plan renderer; keep the single dashboard launcher, standalone Vocabulary and JSON action logs.
+
+## [0.3.28] — 2026-12-06 — Mejora de productos desde cabecera (#3338)
+
+- Selector independiente de ámbito completo o filtrado, acción y velocidad, progreso, pausa/reanudación y JSON; aplicación segura opt-in. No requiere informe previo ni IA.
+
+## [0.3.27] — 2026-12-06 — Enriquecimiento local (#3330)
+
+- Diagnóstico de enriquecimiento antes de ejecutar: propuestas concretas por producto, acciones por hallazgo, pendientes de evidencia y registro JSON correlacionado. Sin llamadas a IA.
+
+- Acciones por ámbito filtrado o catálogo completo: clasificar, extraer atributos, enriquecer relaciones lingüísticas explícitas por concepto y revisar unidades. Reutiliza el motor de cinco velocidades, con aprobación de atributos y aplicación segura opt-in.
+- Maestro de relaciones y registro JSON de ejecución por producto; evidencia, propuestas, cambios, pendientes y errores. Integración opcional mediante hooks de Auditor, sin IA.
+
+## [0.3.26] — 2026-12-03 — Traducciones de revisión del vocabulario (#3230)
+
+- Incorpora 13 claves gettext por idioma (65 entradas ES/EN/FR/DE/NL): revisión y normalización de propuestas, aprobación y mensajes explicativos. Conserva las 206 claves anteriores y regenera los cinco MO. 219 claves por idioma, sin entradas vacías. Sin cambios del clasificador, asignaciones ni datos.
+
+## [0.3.25] — 2026-11-29 — Traducciones administrativas del chequeo de código (#3108)
+
+- Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 133 anteriores; 206 claves de interfaz por idioma.
+- Completa avisos, etiquetas, botones y recomendaciones del Code Check y cabecera mediante catálogos autónomos. Regenera los cinco MO y refuerza la regresión POT/PO/MO.
+- Sin cambios en clasificador, vocabulario, asignaciones, datos ni otros plugins.
+
 ## [0.3.24] — 2026-11-20 — Títulos de productos en las propuestas del Clasificador (#2891)
 
 - «Propuestas recientes» muestra el título completo del producto junto a su ID y enlace de edición para facilitar la revisión.

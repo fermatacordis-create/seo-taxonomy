@@ -1,13 +1,26 @@
-## [0.4.87] — 2026-11-24 — Historial fuera del hero y uso de cada extensión
+## [0.4.91] — 2026-12-13 — Native menu reordering (#3599)
 
-- El historial de versiones es una tarjeta cerrada debajo del hero, no una columna dentro de él.
-- Cada tarjeta de Extensiones explica en una frase para qué sirve ese plugin.
+- Add keyboard-accessible Up/Down controls for sibling items in native classic and block menus, with whole-submenu moves, visible pending changes and explicit Save Menu. Preserve parent relations, link identity, protected SEO menus and unsupported navigation blocks; validate block sibling permutations and retain backward-compatible forms. Issue #3599.
 
-## [0.4.86] — 2026-11-15 — Catálogo familiar con Accounting y Customers
+## [0.4.90] — 2026-12-11 — Second cleanup 4/5 (#3499)
 
-- El catálogo fijo de Core incluye **TaxoCommerce Customers** y **TaxoCommerce Accounting**, alineado con el estado actual de la familia (22 standalone; Connections retirado).
-- Las tarjetas aparecen en `admin.php?page=taxocommerce-core` aunque los plugins aún no estén instalados; el descubrimiento dinámico sigue evitando duplicados.
-- No reintroduce Connections. No cambia instalación/activación nativa de WordPress.
+- Second cleanup 4/5 (#3499): Remove five private methods from the superseded content editor and hierarchy forms; preserve the active editor, CRUD, menu metadata and hierarchy tree. Verify removed identifiers across family runtime sources and run functional regressions.
+
+## [0.4.89] — 2026-12-08 — Content market consistency (#3402)
+
+- Extend the native country editor to products and blog categories. Resolve menus from explicit content country or unambiguous category inheritance, then Global or the configured store base for unassigned requests; never fall back to another managed market. Preserve manual menus and legacy Global storage. Issue #3402.
+
+## [0.4.88] — 2026-12-04 — Safe bulk content editing (#3268)
+
+- Add explicit multi-selection and single-field bulk editing in the unified content manager for products, product categories, pages, posts and a new native post-category view. Choose 25, 50 or 100 visible records; select individuals or all displayed editable records. Use native WP/Woo CRUD, per-object capabilities, nonce, status and field validation, bounded sequential requests, explicit confirmation, stop and per-record feedback. Preserve unrelated fields, IDs, slugs, SKU and links; no permanent deletion. Products/posts add or remove existing categories/tags without replacing unrelated assignments. Keep individual editing and optional extensions independent. Issue #3268.
+
+## [0.4.87] — 2026-11-26 — Standalone Mail Lite (#2975)
+
+- Exclude the historical Mail Lite slug `taxocommerce-mail` from registered, installed and local ZIP family discovery, without renaming the plugin or removing its package. Mail Pro and other extensions remain discoverable.
+
+## [0.4.86] — 2026-11-24 — Restore native overdue notices (#2947)
+
+- Removed Core's overdue-action warning suppression. WordPress and Action Scheduler retain their native scheduling behavior; hosting configuration is not modified.
 
 ## [0.4.85] — 2026-11-14 — Descubrimiento automático de plugins de la familia (#2669)
 

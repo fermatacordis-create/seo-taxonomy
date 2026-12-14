@@ -1,0 +1,256 @@
+<?php
+/**
+ * Isolated bootstrap/render smoke test for the contextual navigation component.
+ * No WordPress installation, database or external services are required.
+ */
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+define( 'ABSPATH', __DIR__ );
+class WP_Term {
+    public $term_id;
+    public $taxonomy = 'product_cat';
+    public $parent;
+    public $name;
+    public function __construct( $id, $parent = 0 ) {
+        $this->term_id = $id;
+        $this->parent = $parent;
+        $this->name = 'Term ' . $id;
+    }
+}
+class Mock_WPDB {
+    public $prefix = 'wp_';
+    public function esc_like( $value ) { return $value; }
+    public function prepare( $sql, ...$args ) {
+        if ( preg_match_all( '/%[ids]/', $sql ) !== count( $args ) ) {
+            throw new RuntimeException( 'SQL placeholder mismatch' );
+        }
+        return array( $sql, $args );
+    }
+}
+$wpdb = new Mock_WPDB();
+class TCT_DB {
+    public static $queries = 0;
+    public static function get_var( $query ) {
+        return 'wp_seo_relations' === $query[1][0] ? 'wp_seo_relations' : '';
+    }
+    public static function get_col( $query ) {
+        ++self::$queries;
+        if ( 24 !== end( $query[1] ) ) {
+            throw new RuntimeException( 'Unbounded relation read' );
+        }
+        if ( false !== strpos( $query[0], 'SELECT source_id' ) ) {
+            return array( 11, 31, 32 );
+        }
+        if ( 'hub_primary' === $query[1][1] ) {
+            return array( 21, 21, 31, 32, 33, 34, 35, 36, 37, 38, 39 );
+        }
+        if ( 'cluster' === $query[1][1] ) {
+            return array( 11, 12 );
+        }
+        return array( 100, 101, 102 );
+    }
+}
+function absint( $v ) { return abs( (int) $v ); }
+function dht_cluster_country_for_page( $id ) { return 32 === $id ? 'FR' : 'ES'; }
+function get_post( $id ) {
+    return (object) array( 'post_type' => 'page', 'post_status' => 31 === $id ? 'draft' : 'publish', 'post_password' => 33 === $id ? 'secret' : '' );
+}
+function get_permalink( $id ) { return 'https://example.test/page/' . $id; }
+function get_the_title( $id ) { return 'Page <' . $id . '>'; }
+function get_term( $id, $taxonomy ) { return new WP_Term( $id, 90 ); }
+function get_term_meta( $id, $key, $single ) { return 102 === $id ? 'FR' : ''; }
+function dht_template_safe_term_link( $term ) { return 'https://example.test/category/' . $term->term_id; }
+function get_ancestors( $id, $taxonomy, $type ) { return array( 90 ); }
+function get_query_var( $key ) { return $GLOBALS['paged'] ?? 1; }
+function dht_template_category_has_filter_query() { return $GLOBALS['faceted'] ?? false; }
+function get_terms( $args ) {
+    if ( 90 !== $args['parent'] || 24 !== $args['number'] || ! $args['hide_empty'] ) {
+        throw new RuntimeException( 'Unexpected sibling query' );
+    }
+    return array( 90, 100, 101, 102, 103, 104, 105, 106, 107, 108 );
+}
+function is_wp_error( $value ) { return false; }
+function __( $value, $domain ) { return $value; }
+function esc_html( $value ) { return htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' ); }
+function esc_attr( $value ) { return esc_html( $value ); }
+function esc_url( $value ) { return esc_html( $value ); }
+
+require dirname( __DIR__ ) . '/templates/template-discovery-links.php';
+function capture( $callback ) { ob_start(); $callback(); return ob_get_clean(); }
+function check( $condition, $message ) {
+    if ( ! $condition ) {
+        fwrite( STDERR, "FAIL: $message\n" );
+        exit( 1 );
+    }
+}
+$cluster = capture( static function () { TCT_Discovery_Links::cluster( 1, array( 11 ) ); } );
+check( 6 === substr_count( $cluster, '<a href=' ), 'cluster block limited to six links' );
+check( 1 === substr_count( $cluster, '/page/21"' ), 'duplicate relations omitted' );
+check( false === strpos( $cluster, '/page/31"' ) && false === strpos( $cluster, '/page/32"' ) && false === strpos( $cluster, '/page/33"' ), 'draft, foreign market and password-protected pages excluded' );
+check( false !== strpos( $cluster, 'Page &lt;21&gt;' ), 'escaped anchor text' );
+$primary = capture( static function () { TCT_Discovery_Links::primary( 11, 1, array( 21 ), array( 100 ) ); } );
+check( false !== strpos( $primary, '/page/12"' ) && false === strpos( $primary, '/page/11"' ), 'primary siblings without self-link' );
+check( false !== strpos( $primary, '/category/101"' ) && false === strpos( $primary, '/category/100"' ) && false === strpos( $primary, '/category/102"' ), 'descendant category links exclude direct or foreign categories' );
+$secondary = capture( static function () { TCT_Discovery_Links::secondary( 21, 11 ); } );
+check( false !== strpos( $secondary, '/page/34"' ) && false === strpos( $secondary, '/page/21"' ), 'secondary siblings exclude current page' );
+$category = capture( static function () { TCT_Discovery_Links::category( new WP_Term( 100 ) ); } );
+check( false !== strpos( $category, '/page/11"' ) && 1 === substr_count( $category, '<a href=' ), 'explicit reverse links to published Spanish pages' );
+$GLOBALS['faceted'] = true;
+$before = TCT_DB::$queries;
+check( '' === capture( static function () { TCT_Discovery_Links::category( new WP_Term( 100 ) ); } ) && $before === TCT_DB::$queries, 'faceted category omits queries and markup' );
+$GLOBALS['faceted'] = false;
+$assigned = array( new WP_Term( 100, 90 ) );
+$classification = array( new WP_Term( 90 ), $assigned[0] );
+$product = capture( static function () use ( $assigned, $classification ) { TCT_Discovery_Links::product( 200, $assigned, $classification ); } );
+check( 6 === substr_count( $product, '<a href=' ), 'product sibling block bounded' );
+check( false === strpos( $product, '/category/90"' ) && false === strpos( $product, '/category/100"' ) && false === strpos( $product, '/category/102"' ), 'product excludes ancestors, assigned and foreign categories' );
+$before = TCT_DB::$queries;
+check( '' === capture( static function () { TCT_Discovery_Links::cluster( 32, array( 11 ) ); } ) && $before === TCT_DB::$queries, 'international market unchanged' );
+$wpdb->prefix = 'missing_';
+check( '' === capture( static function () { TCT_Discovery_Links::category( new WP_Term( 100 ) ); } ), 'missing relation table is safe' );
+foreach ( array( 'cluster', 'hub-primary', 'hub-secondary', 'category', 'product' ) as $kind ) {
+    foreach ( array( 'desktop', 'mobile' ) as $device ) {
+        $source = file_get_contents( dirname( __DIR__ ) . '/templates/template-' . $kind . '-' . $device . '.php' );
+        if ('mobile' === $device && in_array($kind, array('cluster','hub-primary','hub-secondary'), true)) {
+            check(false !== strpos($source, "require __DIR__ . '/template-" . $kind . "-desktop.php';"), 'Mobile route delegates to shared layout: ' . $kind);
+            $source = file_get_contents(dirname(__DIR__) . '/templates/template-' . $kind . '-desktop.php');
+        }
+        check( 1 === substr_count( $source, 'TCT_Discovery_Links::' ), 'one shared block call in ' . $kind . ' ' . $device );
+    }
+}
+echo "PASS: contextual navigation bootstrap, bounded links, exclusions, markets and ten integrations.\n";
+
+ // Affiliate inventory and PHP copy checks also run in the official preflight.
+require_once dirname(__DIR__) . '/includes/class-tct-routing-admin.php';
+require_once dirname(__DIR__) . '/includes/class-tct-template-editor.php';
+$affiliate_item = array('affiliate'=>array('label'=>'Producto afiliado','group'=>'WooCommerce - paginas','native'=>'single-product.php','role'=>''));
+check(isset(TCT_Routing_Admin::visible($affiliate_item, array(), 'managed', 'all', 'template-affiliate.php')['affiliate']), 'affiliate entry and default filename are visible without activation');
+check(isset(TCT_Routing_Admin::visible($affiliate_item, array(), 'pending')['affiliate']), 'unassigned affiliate remains pending');
+check(!TCT_Routing_Admin::managed(null), 'visibility must not activate a mapping');
+foreach (TCT_Routing_Admin::affiliate_renderers() as $renderer) {
+    $source_path = dirname(__DIR__) . '/templates/' . $renderer;
+    check(is_readable($source_path), 'affiliate source exists: ' . $renderer);
+    $copy = TCT_Template_Editor::affiliate_copy_source(file_get_contents($source_path));
+    check(is_array(token_get_all($copy, TOKEN_PARSE)), 'valid PHP for persistent affiliate copy: ' . $renderer);
+    foreach (token_get_all($copy) as $token) {
+        check(!is_array($token) || T_DIR !== $token[0], 'copied dependency paths remain valid in library: ' . $renderer);
+    }
+}
+check(strpos(TCT_Template_Editor::affiliate_copy_source('<?php echo "__DIR__";'), 'echo "__DIR__"') !== false, 'literal strings are not altered');
+check(false === strpos(file_get_contents(dirname(__DIR__) . '/includes/class-tct-unified-manager.php'), 'render_design_selector'), 'one routing inventory');
+echo "PASS: affiliate inventory, inactive state, source copy syntax and single routing inventory.\n";
+
+require_once dirname(__DIR__) . '/includes/class-taxocommerce-templates-affiliate-layout.php';
+function sanitize_text_field($value) { return trim(strip_tags((string) $value)); }
+function wp_is_mobile() { return !empty($GLOBALS['affiliate_test_mobile']); }
+class TaxoCommerce_Templates {
+    public static function policies_enabled() { return !empty($GLOBALS['affiliate_test_enabled']); }
+}
+class TCT_Request_Registry {
+    public static function is_affiliate_request() { return !empty($GLOBALS['affiliate_test_external']); }
+}
+class TCT_Designs {
+    public static function get($id) { return 'test-affiliate' === $id ? $GLOBALS['affiliate_test_design'] : null; }
+}
+$layout_class = TaxoCommerce_Templates_Affiliate_Layout::class;
+$design = array('route'=>'affiliate', 'file'=>'template-affiliate.php', 'name'=>'Affiliate', 'active'=>true, 'countries'=>array('ES','FR'), 'layouts'=>array('ES'=>array('desktop'=>array('legacy'))));
+$original = $design;
+check(null === $layout_class::selected($design, 'ES', 'desktop'), 'legacy active rule without publication preserves original rendering');
+$desktop = array(
+    array('id'=>'reviews','enabled'=>true,'title'=>'<b>Reviews</b>'),
+    array('id'=>'description','enabled'=>true,'title'=>'Details'),
+    array('id'=>'assistant','enabled'=>false,'title'=>'Not supported'),
+    array('id'=>'unknown','enabled'=>true),
+    array('id'=>'reviews','enabled'=>true,'title'=>'Duplicate'),
+);
+$mobile = array(array('id'=>'specifications','enabled'=>true,'title'=>'Specs'));
+$design = $layout_class::with_draft($design, 'ES', array('desktop'=>$desktop,'mobile'=>$mobile));
+check($original['layouts'] === $design['layouts'], 'legacy drafts are retained');
+check(null === $layout_class::selected($design, 'ES', 'desktop'), 'saving draft does not publish');
+$design = $layout_class::publish($design, 'ES');
+check(array('reviews','description','assistant') === array_column($layout_class::selected($design, 'ES','desktop'),'id'), 'normalize published order and reject unknown and duplicate IDs');
+check(array('specifications') === array_column($layout_class::selected($design,'ES','mobile'),'id'), 'device compositions independent');
+check(null === $layout_class::selected($design,'FR','desktop'), 'other market unchanged');
+$inactive = $design; $inactive['active'] = false;
+check(null === $layout_class::selected($inactive,'ES','desktop'), 'inactive rule ignored');
+$direct = $design; $direct['route'] = 'single_product';
+check(null === $layout_class::selected($direct,'ES','desktop'), 'direct products unaffected');
+$custom = $design; $custom['file'] = 'custom-product.php';
+check(null === $layout_class::selected($custom,'ES','desktop'), 'unsupported PHP file preserves original output');
+$changed = $layout_class::with_draft($design,'ES',array('desktop'=>$mobile,'mobile'=>$desktop));
+check($layout_class::selected($changed,'ES','desktop') === $layout_class::selected($design,'ES','desktop'), 'draft changes do not replace published snapshot');
+$changed = $layout_class::publish($changed,'ES');
+$changed = $layout_class::restore($changed,'ES');
+check($layout_class::selected($changed,'ES','desktop') === $layout_class::selected($design,'ES','desktop'), 'restore previous publication');
+$changed = $layout_class::unpublish($changed,'ES');
+check(null === $layout_class::selected($changed,'ES','desktop'), 'disable returns original rendering');
+$GLOBALS['affiliate_test_design'] = $design;
+$GLOBALS['affiliate_test_enabled'] = true;
+$GLOBALS['affiliate_test_external'] = true;
+$GLOBALS['tct_template_route'] = 'affiliate';
+$GLOBALS['tct_template_design_id'] = 'test-affiliate';
+$GLOBALS['tct_template_country'] = 'ES';
+$GLOBALS['affiliate_test_mobile'] = false;
+$renderer = $layout_class::for_request();
+check('Reviews' === $renderer->heading('reviews','Original'), 'sanitized custom title');
+check('Original' === $renderer->heading('assistant','Original'), 'unsupported title ignored');
+ob_start();
+foreach (array('assistant'=>'ASSISTANT','description'=>'DESCRIPTION','reviews'=>'REVIEWS') as $key=>$value) {
+    if ($renderer->begin($key)) { echo $value; $renderer->end(); }
+}
+$renderer->output();
+check('REVIEWSDESCRIPTION' === ob_get_clean(), 'body reorders and hides blocks without executing hidden output');
+$GLOBALS['affiliate_test_enabled'] = false;
+$fallback = $layout_class::for_request();
+ob_start();
+foreach (array('assistant'=>'ASSISTANT','description'=>'DESCRIPTION','reviews'=>'REVIEWS') as $key=>$value) {
+    if ($fallback->begin($key)) { echo $value; $fallback->end(); }
+}
+$fallback->output();
+check('ASSISTANTDESCRIPTIONREVIEWS' === ob_get_clean(), 'suspended policies preserve original block order');
+foreach (array('template-product-desktop.php','template-product-mobile.php','template-product-us-desktop.php','template-product-us-mobile.php') as $file) {
+    $source = file_get_contents(dirname(__DIR__) . '/templates/' . $file);
+    foreach ($layout_class::KEYS as $key) {
+        check(1 === substr_count($source, "->begin('" . $key . "')"), 'each supported body block captured exactly once: ' . $file . ' ' . $key);
+    }
+    check(1 === substr_count($source, '->output();'), 'one body output: ' . $file);
+}
+$pilot_source = file_get_contents(dirname(__DIR__) . '/templates/template-pilot-vevor.php');
+check(1 === substr_count($pilot_source, "->begin('description')") && 1 === substr_count($pilot_source, "->begin('specifications')"), 'pilot product body connected');
+echo "PASS: affiliate publication isolation, order, visibility, title, restoration and five renderer integrations.\n";
+
+require_once dirname(__DIR__) . '/includes/class-tct-header-editor.php';
+function sanitize_key($value) { return preg_replace('/[^a-z0-9_-]/','',strtolower((string)$value)); }
+function sanitize_textarea_field($value) { return strip_tags((string)$value); }
+function sanitize_hex_color($value) { return preg_match('/^#[a-fA-F0-9]{6}$/',$value) ? $value : null; }
+function esc_url_raw($value,$protocols=array()) { return preg_match('~^https?://~',$value) ? $value : ''; }
+function get_option($key,$default=false) { return $GLOBALS['body_test_options'][$key] ?? $default; }
+$body_class = TaxoCommerce_Templates_Body_Editor::class;
+$body_product = $body_class::normalize(null,'affiliate','desktop');
+$body_page = $body_class::normalize(null,'corporate_page','desktop');
+$body_mobile = $body_class::normalize(null,'affiliate','mobile');
+check(array(40,60) === $body_product['columns'] && array(100) === $body_mobile['columns'], 'responsive body defaults');
+check(in_array('body_purchase',array_column($body_product['blocks'],'type'),true) && !in_array('body_purchase',array_column($body_page['blocks'],'type'),true), 'role-specific dynamic blocks');
+check('h1' === $body_product['blocks'][1]['style']['text_tag'], 'default title semantic style');
+check(isset($body_class::types('taxonomy_product_cat')['body_products']) && !isset($body_class::types('single_post')['body_price']), 'category/post catalog isolation');
+$raw_body = $body_product;
+$raw_body['columns'] = array(20,20);
+$raw_body['extra_rows'] = array_fill(0,8,array(100));
+$raw_body['blocks'][] = array('id'=>'bad','type'=>'unknown','row'=>8,'column'=>0,'enabled'=>true);
+$raw_body['blocks'][] = array('id'=>'safe','type'=>'body_title','row'=>100,'column'=>100,'enabled'=>true,'style'=>array('font_size'=>999,'text_color'=>'#123456'));
+$raw_body['blocks'][] = array('id'=>'safe','type'=>'body_title','enabled'=>true);
+$normalized_body = $body_class::normalize($raw_body,'affiliate','desktop');
+check(array(40,60) === $normalized_body['columns'] && 4 === count($normalized_body['extra_rows']), 'invalid widths and row count bounded');
+$last_body = end($normalized_body['blocks']);
+check('safe' === $last_body['id'] && 5 === $last_body['row'] && 0 === $last_body['column'], 'block location clamped and duplicate rejected');
+check(!isset($last_body['style']['font_size']) && '#123456' === $last_body['style']['text_color'], 'shared style validation');
+$design_a = array('id'=>'design-a','route'=>'affiliate');
+$design_b = array('id'=>'design-b','route'=>'affiliate');
+$GLOBALS['body_test_options'] = array($body_class::option_key('design-a','ES')=>array('desktop'=>$normalized_body,'mobile'=>$body_mobile));
+check($normalized_body === $body_class::config($design_a,'ES','desktop'), 'saved body reloaded');
+check($body_product === $body_class::config($design_a,'FR','desktop') && $body_product === $body_class::config($design_b,'ES','desktop'), 'design and country isolation');
+check($body_mobile === $body_class::config($design_a,'ES','mobile'), 'device isolation');
+check('header' !== $body_class::option_key('design-a','ES') && TCT_Header_Editor::OPTION !== $body_class::option_key('design-a','ES'), 'body never writes global header option');
+check(false === TCT_Header_Editor::valid_part('body'), 'body cannot enter shared publication endpoint');
+echo "PASS: independent body drafts, default layouts, catalogs, rows, styles and isolation.\n";

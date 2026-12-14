@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
  * No IP address or personal identifier is stored. The browser sends a random
  * session id and only its SHA-256 hash is persisted.
  */
-final class TCD_Feedback {
+final class TaxoCommerce_Dependiente_Feedback {
     const DB_VERSION = '1.0.0';
     const DB_OPTION = 'tcd_feedback_db_version';
     const RETENTION_DAYS = 180;
@@ -101,8 +101,8 @@ final class TCD_Feedback {
 
     public static function normalize_query( $query ) {
         $query = trim( sanitize_text_field( (string) $query ) );
-        $normalized = class_exists( 'TCD_Intelligence', false )
-            ? TCD_Intelligence::normalize( $query )
+        $normalized = class_exists( 'TaxoCommerce_Dependiente_Intelligence', false )
+            ? TaxoCommerce_Dependiente_Intelligence::normalize( $query )
             : sanitize_title( $query );
         return substr( trim( (string) $normalized ), 0, 255 );
     }
@@ -155,6 +155,38 @@ final class TCD_Feedback {
             'product_id'=>$product_id,
             'depth'=>$depth,
             'confidence'=>$confidence,
+        ) );
+    }
+
+    /**
+     * Record an explicit answer rating for a recently shown response.
+     * Ratings are evidence for editorial review, not automatic learning.
+     *
+     * @param string $query User's query.
+     * @param string $session_id Anonymous browser session.
+     * @param string $rating Either yes or no.
+     * @param int    $depth Clarification depth.
+     * @param float  $confidence Response confidence.
+     * @return array|WP_Error
+     */
+    public static function record_rating( $query, $session_id, $rating, $depth = 0, $confidence = 0 ) {
+        $rating = sanitize_key( (string) $rating );
+        if ( ! in_array( $rating, array( 'yes', 'no' ), true ) ) {
+            return new WP_Error( 'tcd_rating_invalid', 'La valoración no es válida.', array( 'status' => 400 ) );
+        }
+        // Only accept ratings for a response issued in this session in the last 30 minutes.
+        $context = self::search_context( $query, $session_id, min( 2, absint( $depth ) ) );
+        if ( empty( $context['created_at'] ) ) {
+            return new WP_Error( 'tcd_rating_context', 'No se encontró la respuesta de esta sesión.', array( 'status' => 400 ) );
+        }
+
+        return self::record_event( array(
+            'query'      => $query,
+            'session_id' => $session_id,
+            'event_type' => 'rating_' . $rating,
+            'depth'      => $depth,
+            'confidence' => $confidence,
+            'context'    => array( 'helpful' => 'yes' === $rating ),
         ) );
     }
 
@@ -285,7 +317,7 @@ final class TCD_Feedback {
         }
 
         $event_type = sanitize_key( (string) $args['event_type'] );
-        if ( ! in_array( $event_type, array( 'search','click','clarification','clarification_other' ), true ) ) {
+        if ( ! in_array( $event_type, array( 'search','click','clarification','clarification_other','rating_yes','rating_no' ), true ) ) {
             return new WP_Error( 'tcd_feedback_event', 'El tipo de feedback no es válido.' );
         }
 
@@ -428,10 +460,10 @@ final class TCD_Feedback {
         $weighted = $click_sessions + ( 3 * $clarification_sessions );
 
         $status = 'staged';
-        $interpreter = class_exists( 'TCD_Intelligence', false ) ? TCD_Intelligence::interpreter_state() : array();
+        $interpreter = class_exists( 'TaxoCommerce_Dependiente_Intelligence', false ) ? TaxoCommerce_Dependiente_Intelligence::interpreter_state() : array();
         $can_promote = in_array( (string) ( $interpreter['status'] ?? '' ), array( 'ready', 'degraded' ), true )
-            || ( class_exists('TCD_Original_Linguista', false)
-                && 'completed' === (string) ( TCD_Original_Linguista::state()['status'] ?? '' ) );
+            || ( class_exists('TaxoCommerce_Dependiente_Original_Linguista', false)
+                && 'completed' === (string) ( TaxoCommerce_Dependiente_Original_Linguista::state()['status'] ?? '' ) );
 
         if ( $can_promote && $clarification_sessions >= 2 && $share >= 0.60 ) {
             $status = 'active';
@@ -522,7 +554,7 @@ final class TCD_Feedback {
     }
 
     private static function sync_portable_knowledge( $row ) {
-        if ( ! class_exists( 'TCD_Knowledge_Transfer', false ) ) return;
+        if ( ! class_exists( 'TaxoCommerce_Dependiente_Knowledge_Transfer', false ) ) return;
 
         $status = sanitize_key( (string) ( $row['status'] ?? '' ) );
         $target_type = sanitize_key( (string) ( $row['target_type'] ?? '' ) );
@@ -537,7 +569,7 @@ final class TCD_Feedback {
     private static function sync_product_signal( $row, $active ) {
         global $wpdb;
 
-        $table = TCD_Knowledge_Transfer::l9_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table();
         $product_id = absint( $row['product_id'] ?? 0 );
         $full_query = self::normalize_query( $row['normalized_query'] ?? '' );
         $query = self::portable_phrase( $full_query );
@@ -589,7 +621,7 @@ final class TCD_Feedback {
     private static function sync_semantic_rule( $row, $active ) {
         global $wpdb;
 
-        $table = TCD_Knowledge_Transfer::rules_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::rules_table();
         $full_query = self::normalize_query( $row['normalized_query'] ?? '' );
         $query = self::portable_phrase( $full_query );
         $group = sanitize_key( (string) ( $row['semantic_group'] ?? '' ) );
@@ -828,8 +860,8 @@ final class TCD_Feedback {
             }
         }
 
-        $categories = class_exists( 'TCD_Intelligence', false )
-            ? TCD_Intelligence::suggestions_from_products( $ranked, $limit )
+        $categories = class_exists( 'TaxoCommerce_Dependiente_Intelligence', false )
+            ? TaxoCommerce_Dependiente_Intelligence::suggestions_from_products( $ranked, $limit )
             : array();
 
         if ( count( $categories ) >= 2 ) {
@@ -1003,8 +1035,8 @@ final class TCD_Feedback {
     }
 
     private static function trace( $level, $event, $context = array() ) {
-        if ( class_exists( 'TCD_Learning_Log', false ) ) {
-            TCD_Learning_Log::write( $level, $event, $context );
+        if ( class_exists( 'TaxoCommerce_Dependiente_Learning_Log', false ) ) {
+            TaxoCommerce_Dependiente_Learning_Log::write( $level, $event, $context );
         }
     }
 }

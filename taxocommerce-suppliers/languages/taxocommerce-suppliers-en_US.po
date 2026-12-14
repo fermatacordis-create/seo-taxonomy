@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.28\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.53\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1943,22 +1943,22 @@ msgid "Delete contact record"
 msgstr "Delete contact record"
 
 msgid "Gestión de proveedores"
-msgstr "Gestión de proveedores"
+msgstr "Supplier management"
 
 msgid "Ver los proveedores importados, crear y editar sus fichas privadas, contactos, direcciones, plazos y observaciones."
 msgstr "Ver los proveedores importados, crear y editar sus fichas privadas, contactos, direcciones, plazos y observaciones."
 
 msgid "Solo modifica la tabla de fichas, nunca productos del inventario ni pedidos WooCommerce."
-msgstr "Solo modifica la tabla de fichas, nunca productos del inventario ni pedidos WooCommerce."
+msgstr "Only changes the supplier profile table, never inventory products or WooCommerce orders."
 
 msgid "La lista se crea automáticamente con los nombres distintos de proveedor que figuran en el inventario intermedio. Al importar el primer producto de un proveedor nuevo, su ficha aparecerá sin datos y podrás completarla. No se dan de alta proveedores ajenos al catálogo."
-msgstr "La lista se crea automáticamente con los nombres distintos de proveedor que figuran en el inventario intermedio. Al importar el primer producto de un proveedor nuevo, su ficha aparecerá sin datos y podrás completarla. No se dan de alta proveedores ajenos al catálogo."
+msgstr "The list is generated automatically from the unique supplier names in the intermediate inventory. When the first product from a new supplier is imported, its record will appear with no contact details, ready for you to complete. Suppliers outside the catalogue are not registered."
 
 msgid "Pulsa Crear ficha o Editar para registrar razón social, NIF, contactos comerciales, teléfonos, correos, dirección, plazo habitual de entrega y observaciones internas. Son datos privados de administración y no se publican en WooCommerce."
-msgstr "Pulsa Crear ficha o Editar para registrar razón social, NIF, contactos comerciales, teléfonos, correos, dirección, plazo habitual de entrega y observaciones internas. Son datos privados de administración y no se publican en WooCommerce."
+msgstr "Click Create profile or Edit to record the legal business name, tax ID, sales contacts, phone numbers, email addresses, address, usual delivery lead time and internal notes. This information is private to the administration area and is not published in WooCommerce."
 
 msgid "Eliminar ficha borra únicamente los datos de contacto. Si el proveedor continúa en el inventario, seguirá visible y se podrá volver a rellenar. Eliminar la ficha no borra ni modifica importaciones, productos, precios o pedidos."
-msgstr "Eliminar ficha borra únicamente los datos de contacto. Si el proveedor continúa en el inventario, seguirá visible y se podrá volver a rellenar. Eliminar la ficha no borra ni modifica importaciones, productos, precios o pedidos."
+msgstr "Deleting a record removes only the contact details. If the supplier remains in the inventory, it will still be visible and its details can be entered again. Deleting the record does not delete or modify imports, products, prices or orders."
 
 msgid "Exporting supplier records..."
 msgstr "Exporting supplier records..."
@@ -2027,7 +2027,7 @@ msgid "Supplier import is already running."
 msgstr "Supplier import is already running."
 
 msgid "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. El archivo incluye también proveedores sin ficha. Rellena las columnas conservando los nombres de proveedor y vuelve a importarlo. Se validan las identidades existentes; los nombres desconocidos se omiten. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y permite detenerse sin revertir los bloques ya completados."
-msgstr "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. El archivo incluye también proveedores sin ficha. Rellena las columnas conservando los nombres de proveedor y vuelve a importarlo. Se validan las identidades existentes; los nombres desconocidos se omiten. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y permite detenerse sin revertir los bloques ya completados."
+msgstr "To edit multiple records, download the CSV from Supplier management. The file also includes suppliers without a record. Complete the columns without changing the supplier names, then import the file again. Existing supplier identities are validated; unknown names are skipped. Empty fields overwrite previous values. The import is processed in batches and can be stopped without rolling back completed batches."
 
 msgid "Supplier contact record deleted. Catalogue products were not changed."
 msgstr "Supplier contact record deleted. Catalogue products were not changed."
@@ -2076,3 +2076,991 @@ msgstr "Deleting a record removes only private contact data. Suppliers with prod
 
 msgid "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. Incluye los proveedores importados y los creados manualmente, incluso con cero productos. Rellena las columnas y vuelve a importarlo: los nombres deben existir ya en el listado; el CSV no da de alta proveedores nuevos. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y puede detenerse."
 msgstr "To edit many records, download the CSV from Supplier management. It includes imported and manually created suppliers, even with no products. Complete the columns and import it again: names must already exist in the directory; this CSV does not create new suppliers. Empty cells overwrite prior values. Import runs in stoppable batches."
+
+msgid "Export inventory CSV"
+msgstr "Export inventory CSV"
+
+msgid "Only linked products"
+msgstr "Only linked products"
+
+msgid "Inventory export cancelled."
+msgstr "Inventory export cancelled."
+
+msgid "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
+msgstr "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
+
+msgid "Download CSV"
+msgstr "Download CSV"
+
+msgid "Inventory export running in the background. Rows: "
+msgstr "Inventory export running in the background. Rows: "
+
+msgid "Export has not advanced recently. Check the scheduler or resume."
+msgstr "Export has not advanced recently. Check the scheduler or resume."
+
+msgid "Inventory export interrupted. Resume to continue."
+msgstr "Inventory export interrupted. Resume to continue."
+
+msgid "You can leave this screen while the server exports. Return to Inventory to download the CSV."
+msgstr "You can leave this screen while the server exports. Return to Inventory to download the CSV."
+
+msgid "The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB."
+msgstr "The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "The check failed but returned no source location."
+msgstr "The check failed but returned no source location."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect this check and rerun the analysis."
+msgstr "Inspect this check and rerun the analysis."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in the checks implemented for this file."
+msgstr "No findings in the checks implemented for this file."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "Plugin installation or upgrade operation needs review."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin activation must require an explicit user action."
+msgstr "Plugin activation must require an explicit user action."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "Plugin deactivation must require an explicit user action."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs a verified nonce in its execution path."
+msgstr "Request input needs a verified nonce in its execution path."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request handler needs an appropriate user permission check."
+msgstr "Request handler needs an appropriate user permission check."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs contextual sanitization and validation."
+msgstr "Request input needs contextual sanitization and validation."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "File upload requires validation and safe handling."
+msgstr "File upload requires validation and safe handling."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "Uploaded temporary file path needs secure validation."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "Dynamic CSS needs context-specific validation."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output variable needs context-appropriate escaping."
+msgstr "Output variable needs context-appropriate escaping."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "Custom WordPress hook is missing the plugin-specific prefix."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "Output buffer may not be closed in the same execution flow."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "An early exit may bypass output buffer closure."
+msgstr "An early exit may bypass output buffer closure."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "Dynamic SQL query requires validation of identifiers and parameters."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "SQL construction and prepared statements need review."
+msgstr "SQL construction and prepared statements need review."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "AJAX handler may be missing nonce verification."
+msgstr "AJAX handler may be missing nonce verification."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Direct-file access protection needs review."
+msgstr "Direct-file access protection needs review."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "PHP syntax error."
+msgstr "PHP syntax error."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Review the flagged code for compliance with WordPress requirements."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr "Verify the nonce and capability along the actual input-handling path."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr "Validate the input type, sanitize values and check uploads with WordPress APIs."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr "Inspect the execution context and escape output at the point of rendering."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr "Ensure every ob_start() closes in the same logical flow, including error paths."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "Correct the PHP syntax and rerun the check."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr "Inspect the source line and validate whether this warning requires a code change."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors to fix"
+msgstr "Errors to fix"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No confirmed errors in the implemented checks."
+msgstr "No confirmed errors in the implemented checks."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Warnings to review"
+msgstr "Warnings to review"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No warnings detected."
+msgstr "No warnings detected."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files without findings"
+msgstr "Files without findings"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No fully checked clean files yet."
+msgstr "No fully checked clean files yet."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Unchecked or incomplete"
+msgstr "Unchecked or incomplete"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All inventoried files have been checked."
+msgstr "All inventoried files have been checked."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Line"
+msgstr "Line"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Not checked."
+msgstr "Not checked."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Recommended action:"
+msgstr "Recommended action:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors detected"
+msgstr "Errors detected"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review required: warnings found"
+msgstr "Review required: warnings found"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr "No findings in implemented checks (not a WordPress.org certification)"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Incomplete: not all files were checked"
+msgstr "Incomplete: not all files were checked"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files analysed:"
+msgstr "Files analysed:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Findings:"
+msgstr "Findings:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Distinct rules:"
+msgstr "Distinct rules:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Security:"
+msgstr "Security:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All rules with findings"
+msgstr "All rules with findings"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Detailed results by file (technical view)"
+msgstr "Detailed results by file (technical view)"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Select supplier"
+msgstr "Select supplier"
+
+#: includes/class-tcsup-url-sync.php
+msgid "All"
+msgstr "All"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Sincronización"
+msgstr "Synchronization"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Consulta de solo lectura: no modifica precios, stock ni contenidos."
+msgstr "Read-only query: does not change prices, stock or content."
+
+#: includes/class-tcsup-url-sync.php
+msgid "ID de inventario (opcional)"
+msgstr "Inventory ID (optional)"
+
+#: includes/class-tcsup-url-sync.php
+msgid "WooCommerce product ID"
+msgstr "WooCommerce product ID"
+
+#: includes/class-tcsup-url-sync.php
+msgid "SKU"
+msgstr "SKU"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Clúster"
+msgstr "Cluster"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Hub primario"
+msgstr "Primary hub"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Hub secundario"
+msgstr "Secondary hub"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Category"
+msgstr "Category"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Comprobar enlaces"
+msgstr "Check links"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Price"
+msgstr "Price"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Vincular producto manual"
+msgstr "Link product manually"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Supplier URL"
+msgstr "Supplier URL"
+
+#: includes/class-tcsup-admin.php
+msgid "Stopped"
+msgstr "Stopped"
+
+#: includes/class-tcsup-admin.php
+msgid "Completed"
+msgstr "Completed"
+
+#: includes/class-tcsup-admin.php
+msgid "Possible published WooCommerce product without a verified supplier link. Review before selling."
+msgstr "Possible published WooCommerce product without a verified supplier link. Review before selling."
+
+#: includes/class-tcsup-autotest.php
+msgid "Supplier availability protection"
+msgstr "Supplier availability protection"
+
+#: includes/class-tcsup-autotest.php
+msgid "Supplier discard guards are registered for WooCommerce visibility and purchasing."
+msgstr "Supplier discard guards are registered for WooCommerce visibility and purchasing."
+
+#: includes/class-tcsup-autotest.php
+msgid "Missing purchase or visibility filter for discarded supplier sources."
+msgstr "Missing purchase or visibility filter for discarded supplier sources."
+
+msgid "Running"
+msgstr "Running"
+
+msgid "Waiting for next cycle"
+msgstr "Waiting for next cycle"
+
+msgid "Paused"
+msgstr "Paused"
+
+msgid "Confirmed available"
+msgstr "Confirmed available"
+
+msgid "Confirmed unavailable"
+msgstr "Confirmed unavailable"
+
+msgid "Backorder"
+msgstr "Backorder"
+
+msgid "Preorder"
+msgstr "Preorder"
+
+msgid "Discontinued"
+msgstr "Discontinued"
+
+msgid "Ambiguous identity or availability"
+msgstr "Ambiguous identity or availability"
+
+msgid "Not verified"
+msgstr "Not verified"
+
+msgid "Changed during the check"
+msgstr "Changed during the check"
+
+msgid "Stale availability"
+msgstr "Stale availability"
+
+msgid "Job settings saved."
+msgstr "Job settings saved."
+
+msgid "Another availability operation is active. Try again after the current request."
+msgstr "Another availability operation is active. Try again after the current request."
+
+msgid "The background scheduler is unavailable."
+msgstr "The background scheduler is unavailable."
+
+msgid "Invalid availability job request."
+msgstr "Invalid availability job request."
+
+msgid "Availability job interrupted. Review the scheduler and resume."
+msgstr "Availability job interrupted. Review the scheduler and resume."
+
+msgid "Update supplier availability"
+msgstr "Update supplier availability"
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. Does not update WooCommerce products or prices."
+msgstr "Updates accepted supplier inventory only when the exact reference is verified. Does not update WooCommerce products or prices."
+
+msgid "Next scheduled step"
+msgstr "Next scheduled step"
+
+msgid "The background scheduler is delayed. Check scheduled tasks."
+msgstr "The background scheduler is delayed. Check scheduled tasks."
+
+msgid "Rows"
+msgstr "Rows"
+
+msgid "Last check"
+msgstr "Last check"
+
+msgid "Supplier deferred until"
+msgstr "Supplier deferred until"
+
+msgid "Repeat 24 hours after each completed cycle"
+msgstr "Repeat 24 hours after each completed cycle"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Refresh"
+msgstr "Refresh"
+
+msgid "Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability."
+msgstr "Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability."
+
+msgid "Every five minutes"
+msgstr "Every five minutes"
+
+msgid "An availability confirmation older than 72 hours is flagged as stale. A complete cycle may take longer on large catalogues."
+msgstr "An availability confirmation older than 72 hours is flagged as stale. A complete cycle may take longer on large catalogues."
+
+msgid "No borra el producto WooCommerce; si es su última fuente vinculada y verificable, lo despublica y bloquea nuevas compras. Las coincidencias sin vínculo requieren revisión."
+msgstr "Does not delete the WooCommerce product; if it is the last verified linked source, it unpublishes the product and blocks new purchases. Unlinked matches require review."
+
+msgid "Unable to read availability diagnostics."
+msgstr "Unable to read availability diagnostics."
+
+msgid "Availability diagnostics"
+msgstr "Availability diagnostics"
+
+msgid "Latest observation per reference, including earlier scans. This is not a complete scan history."
+msgstr "Latest observation per reference, including earlier scans. This is not a complete scan history."
+
+msgid "HTTP 202 does not confirm availability. Requests to that supplier are deferred; its previous stock is preserved."
+msgstr "HTTP 202 does not confirm availability. Requests to that supplier are deferred; its previous stock is preserved."
+
+msgid "Up to 100 references per page and the last 100 matching recent events."
+msgstr "Up to 100 references per page and the last 100 matching recent events."
+
+msgid "Consecutive failures"
+msgstr "Consecutive failures"
+
+msgid "No scan results match these filters."
+msgstr "No scan results match these filters."
+
+msgid "First page"
+msgstr "First page"
+
+msgid "Next page"
+msgstr "Next page"
+
+msgid "Recent scan events (last 100)"
+msgstr "Recent scan events (last 100)"
+
+msgid "Duration"
+msgstr "Duration"
+
+msgid "Response"
+msgstr "Response"
+
+msgid "A filtered acceptance job is already active."
+msgstr "A filtered acceptance job is already active."
+
+msgid "Apply at least one filter before accepting all matching products."
+msgstr "Apply at least one filter before accepting all matching products."
+
+msgid "The filter matches more than 100,000 references. Narrow it before starting; no products have been accepted."
+msgstr "The filter matches more than 100,000 references. Narrow it before starting; no products have been accepted."
+
+msgid "The filter results changed. Reload the inventory and confirm again."
+msgstr "The filter results changed. Reload the inventory and confirm again."
+
+msgid "Interrupted reference: review its WooCommerce link before retrying. It will be recorded as an error when you resume."
+msgstr "Interrupted reference: review its WooCommerce link before retrying. It will be recorded as an error when you resume."
+
+msgid "The acceptance job is unavailable or has changed."
+msgstr "The acceptance job is unavailable or has changed."
+
+msgid "Paused due to memory pressure."
+msgstr "Paused due to memory pressure."
+
+msgid "Another administrator owns this acceptance job."
+msgstr "Another administrator owns this acceptance job."
+
+msgid "This operation can link and update existing WooCommerce products (including prices and stock). New products are created as drafts. Continue with all filtered references?"
+msgstr "This operation can link and update existing WooCommerce products (including prices and stock). New products are created as drafts. Continue with all filtered references?"
+
+msgid "Matching references"
+msgstr "Matching references"
+
+msgid "Accept all filtered products"
+msgstr "Accept all filtered products"
+
+msgid "Refresh inventory results"
+msgstr "Refresh inventory results"
+
+msgid "Applied job filters"
+msgstr "Applied job filters"
+
+msgid "New drafts"
+msgstr "New drafts"
+
+msgid "Existing products linked or updated"
+msgstr "Existing products linked or updated"
+
+msgid "Skipped"
+msgstr "Skipped"
+
+msgid "Recent errors or skipped references (up to 100)"
+msgstr "Recent errors or skipped references (up to 100)"
+
+msgid "Accept selected products"
+msgstr "Accept selected products"
+
+msgid "The supplier reference changed after confirmation; review it before accepting."
+msgstr "The supplier reference changed after confirmation; review it before accepting."
+
+msgid "Acceptance scheduler recovery"
+msgstr "Acceptance scheduler recovery"
+
+msgid "Acceptance runs on the server through scheduled tasks. You can close this tab; return to check progress or change speed. A working Action Scheduler or WP-Cron runner is required."
+msgstr "Acceptance runs on the server through scheduled tasks. You can close this tab; return to check progress or change speed. A working Action Scheduler or WP-Cron runner is required."
+
+msgid "Last batch"
+msgstr "Last batch"
+
+msgid "Next batch limit"
+msgstr "Next batch limit"
+
+msgid "PHP CPU"
+msgstr "PHP CPU"
+
+msgid "PHP memory"
+msgstr "PHP memory"
+
+msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The server continues after closing the tab. Choose a speed from 1 to 5; batch size adapts to measured time, PHP CPU and memory. Pause, resume or stop; completed changes are retained. Up to 100,000 references per job, with no partial start above that limit. Scheduled tasks must be working."
+msgstr "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The server continues after closing the tab. Choose a speed from 1 to 5; batch size adapts to measured time, PHP CPU and memory. Pause, resume or stop; completed changes are retained. Up to 100,000 references per job, with no partial start above that limit. Scheduled tasks must be working."
+
+msgid "The filtered acceptance job keeps its existing snapshot, token, position and counters. Action Scheduler or WP-Cron dispatches a single generation at a time; a watchdog recovers lost dispatches. The worker revalidates the initiating user and uses site-wide and per-row locks. Changed rows are skipped; uncertain writes require review. The load controller measures local PHP CPU time, wall time and memory, not host-wide CPU. Browser requests only control the job or read its progress."
+msgstr "The filtered acceptance job keeps its existing snapshot, token, position and counters. Action Scheduler or WP-Cron dispatches a single generation at a time; a watchdog recovers lost dispatches. The worker revalidates the initiating user and uses site-wide and per-row locks. Changed rows are skipped; uncertain writes require review. The load controller measures local PHP CPU time, wall time and memory, not host-wide CPU. Browser requests only control the job or read its progress."
+
+msgid "Enter a valid inventory ID and search market."
+msgstr "Enter a valid inventory ID and search market."
+
+msgid "SerpApi is not configured."
+msgstr "SerpApi is not configured."
+
+msgid "Reference not found or market does not match."
+msgstr "Reference not found or market does not match."
+
+msgid "Invalid supplier URL."
+msgstr "Invalid supplier URL."
+
+msgid "Indexed availability: available"
+msgstr "Indexed availability: available"
+
+msgid "Indexed availability: unavailable"
+msgstr "Indexed availability: unavailable"
+
+msgid "Conflicting indexed availability"
+msgstr "Conflicting indexed availability"
+
+msgid "No exact product URL found."
+msgstr "No exact product URL found."
+
+msgid "Check indexed availability"
+msgstr "Check indexed availability"
+
+msgid "One SerpApi search per click; quota may be consumed. Sends the public product URL path and search market only. No inventory changes."
+msgstr "One SerpApi search per click; quota may be consumed. Sends the public product URL path and search market only. No inventory changes."
+
+msgid "Search results are provisional. The actual stock observation date is unknown."
+msgstr "Search results are provisional. The actual stock observation date is unknown."
+
+msgid "Search market (language-country)"
+msgstr "Search market (language-country)"
+
+msgid "In Synchronization, enter one inventory ID and a search market, then choose Google or Bing. Each explicit click can consume SerpApi quota. Configure TCSUP_SERPAPI_KEY in wp-config.php or reuse the existing optional site connection. Results are provisional and never modify inventory. No prices are retrieved by this pilot."
+msgstr "In Synchronization, enter one inventory ID and a search market, then choose Google or Bing. Each explicit click can consume SerpApi quota. Configure TCSUP_SERPAPI_KEY in wp-config.php or reuse the existing optional site connection. Results are provisional and never modify inventory. No prices are retrieved by this pilot."
+
+msgid "Search service is not configured."
+msgstr "Search service is not configured."
+
+msgid "All configured sources"
+msgstr "All configured sources"
+
+msgid "Searches may consume API credits. Google Shopping uses up to two requests; each other source uses one. Only the public product title, URL path and market are sent. No inventory changes."
+msgstr "Searches may consume API credits. Google Shopping uses up to two requests; each other source uses one. Only the public product title, URL path and market are sent. No inventory changes."
+
+msgid "In Synchronization, enter one inventory ID and a search market, then choose a source or All configured sources. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "In Synchronization, enter one inventory ID and a search market, then choose a source or All configured sources. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+
+msgid "Affiliate markets use a separate commercial context such as ES-AF. Filter by Market and accept the existing inventory rows as usual. New affiliate products are external WooCommerce drafts, hidden from the catalog, in the configured default product category. No direct-sale prices or managed stock are applied. Review the destination, images, content and final category before publication. Conflicting existing products are not converted."
+msgstr "Affiliate markets use a separate commercial context such as ES-AF. Filter by Market and accept the existing inventory rows as usual. New affiliate products are external WooCommerce drafts, hidden from the catalog, in the configured default product category. No direct-sale prices or managed stock are applied. Review the destination, images, content and final category before publication. Conflicting existing products are not converted."
+
+msgid "The commercial context is stored separately from the supplier country. Empty context preserves the direct-sale workflow. CSV imports do not assign affiliate contexts. The legacy image registry is not rewritten during affiliate acceptance; source images remain in inventory for review."
+msgstr "The commercial context is stored separately from the supplier country. Empty context preserves the direct-sale workflow. CSV imports do not assign affiliate contexts. The legacy image registry is not rewritten during affiliate acceptance; source images remain in inventory for review."
+
+msgid "Indexed searches use the filters above. Up to five references per run and up to five API requests per reference. Narrow the filters before starting."
+msgstr "Indexed searches use the filters above. Up to five references per run and up to five API requests per reference. Narrow the filters before starting."
+
+msgid "In Synchronization, use the supplier, SKU, inventory ID or other filters, then choose a source or All configured sources above the direct HTTP log. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "In Synchronization, use the supplier, SKU, inventory ID or other filters, then choose a source or All configured sources above the direct HTTP log. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+
+msgid "Update WooCommerce stock for the selected supplier"
+msgstr "Update WooCommerce stock for the selected supplier"
+
+msgid "Only HTTP 200 with a verified product and explicit availability can change linked WooCommerce stock. Errors preserve stock. Simple published products with status-only stock are supported; quantity-managed products, unverified links and uncertain alternative suppliers are logged without changes."
+msgstr "Only HTTP 200 with a verified product and explicit availability can change linked WooCommerce stock. Errors preserve stock. Simple published products with status-only stock are supported; quantity-managed products, unverified links and uncertain alternative suppliers are logged without changes."
+
+msgid "WooCommerce stock result"
+msgstr "WooCommerce stock result"
+
+msgid "Select a supplier before enabling WooCommerce stock updates."
+msgstr "Select a supplier before enabling WooCommerce stock updates."
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. WooCommerce stock is optional. Prices are never updated."
+msgstr "Updates accepted supplier inventory only when the exact reference is verified. WooCommerce stock is optional. Prices are never updated."
+
+msgid "Filters apply to new scans and indexed checks; they never change a running scan."
+msgstr "Filters apply to new scans and indexed checks; they never change a running scan."
+
+msgid "Previous link checks (read-only)"
+msgstr "Previous link checks (read-only)"
+
+msgid "Refresh status"
+msgstr "Refresh status"
+
+msgid "Repetition and WooCommerce updates apply only to availability updates, never to read-only checks."
+msgstr "Repetition and WooCommerce updates apply only to availability updates, never to read-only checks."
+
+msgid "Completed scan cycles (last 30)"
+msgstr "Completed scan cycles (last 30)"
+
+msgid "In Synchronization, use the common filters, then expand Check indexed availability and choose a source or All configured sources. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "In Synchronization, use the common filters, then expand Check indexed availability and choose a source or All configured sources. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+
+msgid "Supplier domain"
+msgstr "Supplier domain"
+
+msgid "Schedule time (site timezone)"
+msgstr "Schedule time (site timezone)"
+
+msgid "Interval (days)"
+msgstr "Interval (days)"
+
+msgid "Discovery source"
+msgstr "Discovery source"
+
+msgid "Direct HTTP only (existing inventory)"
+msgstr "Direct HTTP only (existing inventory)"
+
+msgid "Optional search keywords"
+msgstr "Optional search keywords"
+
+msgid "Supplier price basis"
+msgstr "Supplier price basis"
+
+msgid "Do not update prices"
+msgstr "Do not update prices"
+
+msgid "Enable schedule"
+msgstr "Enable schedule"
+
+msgid "Run now"
+msgstr "Run now"
+
+msgid "2. Automatic supplier updates"
+msgstr "2. Automatic supplier updates"
+
+msgid "One worker for all suppliers. Existing inventory uses direct HTTP; optional Google and Bing discovery uses up to one paid search per source and verifies up to 20 candidate URLs. New products are pending, never published. Selling prices are never changed."
+msgstr "One worker for all suppliers. Existing inventory uses direct HTTP; optional Google and Bing discovery uses up to one paid search per source and verifies up to 20 candidate URLs. New products are pending, never published. Selling prices are never changed."
+
+msgid "Schedules use the WordPress timezone and queue behind running or paused jobs. A legacy repeating job must be stopped before the queue can advance."
+msgstr "Schedules use the WordPress timezone and queue behind running or paused jobs. A legacy repeating job must be stopped before the queue can advance."
+
+msgid "Price updates require a verified offer, matching currency and known tax basis; otherwise existing prices are preserved."
+msgstr "Price updates require a verified offer, matching currency and known tax basis; otherwise existing prices are preserved."
+
+msgid "Indexed searches are a limited discovery pilot, not a complete catalogue. Configure a public supplier domain and use only public search keywords. A SerpApi key is required; no search runs unless explicitly selected."
+msgstr "Indexed searches are a limited discovery pilot, not a complete catalogue. Configure a public supplier domain and use only public search keywords. A SerpApi key is required; no search runs unless explicitly selected."
+
+msgid "Configuration saved."
+msgstr "Configuration saved."
+
+msgid "Queued"
+msgstr "Queued"
+
+msgid "Enabled"
+msgstr "Enabled"
+
+msgid "Disabled"
+msgstr "Disabled"
+
+msgid "Supplier price results"
+msgstr "Supplier price results"
+
+msgid "Discovery results"
+msgstr "Discovery results"
+
+msgid "Add supplier schedule"
+msgstr "Add supplier schedule"
+
+msgid "A supplier update is using the inventory. Pause it or retry the CSV import; the analyzed file is preserved."
+msgstr "A supplier update is using the inventory. Pause it or retry the CSV import; the analyzed file is preserved."
+
+msgid "Import supplier CSV files manually using the selected template."
+msgstr "Import supplier CSV files manually using the selected template."
+
+msgid "Haz una copia de seguridad de las tablas de proveedores y de la base de datos antes de una importación importante. Importar un CSV <strong>no publica productos de inmediato</strong>, pero aceptar una fila sí puede crear un producto o modificar otro ya vinculado. Trabaja primero con pocas referencias y comprueba país, proveedor, SKU, precios e IVA."
+msgstr "Back up the supplier tables and database before a major import. Importing a CSV <strong>does not publish products immediately</strong>, but accepting a row can create a product or modify an already linked product. Start with a few references and check the country, supplier, SKU, prices and VAT."
+
+msgid "WooCommerce es obligatorio para aceptación de productos y consultas de compras; TaxoCommerce Core es opcional para agrupar el menú. El módulo no gestiona pesos y transportes (Logistics) ni publica automáticamente productos. No modificar el plugin monolítico ni asumir que sus clases antiguas siguen disponibles."
+msgstr "WooCommerce is required for product acceptance and purchasing queries; TaxoCommerce Core is optional for grouping the menu. This module does not manage weights and shipping (Logistics) or publish products automatically. Do not modify the monolithic plugin or assume its old classes remain available."
+
+msgid "For automatic supplier updates and schedules, open Synchronization."
+msgstr "For automatic supplier updates and schedules, open Synchronization."
+
+msgid "Use supplier preferences"
+msgstr "Use supplier preferences"
+
+msgid "Supplier synchronization and schedules"
+msgstr "Supplier synchronization and schedules"
+
+msgid "Run or schedule a complete supplier synchronization here. Use the separate stock-only and read-only checks for targeted diagnostics."
+msgstr "Run or schedule a complete supplier synchronization here. Use the separate stock-only and read-only checks for targeted diagnostics."
+
+msgid "Enter a public domain or full HTTP(S) URL. Only the domain is used for discovery; existing products use their own URLs. These preferences prefill new schedules without changing saved schedules or active scans."
+msgstr "Enter a public domain or full HTTP(S) URL. Only the domain is used for discovery; existing products use their own URLs. These preferences prefill new schedules without changing saved schedules or active scans."
+
+msgid "Current or last synchronization"
+msgstr "Current or last synchronization"
+
+msgid "Download synchronization report (JSON)"
+msgstr "Download synchronization report (JSON)"
+
+msgid "Download filtered availability diagnostics (JSON)"
+msgstr "Download filtered availability diagnostics (JSON)"
+
+msgid "Targeted checks and stock-only updates"
+msgstr "Targeted checks and stock-only updates"
+
+msgid "Scan URL"
+msgstr "Scan URL"
+
+msgid "Preferred scanning method"
+msgstr "Preferred scanning method"
+
+msgid "Not configured"
+msgstr "Not configured"
+
+msgid "Invalid scan URL or preferred scanning method."
+msgstr "Invalid scan URL or preferred scanning method."
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "Default market country"
+msgstr "Default market country"
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "Used only when the CSV has no market country. New references without a country are skipped."
+msgstr "Used only when the CSV has no market country. New references without a country are skipped."
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "Invalid market country."
+msgstr "Invalid market country."
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "The supplier market conflicts with the WooCommerce product country."
+msgstr "The supplier market conflicts with the WooCommerce product country."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "How synchronization works"
+msgstr "How synchronization works"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Speed levels and safety pauses"
+msgstr "Speed levels and safety pauses"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Requests per block (maximum)"
+msgstr "Requests per block (maximum)"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Minimum spacing (seconds)"
+msgstr "Minimum spacing (seconds)"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Block rest (seconds)"
+msgstr "Block rest (seconds)"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Choose level 3 initially. The selected level is a ceiling, not a guaranteed rate. New scans start at level 2 or lower; after 15 consecutive verified HTTP 200 responses within 3 seconds from the same host, speed may increase one level at the end of a block. Slow or blocked responses reduce speed. Unverified results reset the success streak."
+msgstr "Choose level 3 initially. The selected level is a ceiling, not a guaranteed rate. New scans start at level 2 or lower; after 15 consecutive verified HTTP 200 responses within 3 seconds from the same host, speed may increase one level at the end of a block. Slow or blocked responses reduce speed. Unverified results reset the success streak."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "HTTP 202 and 429 defer the affected host for at least 5 minutes; HTTP 401 and 403 for at least 6 hours. Repeated restrictions or a longer Retry-After can extend the wait. HTTP 404 does not change stock. No access restriction is bypassed."
+msgstr "HTTP 202 and 429 defer the affected host for at least 5 minutes; HTTP 401 and 403 for at least 6 hours. Repeated restrictions or a longer Retry-After can extend the wait. HTTP 404 does not change stock. No access restriction is bypassed."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Only one synchronization runs at a time. Other schedules wait. These are minimum waits for direct HTTP checks, not completion-time estimates; scheduler delays, memory pressure and provider restrictions can extend them. Google and Bing discovery has separate search limits and direct verification still follows this pacing."
+msgstr "Only one synchronization runs at a time. Other schedules wait. These are minimum waits for direct HTTP checks, not completion-time estimates; scheduler delays, memory pressure and provider restrictions can extend them. Google and Bing discovery has separate search limits and direct verification still follows this pacing."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Adaptive pacing and persistent worker"
+msgstr "Adaptive pacing and persistent worker"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "The worker uses TCSUP_Stock_Job::limits() for request ceilings, spacing, HTTP time budget, block rests and repeated-error cooldowns. Each invocation makes at most one network request. The persisted level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due and hosts fields preserve adaptive state and deferrals. The installation lock, token and step protect checkpoints; Action Scheduler or WP-Cron dispatches the next step without sleeping in PHP. The same limits table is rendered in the configuration help; the global JSON exposes the requested/effective level and recent pacing diagnostics."
+msgstr "The worker uses TCSUP_Stock_Job::limits() for request ceilings, spacing, HTTP time budget, block rests and repeated-error cooldowns. Each invocation makes at most one network request. The persisted level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due and hosts fields preserve adaptive state and deferrals. The installation lock, token and step protect checkpoints; Action Scheduler or WP-Cron dispatches the next step without sleeping in PHP. The same limits table is rendered in the configuration help; the global JSON exposes the requested/effective level and recent pacing diagnostics."
+
+msgid "Calculating proposed prices..."
+msgstr "Calculating proposed prices..."
+
+msgid "Prices ready for confirmation:"
+msgstr "Prices ready for confirmation:"
+
+msgid "Apply all proposed price changes to the selected supplier? No supplier costs will be changed."
+msgstr "Apply all proposed price changes to the selected supplier? No supplier costs will be changed."
+
+msgid "Prices include tax"
+msgstr "Prices include tax"
+
+msgid "Prices exclude tax"
+msgstr "Prices exclude tax"
+
+msgid "Ready"
+msgstr "Ready"
+
+msgid "Applied"
+msgstr "Applied"
+
+msgid "Changed since preview; skipped"
+msgstr "Changed since preview; skipped"
+
+msgid "Error; review the product"
+msgstr "Error; review the product"
+
+msgid "Applied:"
+msgstr "Applied:"
+
+msgid "Skipped:"
+msgstr "Skipped:"
+
+msgid "Errors:"
+msgstr "Errors:"
+
+msgid "Preview cancelled. No prices changed."
+msgstr "Preview cancelled. No prices changed."
+
+msgid "Stopped. Completed price changes are retained."
+msgstr "Stopped. Completed price changes are retained."
+
+msgid "Recalculate to review any remaining changes."
+msgstr "Recalculate to review any remaining changes."
+
+msgid "Recalculate prices"
+msgstr "Recalculate prices"
+
+msgid "Save margins changes the defaults only. Recalculate previews prices for the selected supplier and applied filters, including other pages. It does not save margins or change products. Confirm the preview to change WooCommerce prices only. Review applicable prior-price requirements before advertising a reduction."
+msgstr "Save margins changes the defaults only. Recalculate previews prices for the selected supplier and applied filters, including other pages. It does not save margins or change products. Confirm the preview to change WooCommerce prices only. Review applicable prior-price requirements before advertising a reduction."
+
+msgid "Proposed WooCommerce prices"
+msgstr "Proposed WooCommerce prices"
+
+msgid "Accept all price changes"
+msgstr "Accept all price changes"
+
+msgid "Cancel / stop"
+msgstr "Cancel / stop"
+
+msgid "Keep this screen open while processing. Cancellation after confirmation stops future batches; completed changes are retained. External products, ambiguous links and invalid costs are excluded."
+msgstr "Keep this screen open while processing. Cancellation after confirmation stops future batches; completed changes are retained. External products, ambiguous links and invalid costs are excluded."
+
+msgid "Proposed regular price"
+msgstr "Proposed regular price"
+
+msgid "Proposed sale price"
+msgstr "Proposed sale price"
+
+msgid "Select one supplier and enter valid margins."
+msgstr "Select one supplier and enter valid margins."
+
+msgid "No matching references, or more than 2,000 references. Narrow the filters and try again."
+msgstr "No matching references, or more than 2,000 references. Narrow the filters and try again."
+
+msgid "Not eligible for direct-sale repricing."
+msgstr "Not eligible for direct-sale repricing."
+
+msgid "Ambiguous supplier link."
+msgstr "Ambiguous supplier link."
+
+msgid "Scheduled sale; review manually."
+msgstr "Scheduled sale; review manually."
+
+msgid "Missing or invalid supplier cost."
+msgstr "Missing or invalid supplier cost."
+
+msgid "Preview expired. Recalculate before applying prices."
+msgstr "Preview expired. Recalculate before applying prices."
+
+msgid "Store price settings changed. Recalculate before applying prices."
+msgstr "Store price settings changed. Recalculate before applying prices."
+
+msgid "Invalid operation"
+msgstr "Invalid operation"
+
+msgid "Another price request is active. Try again."
+msgstr "Another price request is active. Try again."
+
+msgid "Select a supplier, apply the filters, enter the margins and click Recalculate prices. Review the current and proposed WooCommerce prices, then confirm or cancel. The price-only operation uses the store tax-entry basis; it does not save global margins, accept inventory, or change supplier costs or stock. Keep the screen open during batches. Stopping after confirmation retains completed changes."
+msgstr "Select a supplier, apply the filters, enter the margins and click Recalculate prices. Review the current and proposed WooCommerce prices, then confirm or cancel. The price-only operation uses the store tax-entry basis; it does not save global margins, accept inventory, or change supplier costs or stock. Keep the screen open during batches. Stopping after confirmation retains completed changes."
+
+msgid "A price update is already active. Stop or complete it first."
+msgstr "A price update is already active. Stop or complete it first."
+
+msgid "Select one or more suppliers and enter valid margins."
+msgstr "Select one or more suppliers and enter valid margins."
+
+msgid "More than 100,000 references. Narrow the filters and try again."
+msgstr "More than 100,000 references. Narrow the filters and try again."
+
+msgid "No linked WooCommerce product."
+msgstr "No linked WooCommerce product."
+
+msgid "Price update scheduler recovery"
+msgstr "Price update scheduler recovery"
+
+msgid "Interrupted price write; review actual WooCommerce prices."
+msgstr "Interrupted price write; review actual WooCommerce prices."
+
+msgid "The price update is unavailable or has changed."
+msgstr "The price update is unavailable or has changed."
+
+msgid "Updating WooCommerce selling prices..."
+msgstr "Updating WooCommerce selling prices..."
+
+msgid "No price update has been started."
+msgstr "No price update has been started."
+
+msgid "Stop this price update? Completed changes are retained."
+msgstr "Stop this price update? Completed changes are retained."
+
+msgid "Excluded from preview"
+msgstr "Excluded from preview"
+
+msgid "Apply all proposed price changes to the selected suppliers? No supplier costs will be changed."
+msgstr "Apply all proposed price changes to the selected suppliers? No supplier costs will be changed."
+
+msgid "Bulk WooCommerce selling price update"
+msgstr "Bulk WooCommerce selling price update"
+
+msgid "Select the suppliers to update. Other applied filters are retained. Preview first; no product changes until you confirm. Review applicable prior-price requirements before advertising a reduction."
+msgstr "Select the suppliers to update. Other applied filters are retained. Preview first; no product changes until you confirm. Review applicable prior-price requirements before advertising a reduction."
+
+msgid "Saving margins only changes the defaults, not existing selling prices."
+msgstr "Saving margins only changes the defaults, not existing selling prices."
+
+msgid "Suppliers to update"
+msgstr "Suppliers to update"
+
+msgid "Select all suppliers"
+msgstr "Select all suppliers"
+
+msgid "Clear selection"
+msgstr "Clear selection"
+
+msgid "Price updates use the server scheduler and can continue after closing this screen. The preview excludes external products, ambiguous links and invalid costs. Stopping retains completed changes. Download the latest detailed report before starting another run."
+msgstr "Price updates use the server scheduler and can continue after closing this screen. The preview excludes external products, ambiguous links and invalid costs. Stopping retains completed changes. Download the latest detailed report before starting another run."
+
+msgid "Download price update report (CSV)"
+msgstr "Download price update report (CSV)"
+
+msgid "Price preview sample (up to 20 references)"
+msgstr "Price preview sample (up to 20 references)"
+
+msgid "Recent price update runs (last 20)"
+msgstr "Recent price update runs (last 20)"
+
+msgid "Read-only price CSV export"
+msgstr "Read-only price CSV export"
+
+msgid "Individual price editing"
+msgstr "Individual price editing"
+
+msgid "Affiliate or external product; selling price unchanged."
+msgstr "Affiliate or external product; selling price unchanged."
+
+msgid "Supplier reference is not eligible under the applied filters."
+msgstr "Supplier reference is not eligible under the applied filters."
+
+msgid "Supplier and store currencies do not match."
+msgstr "Supplier and store currencies do not match."

@@ -12,6 +12,38 @@ final class TaxoCommerce_System_Check_User_Guide {
     public static function sections( $technical = false ) {
         if ( $technical ) {
             return array(
+                'unused_code' => array(
+                    'title' => __( 'Unused code', 'taxocommerce-system-check' ),
+                    'body' => __( 'Find functions and methods of active TaxoCommerce plugins. Search references in WordPress core, active plugins, must-use plugins and the active and parent themes. Inactive plugins are not scanned. Core is not required.', 'taxocommerce-system-check' ),
+                    'parts' => array(
+                        array( __( 'Start analysis', 'taxocommerce-system-check' ), __( 'Read-only, manual analysis in browser-driven batches. No cron, no code execution or deletion. Keep this tab open; reopen it to continue a saved running analysis.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Candidates for review', 'taxocommerce-system-check' ), __( 'No detected reference is not proof of dead code. Dynamic calls, public APIs, snippets stored in the database, unscanned files and external consumers require manual verification. Counts are static reference locations, not executions.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Analysis coverage', 'taxocommerce-system-check' ), __( 'Reports are private to the administrator and site, expire after 24 hours, and contain relative source locations and counts, not source text. Download JSON for review.', 'taxocommerce-system-check' ) ),
+                    ),
+                ),
+                'storage_cleanup' => array(
+                    'title' => __( 'Storage cleanup', 'taxocommerce-system-check' ),
+                    'body' => __( 'Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed.', 'taxocommerce-system-check' ),
+                    'parts' => array(
+                        array( __( 'Debug log rotation', 'taxocommerce-system-check' ), __( 'Log rotation is off by default. In Storage enable it, choose 5, 10, 25 or 50 MiB and 0, 1, 3, 5 or 10 archives. Save settings, then check manually or hourly via WP-Cron. Only the known site debug log is moved; shared logs and multisite are excluded. Private same-device temporary storage must be available. Zero archives deletes historical content; retained copies still use space. Deactivation disables rotation.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Security and storage', 'taxocommerce-system-check' ), __( 'A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only.', 'taxocommerce-system-check' ) ),
+                    ),
+                ),
+                'coherence' => array(
+                    'title' => __( 'Coherence: technical contract', 'taxocommerce-system-check' ),
+                    'body' => __( 'The automatic sample uses public post types, native menus and optional Core country metadata. It compares rendered native menu item IDs, labels and internal links against saved configuration; flags mixed markets and explicitly foreign target assignments. Missing menu identities are not evaluable. The bounded plan stores menu rules once; the existing safe HTTP probe runs sequentially. No full catalogue scan.', 'taxocommerce-system-check' ),
+                    'parts' => array(
+                        array( __( 'Evidence and limits', 'taxocommerce-system-check' ), __( 'The DOM parser checks the declared HTML language, scoped menu links and text, configured market marker and switcher targets. Cross-market switcher links are excluded from menu rules. A repeated observation compares navigation signatures, not cache internals or browser rendering. HTTP failures and missing rules do not certify correctness.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Security and storage', 'taxocommerce-system-check' ), __( 'All actions require manage_options and a nonce. Only validated site-relative paths and limited selectors are accepted; no query strings, raw HTML or cookies are stored. Rules are stored per site and the current report expires after one hour per administrator. The JSON export uses the saved report without new requests.', 'taxocommerce-system-check' ) ),
+                    ),
+                ),
+                'checkout_preflight' => array(
+                    'title' => __( 'Simulador de compra: arquitectura', 'taxocommerce-system-check' ),
+                    'body' => __( 'El diagnóstico y el ensayo local consultan las APIs de productos, países, impuestos y zonas de WooCommerce. No crean sesiones, carritos, pedidos, pagos ni eventos. La protección HTTP de WordPress se limita a la petición del ensayo; no es un aislamiento de todas las extensiones.', 'taxocommerce-system-check' ),
+                    'parts' => array(
+                        array( __( 'Seguridad', 'taxocommerce-system-check' ), __( 'Ejecución y exportación con manage_options y nonce; el único almacenamiento propio son dos informes temporales independientes por sitio y administrador. WooCommerce es opcional. No se consultan proveedores externos.', 'taxocommerce-system-check' ) ),
+                    ),
+                ),
                 'architecture' => array(
                     'title' => 'Arquitectura e independencia',
                     'body'  => 'System Check es un plugin independiente con una entrada administrativa propia. Se integra opcionalmente en el menú de TaxoCommerce Core y conserva rutas antiguas para evitar perder enlaces existentes.',
@@ -44,6 +76,15 @@ final class TaxoCommerce_System_Check_User_Guide {
                         array( 'Compatibilidad', 'Los informes históricos dependen de que sus funciones estén cargadas. Si no están disponibles, Auto Test declara esa prueba no aplicable en vez de inventar un resultado.' ),
                     ),
                 ),
+                'external_availability' => array(
+                    'title' => __( 'Monitor externo: arquitectura y cobertura', 'taxocommerce-system-check' ),
+                    'body'  => __( 'Desde 0.2.49, el productor externo opcional registra observaciones HTTP y tiempos de respuesta. El endpoint firmado seo-system/v1/external-monitor recibe muestras autenticadas; conserva los registros anteriores y almacena el histórico nuevo en opciones UTC diarias acotadas sin autoload. La ingestión es idempotente.', 'taxocommerce-system-check' ),
+                    'parts' => array(
+                        array( __( 'Carga y recuperación', 'taxocommerce-system-check' ), __( 'El productor usa sondas secuenciales, límites, pausas ante fallos y reenvío acotado de muestras pendientes conservadas fuera del alojamiento. La vista de disponibilidad solo lee resultados guardados. No activa el monitor ni genera secretos al abrirla.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Interpretación y seguridad', 'taxocommerce-system-check' ), __( 'No publiques secretos HMAC ni detalles sensibles de las muestras. La disponibilidad observada, latencia y cobertura de 24 horas, 7 y 30 días describen las sondas registradas, no todos los visitantes ni todos los rastreadores. Contrasta errores HTTP con registros y pruebas reales antes de atribuirlos a saturación.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Validación', 'taxocommerce-system-check' ), __( 'tests/external-monitor-smoke.php comprueba el contrato firmado y la vista de solo lectura con datos sintéticos. Verifica por separado la configuración autorizada, recepción real, huecos, avisos y recuperación en cada instalación.', 'taxocommerce-system-check' ) ),
+                    ),
+                ),
                 'plugins' => array(
                     'title' => 'Plugin Validation y módulos',
                     'body'  => 'taxocommerce_system_check_registered_modules() consulta los módulos activos registrados en Core. module_checks() comprueba carga, versión y, para System Check, disponibilidad de motores. Este inventario es básico y no sustituye las pruebas funcionales de cada extensión.',
@@ -65,7 +106,7 @@ final class TaxoCommerce_System_Check_User_Guide {
                     'body'  => 'TaxoCommerce_System_Check_URL_Audit permite auditar páginas, entradas, imágenes y productos. Las ejecuciones se inician de forma expresa y utilizan tandas limitadas y trabajos programados cuando el entorno lo permite.',
                     'parts' => array(
                         array( 'Medidas de protección', 'Las URL se validan para impedir objetivos privados (SSRF), las redirecciones se limitan y las respuestas se leen de forma acotada. La auditoría local puede obtener fallos por restricciones de hosting que no afectan a visitantes externos.' ),
-                        array( 'Persistencia y seguimiento', 'Los resultados y el estado se asocian al inventario histórico seo_health_runs / seo_health_items. El motor dispone de bloqueo, cancelación, reanudación y vigilancia de ejecuciones interrumpidas.' ),
+                        array( 'Persistencia y seguimiento', __( 'Results and state are stored in the existing HTTP audit inventory. Interrupted jobs require manual resumption; no permanent watchdog is scheduled.', 'taxocommerce-system-check' ) ),
                         array( 'Dependencia operativa', 'WP-Cron o un cron real debe funcionar para que los lotes programados progresen sin visitas. Auto Test solo comprueba el registro de los hooks, no ejecuta el trabajo.' ),
                     ),
                 ),
@@ -89,6 +130,40 @@ final class TaxoCommerce_System_Check_User_Guide {
             );
         }
         return array(
+            'unused_code' => array(
+                    'title' => __( 'Unused code', 'taxocommerce-system-check' ),
+                    'body' => __( 'Find functions and methods of active TaxoCommerce plugins. Search references in WordPress core, active plugins, must-use plugins and the active and parent themes. Inactive plugins are not scanned. Core is not required.', 'taxocommerce-system-check' ),
+                    'parts' => array(
+                        array( __( 'Start analysis', 'taxocommerce-system-check' ), __( 'Read-only, manual analysis in browser-driven batches. No cron, no code execution or deletion. Keep this tab open; reopen it to continue a saved running analysis.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Candidates for review', 'taxocommerce-system-check' ), __( 'No detected reference is not proof of dead code. Dynamic calls, public APIs, snippets stored in the database, unscanned files and external consumers require manual verification. Counts are static reference locations, not executions.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Analysis coverage', 'taxocommerce-system-check' ), __( 'Reports are private to the administrator and site, expire after 24 hours, and contain relative source locations and counts, not source text. Download JSON for review.', 'taxocommerce-system-check' ) ),
+                    ),
+                ),
+                'storage_cleanup' => array(
+                'title' => __( 'Storage cleanup', 'taxocommerce-system-check' ),
+                'body' => __( 'Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed.', 'taxocommerce-system-check' ),
+                'parts' => array(
+                    array( __( 'Debug log rotation', 'taxocommerce-system-check' ), __( 'Log rotation is off by default. In Storage enable it, choose 5, 10, 25 or 50 MiB and 0, 1, 3, 5 or 10 archives. Save settings, then check manually or hourly via WP-Cron. Only the known site debug log is moved; shared logs and multisite are excluded. Private same-device temporary storage must be available. Zero archives deletes historical content; retained copies still use space. Deactivation disables rotation.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Security and storage', 'taxocommerce-system-check' ), __( 'A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only.', 'taxocommerce-system-check' ) ),
+                ),
+            ),
+            'coherence' => array(
+                'title' => __( 'Coherence: market, language and menu', 'taxocommerce-system-check' ),
+                'body' => __( 'Open Coherence and click Run automatic sample. It selects published homepage, pages, posts, product categories and up to two non-external products per discovered market, up to 42 pages and six markets. Review the coverage and result totals; a zero means that type was not sampled. Advanced manual checks remain available.', 'taxocommerce-system-check' ),
+                'parts' => array(
+                    array( __( 'Run and review', 'taxocommerce-system-check' ), __( 'Pause, resume or stop after the current request. Review each page and its detected menu, language and cross-market links. Download the JSON. Manual mode retains its 20-page limit. Opening the tab does not start the sample.', 'taxocommerce-system-check' ) ),
+                    array( __( 'Interpretation', 'taxocommerce-system-check' ), __( 'Correct means the configured rule matched the observed HTML, not that every page or market is correct. Missing rules are not evaluable. Include switcher target pages in the sample to check their own HTML. Repeated observations may flag inconsistency, not prove a cache defect.', 'taxocommerce-system-check' ) ),
+                ),
+            ),
+            'checkout_preflight' => array(
+                'title' => __( 'Simulador de compra: diagnóstico inicial', 'taxocommerce-system-check' ),
+                'body' => __( 'En System Check > Simulador de compra, introduce el ID de un producto publicado o selecciona uno de los productos recientes. Ejecuta el diagnóstico o indica cantidad y destino ficticio mediante los países y provincias de WooCommerce y pulsa Ensayar cesta local.', 'taxocommerce-system-check' ),
+                'parts' => array(
+                    array( __( 'Resultados', 'taxocommerce-system-check' ), __( 'Correcto acredita un requisito local; Revisar indica un requisito ausente o ambiguo; No ejecutado indica un paso aún no probado; No aplicable distingue requisitos que no afectan al producto; No configurado identifica una integración explícitamente desactivada. Los dos resultados conservan su propio JSON durante una hora.', 'taxocommerce-system-check' ) ),
+                    array( __( 'Importes estimados', 'taxocommerce-system-check' ), __( 'El ensayo utiliza el precio almacenado, stock, impuestos nativos y costes de envío fijos sin condiciones. Los descuentos dinámicos, transportistas externos, tarifas condicionadas y disponibilidad real de pasarelas no se prueban.', 'taxocommerce-system-check' ) ),
+                    array( __( 'Sin impacto comercial', 'taxocommerce-system-check' ), __( 'El motor no realiza cobros ni emite eventos de Analytics. Los eventos reales permanecen no ejecutados; la prueba integral requiere un entorno independiente con pasarelas y medición aisladas.', 'taxocommerce-system-check' ) ),
+                ),
+            ),
             'purpose' => array(
                 'title' => '¿Para qué sirve System Check?',
                 'body'  => 'System Check ayuda a revisar el estado de WordPress, PHP, el servidor, los módulos instalados y determinadas URL del sitio. Sus resultados aportan información para el diagnóstico, no corrigen automáticamente incidencias.',
@@ -107,8 +182,16 @@ final class TaxoCommerce_System_Check_User_Guide {
                 'title' => 'Pestaña Sistema',
                 'body'  => 'Presenta diagnósticos de WordPress, PHP, base de datos, seguridad, tareas programadas y rendimiento. Su contenido depende del motor histórico disponible en la instalación.',
                 'parts' => array(
+                    array( __( 'Disponibilidad y rendimiento', 'taxocommerce-system-check' ), __( 'Consulta el gráfico externo y las incidencias sin iniciar chequeos. Configura el destino público y el secreto HMAC en GitHub; activa SEO_MONITOR_ENABLED únicamente para un sitio autorizado. La segunda instalación puede usar las variables y secretos con prefijo SEO_MONITOR_SECONDARY. No compartas el secreto. Un webhook HTTPS opcional recibe avisos de incidencia y recuperación; las notificaciones de fallo de GitHub deben estar habilitadas. Los huecos de muestreo no demuestran disponibilidad ni una causa raíz.', 'taxocommerce-system-check' ) ),
                     array( 'Diagnóstico PHP independiente', 'Utiliza el enlace «Abrir diagnóstico PHP independiente» para ver versión de PHP, memoria, límites de ejecución, extensiones y otras observaciones sin iniciar un análisis remoto.' ),
                     array( 'Cómo leer los avisos', 'Una advertencia de entorno no implica necesariamente que una función haya fallado. Revisa cada detalle y compáralo con las necesidades de tu tienda.' ),
+                ),
+            ),
+            'availability_limits' => array(
+                'title' => __( 'Interpretar la disponibilidad y el rastreo', 'taxocommerce-system-check' ),
+                'body'  => __( 'En Sistema, consulta Disponibilidad y rendimiento y elige una ventana de 24 horas, 7 o 30 días. Revisa cobertura, antigüedad, códigos HTTP, tiempos e incidencias observadas. Si no existen muestras suficientes, no interpretes un hueco como disponibilidad o caída demostrada.', 'taxocommerce-system-check' ),
+                'parts' => array(
+                    array( __( 'Buscadores e IA', 'taxocommerce-system-check' ), __( 'Una sonda HTTP correcta no confirma acceso de Googlebot, Bingbot u OAI-SearchBot. Contrasta robots.txt, respuestas reales y registros disponibles para las URL públicas. No modifiques reglas de rastreo ni lances auditorías masivas solo por una muestra aislada.', 'taxocommerce-system-check' ) ),
                 ),
             ),
             'processes' => array(

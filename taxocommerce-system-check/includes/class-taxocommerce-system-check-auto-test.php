@@ -29,11 +29,16 @@ final class TaxoCommerce_System_Check_Auto_Test {
             'permissions'    => array( 'startup', 'Permisos de administración' ),
             'navigation'     => array( 'startup', 'Pantallas y pestañas' ),
             'native_php'     => array( 'diagnostics', 'Motor PHP independiente' ),
+            'checkout_preflight' => array( 'diagnostics', __( 'Diagnóstico no invasivo de compra', 'taxocommerce-system-check' ) ),
+            'checkout_rehearsal' => array( 'diagnostics', __( 'Motor de ensayo local de cesta', 'taxocommerce-system-check' ) ),
+            'storage_cleanup' => array( 'diagnostics', __( 'Storage cleanup', 'taxocommerce-system-check' ) ),
+            'log_rotation' => array( 'diagnostics', __( 'Debug log rotation', 'taxocommerce-system-check' ) ),
             'server_engine'  => array( 'diagnostics', 'Motor de diagnóstico del servidor' ),
             'server_snapshot'=> array( 'diagnostics', __( 'Último diagnóstico del servidor', 'taxocommerce-system-check' ) ),
+            'external_monitor' => array( 'diagnostics', __( 'Disponibilidad externa', 'taxocommerce-system-check' ) ),
             'modules'        => array( 'diagnostics', 'Registro de módulos activos' ),
             'url_engine'     => array( 'http', 'Motor y controles de auditoría HTTP' ),
-            'url_hooks'      => array( 'http', 'Acciones y watchdog del auditor' ),
+            'url_hooks'      => array( 'http', __( 'HTTP audit callbacks', 'taxocommerce-system-check' ) ),
             'module_export'  => array( 'reports', 'Exportación JSON de módulos' ),
             'legacy_exports'=> array( 'reports', 'Exportaciones del motor histórico' ),
             'report_json'    => array( 'reports', __( 'Contrato JSON de Autocheck', 'taxocommerce-system-check' ) ),
@@ -72,6 +77,23 @@ final class TaxoCommerce_System_Check_Auto_Test {
                     && has_action( 'admin_menu', 'taxocommerce_system_check_register_menu' ) ? 'pass' : 'fail',
                     'Página principal, navegación y manuales disponibles.'
                 );
+            case 'checkout_rehearsal':
+                if ( ! class_exists( 'TaxoCommerce_System_Check_Checkout_Rehearsal', false ) ) {
+                    return self::result( 'skip', __( 'El motor de ensayo local no está cargado.', 'taxocommerce-system-check' ) );
+                }
+                return self::result( is_callable( array( 'TaxoCommerce_System_Check_Checkout_Rehearsal', 'collect' ) )
+                    && is_callable( array( 'TaxoCommerce_System_Check_Checkout_Rehearsal', 'block_http' ) ) ? 'pass' : 'fail',
+                    __( 'Motor local y protección HTTP disponibles. No se han consultado productos, tarifas o pagos durante Autocheck.', 'taxocommerce-system-check' ) );
+            case 'checkout_preflight':
+                if ( ! class_exists( 'TaxoCommerce_System_Check_Checkout', false ) ) {
+                    return self::result( 'skip', __( 'El módulo de diagnóstico de compra no está cargado.', 'taxocommerce-system-check' ) );
+                }
+                return self::result(
+                    is_callable( array( 'TaxoCommerce_System_Check_Checkout', 'collect' ) )
+                    && has_action( 'admin_post_taxocommerce_system_check_checkout_run', array( 'TaxoCommerce_System_Check_Checkout', 'run' ) )
+                    && has_action( 'admin_post_taxocommerce_system_check_checkout_json', array( 'TaxoCommerce_System_Check_Checkout', 'download' ) ) ? 'pass' : 'fail',
+                    __( 'Motor local y acciones registrados. No se ha realizado ninguna compra ni verificado el embudo real.', 'taxocommerce-system-check' )
+                );
             case 'native_php':
                 if ( ! class_exists( 'TaxoCommerce_System_Check_PHP', false ) ) {
                     return self::result( 'fail', __( 'El diagnóstico PHP independiente no está cargado.', 'taxocommerce-system-check' ) );
@@ -102,10 +124,35 @@ final class TaxoCommerce_System_Check_Auto_Test {
                     sprintf( __( '%1$d comprobaciones PHP válidas; %2$d avisos del entorno (consultables en Sistema > PHP).', 'taxocommerce-system-check' ), count( $rows ), $warnings ),
                     array( 'checks' => count( $rows ), 'environment_warnings' => $warnings )
                 );
+            case 'log_rotation':
+                return class_exists( 'TaxoCommerce_System_Check_Log_Rotation', false )
+                    && has_action( 'admin_post_' . TaxoCommerce_System_Check_Log_Rotation::ACTION, array( 'TaxoCommerce_System_Check_Log_Rotation', 'handle' ) )
+                    && has_action( TaxoCommerce_System_Check_Log_Rotation::HOOK, array( 'TaxoCommerce_System_Check_Log_Rotation', 'run' ) )
+                    ? self::result( 'pass', __( 'Log rotation hooks available; no logs rotated by Autocheck.', 'taxocommerce-system-check' ) )
+                    : self::result( 'fail', __( 'Log rotation hooks unavailable.', 'taxocommerce-system-check' ) );
+            case 'storage_cleanup':
+                return class_exists( 'TaxoCommerce_System_Check_Storage', false )
+                    && has_action( 'admin_post_' . TaxoCommerce_System_Check_Storage::SCAN_ACTION, array( 'TaxoCommerce_System_Check_Storage', 'handle_scan' ) )
+                    && has_action( 'admin_post_' . TaxoCommerce_System_Check_Storage::DELETE_ACTION, array( 'TaxoCommerce_System_Check_Storage', 'handle_delete' ) )
+                    ? self::result( 'pass', __( 'Storage analysis and protected cleanup routes available; no files scanned or deleted by Autocheck.', 'taxocommerce-system-check' ) )
+                    : self::result( 'fail', __( 'Storage cleanup routes unavailable.', 'taxocommerce-system-check' ) );
             case 'server_engine':
                 return is_callable( 'seo_server_status' )
                     ? self::result( 'pass', __( 'La pantalla de diagnóstico del servidor tiene un motor ejecutable.', 'taxocommerce-system-check' ) )
                     : self::result( 'fail', __( 'No hay un motor de diagnóstico del servidor ejecutable. Comprueba la carga del módulo independiente.', 'taxocommerce-system-check' ) );
+            case 'external_monitor':
+                if ( ! function_exists( 'seo_server_status_monitor_summary' ) && defined( 'SEO_SYSTEM_FILE' ) && defined( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE' ) && SEO_SYSTEM_FILE !== TAXOCOMMERCE_SYSTEM_CHECK_FILE ) {
+                    return self::result( 'skip', __( 'El motor histórico activo no ofrece este monitor. No se han enviado peticiones.', 'taxocommerce-system-check' ) );
+                }
+                if ( ! function_exists( 'seo_server_status_monitor_summary' ) || ! has_action( 'rest_api_init', 'seo_server_status_register_external_monitor_route' ) ) {
+                    return self::result( 'fail', __( 'El receptor o el monitor externo no están disponibles.', 'taxocommerce-system-check' ) );
+                }
+                $rows = seo_server_status_monitor_raw_for_range( 'day' );
+                $monitor = seo_server_status_monitor_summary( $rows, DAY_IN_SECONDS, time() );
+                if ( ! $monitor['fresh'] ) {
+                    return self::result( 'skip', __( 'Monitor disponible, pero sin mediciones externas recientes. No se han enviado peticiones.', 'taxocommerce-system-check' ), array( 'samples' => count( $rows ) ) );
+                }
+                return self::result( 'pass', __( 'El receptor tiene mediciones recientes; la disponibilidad se consulta en Sistema. No se han enviado peticiones.', 'taxocommerce-system-check' ), array( 'samples' => count( $rows ), 'observed_at' => gmdate( 'c', (int) $monitor['latest']['timestamp'] ), 'coverage' => $monitor['coverage'], 'last_status' => $monitor['latest']['status'] ?? 'unknown' ) );
             case 'server_snapshot':
                 // Only inspect previously stored data: never invoke collect_snapshot(),
                 // get_current_snapshot() or get_reporting_snapshot(), which can scan or write.
@@ -218,8 +265,7 @@ final class TaxoCommerce_System_Check_Auto_Test {
                 $hooks = array(
                     'admin_post_taxocommerce_system_check_http_json' => array( $audit, 'download_json' ),
                     $audit::HOOK => array( $audit, 'process_batch' ),
-                    $audit::RESUME_HOOK => array( $audit, 'watchdog' ),
-                    'init' => array( $audit, 'maybe_schedule_watchdog' ),
+                    'admin_post_' . $audit::ACTION => array( $audit, 'handle_action' ),
                 );
                 foreach ( $hooks as $hook => $callback ) {
                     if ( false === has_action( $hook, $callback ) ) {
@@ -227,15 +273,13 @@ final class TaxoCommerce_System_Check_Auto_Test {
                         return self::result( 'fail', sprintf( __( 'Falta el callback HTTP del hook %s.', 'taxocommerce-system-check' ), $hook ) );
                     }
                 }
-                $schedule = $audit::cron_intervals( array() );
-                if ( ! is_array( $schedule ) || ! isset( $schedule['tcs_five_minutes']['interval'] )
-                    || 300 !== (int) $schedule['tcs_five_minutes']['interval'] ) {
-                    return self::result( 'fail', __( 'El intervalo del vigilante HTTP es inválido.', 'taxocommerce-system-check' ) );
+                if ( false !== has_action( $audit::RESUME_HOOK ) ) {
+                    return self::result( 'fail', __( 'An automatic HTTP watchdog is unexpectedly registered.', 'taxocommerce-system-check' ) );
                 }
                 return self::result(
                     'pass',
-                    __( 'Callbacks HTTP y vigilancia de cinco minutos registrados y consistentes; no se activan procesos.', 'taxocommerce-system-check' ),
-                    array( 'hooks_checked' => count( $hooks ), 'watchdog_interval_seconds' => 300 )
+                    __( 'HTTP callbacks are registered; jobs require an explicit start or resume.', 'taxocommerce-system-check' ),
+                    array( 'hooks_checked' => count( $hooks ), 'automatic_watchdog' => false )
                 );
             case 'module_export':
                 return function_exists( 'taxocommerce_system_check_modules_json' )

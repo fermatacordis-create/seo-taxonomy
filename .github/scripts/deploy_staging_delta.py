@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deploy changed files of already installed TaxoCommerce plugins to both permitted WordPress sites.
 
-Baseline: last successful staging workflow, so a failed run cannot lose its changes.
+Baseline: last successful direct staging push, so cancelled runs and PR-only checks cannot lose changes.
 Deletion of runtime files is blocked until a separately reviewed migration.
 """
 import argparse
@@ -20,6 +20,9 @@ SLUG = re.compile(r"^taxocommerce-[a-z0-9-]+$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 EXCLUDE_PARTS = {"tests", "node_modules", "uploads", "__pycache__"}
 EXCLUDE_SUFFIXES = (".bak", ".md", ".pot", ".log", ".pyc")
+BOOKINGS_PILOT = "taxocommerce-bookings-pro"
+BOOKINGS_STAGING = "taxocommerce-bookings-pro-staging"
+BOOKINGS_TARGETS = {BOOKINGS_PILOT: "focazul", BOOKINGS_STAGING: "staging"}
 
 # Both WordPress installations are siblings beneath the FTP account's
 # new /home/hosting160568eu/public_html root. Never deploy to the root itself.
@@ -71,6 +74,10 @@ def changed_files(base, head, selected_slug=None):
             # Retired bridge has no deployable files, even for a deletion commit.
             continue
         if status.startswith("D"):
+            # #2984: preserve the previous installation for native WP cutover.
+            if (slug == "taxocommerce-mail" and not Path(slug).exists()
+                    and Path("taxocommerce-mail-lite/taxocommerce-mail-lite.php").is_file()):
+                continue
             changes.setdefault(slug, set())
             if selected_slug == slug:
                 raise ValueError(f"Deletion requires a separately reviewed migration: {path}")
@@ -102,6 +109,10 @@ def last_successful_base(repo, head, token):
     with urllib.request.urlopen(request, timeout=25) as response:
         payload = json.load(response)
     for run in payload.get("workflow_runs", []):
+        # Only a completed verified delivery, including explicitly approved
+        # manual dispatches, can advance the baseline. PR checks never do.
+        if run.get("event") not in ("workflow_dispatch", "push") or run.get("head_branch") != "staging" or run.get("status") != "completed" or run.get("conclusion") != "success":
+            continue
         candidate = run.get("head_sha", "")
         if SHA.fullmatch(candidate) and subprocess.run(
             ["git", "merge-base", "--is-ancestor", candidate, head], check=False
@@ -210,9 +221,8 @@ def plan():
     head = git("rev-parse", "HEAD").decode().strip()
     base = last_successful_base(os.environ["GITHUB_REPOSITORY"], head, os.environ.get("GITHUB_TOKEN", ""))
     changes = changed_files(base, head)
-    # An ordinary push must deploy only plugin runtime files changed in Git.
-    # Updating a workflow, CI test or deployment script must NEVER initiate a
-    # family-wide reconciliation without an explicit manual operator request.
+    # Authorized manual dispatches select only changed plugin runtime files,
+    # or explicitly request a full reconciliation. A merge itself never deploys.
     sync = os.environ.get("TAXOCOMMERCE_FULL_SYNC", "0") == "1"
     target = os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")
     # Remote entrypoint parity is independent from GitHub's success marker.
@@ -220,11 +230,12 @@ def plan():
     if os.environ.get("TAXOCOMMERCE_REMOTE_VERIFY", "0") == "1" and not target and not sync:
         drift = remote_plugin_entrypoint_drift()
     if target:
-        # Scoped pushes are limited to the two reviewed plugins. The uploader
-        # compares SHA-256 and writes only changed files on authorized sites.
-        if target not in ("taxocommerce-tasks", "taxocommerce-core", "auto") or sync:
-            raise ValueError("Targeted push deployment permits only Core or Tasks")
-        slugs = scoped_push_plugins() if target == "auto" else [target]
+        # Explicit scoped releases support Core, Tasks, Dependiente and System Check.
+        # The automatic "auto" mode still only selects Core/Tasks. FTP
+        # checks remote installation and uploads only changed SHA-256 files.
+        if target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check", BOOKINGS_PILOT, BOOKINGS_STAGING, "auto") or sync:
+            raise ValueError("Targeted deployment permits only Core, Tasks, Dependiente, System Check or Bookings Pro (explicit test site)")
+        slugs = scoped_push_plugins() if target == "auto" else [BOOKINGS_PILOT if target in BOOKINGS_TARGETS else target]
     elif sync:
         slugs = sorted(
             d.name for d in Path(".").glob("taxocommerce-*")
@@ -239,6 +250,9 @@ def plan():
             # transfers only files whose remote SHA-256 does not match.
             sync = True
             print(f"Recovering {len(drift)} remote module(s) skipped by partial deployment")
+    # Bookings Pro is an explicitly scoped first-install pilot, not a family rollout.
+    if target not in BOOKINGS_TARGETS:
+        slugs = [slug for slug in slugs if slug != BOOKINGS_PILOT]
     core = "taxocommerce-core" in slugs
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
         output.write(f"base={base}\n")
@@ -267,7 +281,10 @@ def existing_file_hash(ftp, name):
 
 
 def upload_plugin(ftp, target, slug, files, required):
-    # Issues #2290, #2644, #2651, #2870, #2880 and #2944 authorize first installation only
+    if slug == BOOKINGS_PILOT and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
+        print(f"SKIP {target}/{slug}: private pilot requires explicit matching test site (#3583)")
+        return
+    # Issues #2290, #2644, #2651, #2870, #2880, #2944 and #2952 authorize first installation only
     # to their named test sites. Never create an absent plugin in production.
     # Accounting is allowed solely on STAGING, never Focazul or PRO.
     new_plugin_install = False
@@ -276,15 +293,33 @@ def upload_plugin(ftp, target, slug, files, required):
     except ftplib.error_perm as exc:
         if not str(exc).startswith("550"):
             raise
-        if (slug in ("taxocommerce-tasks", "taxocommerce-customers", "taxocommerce-ticketing", "taxocommerce-mail", "taxocommerce-mail-pro") and target in ("staging", "focazul")) or (
-            slug == "taxocommerce-accounting" and target == "staging"
+        if slug == "taxocommerce-mail-lite":
+            # Stage a replacement only where the previous edition exists.
+            parent = remote_plugin_dir(target, slug).rsplit(slug + "/", 1)[0]
+            ftp.cwd(parent)
+            if existing_file_hash(ftp, "taxocommerce-mail/taxocommerce-mail.php") is None:
+                print(f"SKIP {target}/{slug}: previous Mail installation absent")
+                return
+            ftp.mkd(slug)
+            ftp.cwd(slug)
+            new_plugin_install = True
+            print(f"STAGE {target}/{slug}: #2984 replacement; legacy preserved")
+        elif slug == BOOKINGS_PILOT and target in ("staging", "focazul"):
+            plugin_parent = remote_plugin_dir(target, slug).rsplit(slug + "/", 1)[0]
+            ftp.cwd(plugin_parent)
+            ftp.mkd(slug)
+            ftp.cwd(slug)
+            new_plugin_install = True
+            print(f"INSTALL {target}/{slug}: explicitly authorized by Issue #3583")
+        elif (slug in ("taxocommerce-tasks", "taxocommerce-customers", "taxocommerce-ticketing", "taxocommerce-mail", "taxocommerce-mail-pro", "taxocommerce-import-export-lite", "taxocommerce-database-lite", "taxocommerce-ticketing-lite") and target in ("staging", "focazul")) or (
+            slug in ("taxocommerce-accounting", "taxocommerce-ai") and target == "staging"
         ):
             plugin_parent = remote_plugin_dir(target, slug).rsplit(slug + "/", 1)[0]
             ftp.cwd(plugin_parent)
             ftp.mkd(slug)
             ftp.cwd(slug)
             new_plugin_install = True
-            issue = {"taxocommerce-accounting": "#2644", "taxocommerce-tasks": "#2290", "taxocommerce-customers": "#2651", "taxocommerce-ticketing": "#2870", "taxocommerce-mail": "#2880", "taxocommerce-mail-pro": "#2944"}[slug]
+            issue = {"taxocommerce-ai": "#3317", "taxocommerce-accounting": "#2644", "taxocommerce-tasks": "#2290", "taxocommerce-customers": "#2651", "taxocommerce-ticketing": "#2870", "taxocommerce-mail": "#2880", "taxocommerce-mail-pro": "#2944", "taxocommerce-import-export-lite": "#2952", "taxocommerce-database-lite": "#3050", "taxocommerce-ticketing-lite": "#3066"}[slug]
             print(f"INSTALL {target}/{slug}: explicitly authorized by Issue {issue}")
         elif not required:
             print(f"SKIP {slug}: plugin directory absent on this WordPress")
@@ -300,10 +335,15 @@ def upload_plugin(ftp, target, slug, files, required):
             raise RuntimeError(f"{slug}: first-install entrypoint missing from tracked sources")
     # Preexisting plugins must have the entrypoint; never repair unknown installs.
     if not new_plugin_install and existing_file_hash(ftp, slug + ".php") is None:
-        if not required:
+        if slug == "taxocommerce-mail-lite":
+            if existing_file_hash(ftp, "../taxocommerce-mail/taxocommerce-mail.php") is None:
+                raise RuntimeError(f"{slug}: incomplete replacement without previous Mail installation")
+            files = plugin_source_files(slug)
+        elif not required:
             print(f"SKIP {slug}: plugin entrypoint absent on this WordPress")
             return
-        raise RuntimeError(f"{slug}: expected installed plugin entrypoint is missing")
+        else:
+            raise RuntimeError(f"{slug}: expected installed plugin entrypoint is missing")
     for relative in files:
         source = Path(slug) / relative
         data_hash = hashlib.sha256(source.read_bytes()).hexdigest()
@@ -408,7 +448,7 @@ def reconcile_core():
 
 
 def selected_deploy_files(base, head, slug, full=False):
-    """Select Core or Tasks for a verified scoped dual-site reconciliation.
+    """Select an explicitly approved plugin for verified scoped delivery.
 
     The normal gated family workflow remains incremental. Scoped deployments
     compare every tracked installable file against its remote SHA-256 because
@@ -419,8 +459,11 @@ def selected_deploy_files(base, head, slug, full=False):
         if target == "auto":
             if slug not in ("taxocommerce-tasks", "taxocommerce-core") or full:
                 raise ValueError("Scoped reconciliation is restricted to Core or Tasks")
-        elif target not in ("taxocommerce-tasks", "taxocommerce-core") or slug != target or full:
-            raise ValueError("Targeted reconciliation is restricted to Core or Tasks")
+        elif target in BOOKINGS_TARGETS:
+            if slug != BOOKINGS_PILOT or full:
+                raise ValueError("Bookings pilot must be explicitly scoped without full sync")
+        elif target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check") or slug != target or full:
+            raise ValueError("Targeted reconciliation is restricted to Core, Tasks, Dependiente, System Check or Bookings Pro")
         return plugin_source_files(slug)
     if full:
         return plugin_source_files(slug)
@@ -442,6 +485,9 @@ def deploy(base, target, slug, full=False):
     # One FTPS login shared by both clients; each site has an isolated path.
     # Validate the destination before connecting to the server.
     remote_plugin_dir(target, slug)
+    if slug == BOOKINGS_PILOT and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
+        print(f"SKIP {target}/{slug}: only the explicitly selected test site is authorized (#3583)")
+        return
     env_prefix = "STAGING"
     host = os.environ[env_prefix + "_FTP_SERVER"]
     user = os.environ[env_prefix + "_FTP_USERNAME"]
@@ -458,7 +504,7 @@ def deploy(base, target, slug, full=False):
             phase = "secure data channel"
             ftp.prot_p()
             phase = "upload/checksum"
-            upload_plugin(ftp, target, slug, files, required=(slug == "taxocommerce-core"))
+            upload_plugin(ftp, target, slug, files, required=(slug in ("taxocommerce-core", BOOKINGS_PILOT)))
             phase = "close"
             ftp.quit()
             return

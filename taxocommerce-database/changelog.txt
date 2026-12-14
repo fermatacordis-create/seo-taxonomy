@@ -1,3 +1,18 @@
+= 0.4.26 (2026-12-11) =
+* Family table export (#3517): share the actual-site inventory across overview, explorer, individual CSV/SQL, ZIP and family SQL backup. Include standalone TaxoCommerce namespaces and Vocabulary attribute tables, preserve historical seo_ tables, exclude unrelated and nonexistent tables, keep WordPress full backup and cleanup unchanged. Names-only checks avoid repeated metadata scans for export authorization. Add regressions for modern/legacy namespaces and nonstandard site prefixes.
+
+= 0.4.25 (2026-12-09) =
+* Remove four unreferenced internal legacy helpers while retaining the active menu, individual SEO repair, all 17 cleanup actions, table explorer pagination and export hooks. No data or Database Lite changes. WordPress 7.2 activation verified by the official preflight; run existing Database regressions in the selective STAGING validation. Issue #3458.
+
+= 0.4.24 (2026-12-08) =
+* Remove unnecessary gettext and deferred translation callbacks from technical Core registration; retain admin translations and plugin functions. Issue #3433.
+
+= 0.4.23 (2026-11-30) =
+* Completed 73 administrative gettext keys per locale (365 entries) for Code Check and header. Preserved 305 previous keys, rebuilt five MO catalogues and strengthened POT/PO/MO regression. No database, cleanup, export or Lite changes. Issue #3125.
+
+= 0.4.22 (2026-11-29) =
+* Evita duplicar la cabecera en Database Lite; selector exacto y regresión con ambas ediciones. Issue #3059.
+
 = 0.4.21 (2026-11-13) =
 * Code Check equiparado a Core 0.4.82: reglas autónomas PHP/WordPress/seguridad, clasificación por gravedad, detalles de archivos y recomendaciones, resumen y JSON; sin modificar el Autotest funcional. Issue #2626.
 

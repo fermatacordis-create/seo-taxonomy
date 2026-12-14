@@ -1,0 +1,36 @@
+= 0.1.11 (2026-12-12) =
+* Filter both product CSV exports by exact category and status; detailed export adds a read-only JSON snapshot of all native attributes, including local attributes outside the sampled schema. Preserve resumable jobs and original CSV. Issue #3553.
+
+= 0.1.10 (2026-12-11) =
+* Support external product URLs, button text and validated simple-to-external conversion. Issue #3503.
+
+= 0.1.9 (2026-12-08) =
+* Remove unnecessary gettext and deferred translation callbacks from technical Core registration; retain admin translations and plugin functions. Issue #3433. Skip local MO preload on ordinary public requests.
+
+= 0.1.8 (2026-12-08) =
+* Add optional country_code to CSV import/export for pages, posts, products and both category types, using only the existing market metadata. Recognize pais_origen and country aliases, validate two-letter codes, preserve missing/blank cells, use native permissions and WooCommerce CRUD. Issue #3402.
+
+= 0.1.7 (2026-12-04) =
+* Add a publication-status filter to page CSV exports, including explicit scheduled and trash filters. Preserve the existing default scope, the product filter, permissions and native CSV schema. Keep the chosen page filter through resumed batches and history; allow direct replacement only after completion. Issue #3256.
+
+= 0.1.6 (2026-12-03) =
+* Keep the WooCommerce product status selector visible even when a previous export job exists. While active or paused, lock the selector and keep the original filter immutable. Once finished, enable direct creation of a new filtered CSV, with explicit archive of the previous result; preserve the old download until the replacement checkpoint is valid. Validate ownership, token, permissions and allowed status; preserve the selected scope in history. Existing import jobs, other export types, Lite and native CSV fields are unchanged. Issue #3178.
+
+= 0.1.5 (2026-12-02) =
+* Restore the product publication-status filter (all existing supported states, published, drafts, pending and private). Preserve all other export and import blocks, fields, permissions and native APIs. Persist the filter across resumable batches and keep pre-existing jobs compatible. Include translated labels and manual instructions, with regression tests. Issue #3178.
+
+= 0.1.4 (2026-11-29) =
+* Complete the 18 remaining user and technical manual gettext keys in five locales (90 additional entries). All 313 extracted keys are now translated per locale (1,565 entries). Remove the outdated hardcoded version from the architecture paragraph, preserving the technical requirements and instructions. Recompile five independent MO catalogs and verify full POT/PO/MO key coverage and translated manual headings. No change to CSV processing, job states, permissions, data, or the Lite/Pro feature separation.
+
+= 0.1.3 (2026-11-28) =
+* Add independent POT and five PO/MO catalogs (es_ES, en_US, fr_FR, de_DE, nl_NL), 295 of 313 extracted gettext keys per locale (1,475 entries). Reuse equivalent Lite and Ticketing translations at build time only; translate Pro batch controls, workload profiles, validation and errors, native field labels and code-check messages. Localize functionality check result labels and correct one misleading Lite reference in a Pro error. Preserve CSV keys, job states, limits, permissions and all six Pro tabs. Leave 18 manual strings for the next translation review. Test compiled catalog integrity and use dynamic release metadata in existing tests.
+
+= 0.1.2 (2026-11-27) =
+* Explicit batch upload controls, selected-file summary and optional Core family catalogue/menu integration. Issue #3019.
+* Distribution: publish the installable ZIP in Core's local package repositories on authorized test sites (#3025). No runtime changes.
+
+= 0.1.1 (2026-11-27) =
+* Fixed full-field exports without selectors, private HTTP multi-file uploads and diagnostics. Retain independent content queues and workload control. Issue #2989.
+
+= 0.1.0 (2026-11-26) =
+* Independent Pro edition derived from Lite 0.1.5, with per-content multi-file import queues, resumable CSV export, five workload profiles, bounded history, code checks and technical manual. Issue #2989.

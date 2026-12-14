@@ -1,3 +1,40 @@
+## 2026-12-13 - Core 0.4.91: reordenar menús nativos (#3599)
+
+- Controles Subir/Bajar por nivel en menús clásicos y de bloques, manteniendo submenús, identidad y guardado explícito. Validación de permutaciones de hermanos y conservación de bloques no gestionados; misma fuente para WordPress.org, STAGING y Focazul. Versionado, documentación, traducciones y pruebas de regresión; sin cambios de otros plugins ni producción.
+
+## 2026-12-13 - Perfil operativo de servicios en STAGING (#3592)
+
+- Nueva operación administrativa manual, separada del despliegue. Inventario nativo de plugins WordPress antes/después, activación de WooCommerce, Core, Tasks Pro, Customers, Bookings Pro, Insights y System Check; desactivación exclusiva de otros TaxoCommerce. Sin desinstalar, instalar, modificar datos, FTP, Focazul ni PRO. Reutiliza credenciales existentes de STAGING y acciones con nonce, sin modificar seguridad del alojamiento. Pruebas offline y ejecución de escritura exclusivamente manual en rama staging.
+
+## 2026-12-13 - Entrega selectiva de Bookings Pro en STAGING o Focazul (#3583)
+
+- Se admiten los objetivos manuales `taxocommerce-bookings-pro-staging` (solo STAGING) y `taxocommerce-bookings-pro` (solo Focazul) en `deploy-staging.yml`, sin full sync. Instalación inicial autorizada exclusivamente en el destino de prueba seleccionado, con verificación SHA-256 y sin publicar paquetes de otros plugins. Se mantienen los requisitos de aprobación manual, rama staging y ausencia de despliegue PRO. Pruebas de alcance y primera instalación.
+
+## 2026-12-05 - Despliegue manual selectivo de Dependiente en STAGING (#3286)
+
+- La interfaz manual de `deploy-staging.yml` expone `target_plugin` ya soportado por el workflow reutilizable, para publicar solo archivos de `taxocommerce-dependiente` en STAGING y Focazul.
+- No se cambia la lista automática de Core/Tasks, no se activa `full_sync` ni existe despliegue a PRO.
+
+## 2026-12-05 - Publicación manual SVN de Tasks Lite (#3279)
+
+- Ampliado el publicador existente a Core y Tasks Lite, aprobados por WordPress.org; mantiene confirmación manual, rama staging, Plugin Check estricto y etiquetas SVN inmutables.
+- Aisladas las pruebas y preparación específicas de Core; validación del changelog y revisión staging antes de publicar cualquiera de los dos plugins.
+- Actualizadas las pruebas del contrato de publicación. Sin cambios en los plugins ni publicación SVN o despliegue PRO.
+
+## 2026-12-04 - Promoción manual acotada de Dependiente a PRO (#3276)
+
+- Aclarados los campos de ejecución manual de `staging_check_subida_a_pro.yml` para seleccionar `taxocommerce-dependiente` y aprobar expresamente producción.
+- Añadida validación del identificador y existencia del plugin seleccionado y resumen auditable de los parámetros y revisión; sin cambios en los gates STAGING / Plugin Check / PRO.
+- El workflow no se ejecuta automáticamente ni despliega producción con este cambio.
+
+## 2026-12-03 - Entrega manual aislada de Dependiente (#3234)
+
+- Añadido `taxocommerce-dependiente` a los plugins admitidos por la reconciliación selectiva de STAGING, sin ampliar el modo automático `auto` (que sigue limitado a Core/Tasks) ni permitir `full_sync` en la selección manual.
+- Corregido el flujo `STAGING a PRODUCCION` para transmitir el `target_plugin` del proceso con aprobación explícita al selector de archivos de PRO. Se mantiene la modalidad antigua `--all-changed` únicamente cuando no hay objetivo indicado.
+- El selector conserva los filtros de archivos instalables, exige fichero principal y `readme.txt`, y falla ante rutas/identificadores no admitidos.
+- Nuevas pruebas de ejecución del selector `--all-changed --target-plugin taxocommerce-dependiente`: solo incluye archivos de Dependiente aunque existan cambios de otros plugins.
+- No se ejecutó despliegue en producción. La publicación del asistente 0.3.54 queda a decisión expresa del usuario mediante `PRO - SOLO MANUAL Y CON AUTORIZACION`.
+
 ## 2026-11-20 - STAGING/Focazul automatic only; production by explicit manual approval (#2868)
 
 - Removed the automatic `push` trigger from the three-stage STAGING / Plugin Check / PRO workflow; it remains available only upon explicit manual PRO approval.

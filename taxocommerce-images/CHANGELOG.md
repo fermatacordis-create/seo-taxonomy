@@ -1,3 +1,52 @@
+## [0.2.38] — 2026-12-13 — Selección manual del proveedor (#3609)
+
+- Permite abrir las URLs registradas y seleccionar una imagen del mismo producto para importar a Media con confirmación de autorización. Sin precargar las imágenes remotas ni modificar su galería.
+- Registra el último estado HTTP o código de transporte de las descargas manuales y automáticas, sin mostrar URLs en los errores ni alterar el cursor automático en un fallo manual. Conserva destacadas existentes y asignación manual nativa.
+- Pruebas de selección exacta, HTTP 403, aislamiento entre productos y no sobrescritura.
+
+## [0.2.37] — 2026-12-13 — Recuperación de galerías completas (#3491)
+
+- Busca imágenes de inventario por relación exacta de producto o identificador de catálogo, incluyendo registros de imágenes vinculados a la fila de importación sin vínculo a otro producto.
+- Lee galerías JSON anidadas y listas de URLs; continúa las descargas en lotes de tres hasta agotar las alternativas, conservando el cursor y sin modificar las galerías externas ni las destacadas existentes. Política 4.
+- Regresiones de enlace directo de catálogo y continuación tras los tres primeros fallos.
+
+## [0.2.36] — 2026-12-11 — Alternativas de imágenes de proveedor (#3491)
+
+- Asignación automática de producto: si una imagen principal del proveedor falla por HTTP o por contenido no válido, prueba hasta dos URLs adicionales vinculadas al **mismo** producto. Máximo tres intentos HTTP por pasada, seis segundos por intento y límites existentes de archivo, MIME y dimensiones.
+- Consulta varias imágenes activas del registro y del catálogo de proveedor, incluidas galerías JSON y listas separadas por barras verticales o saltos de línea. Selección priorizada, acotada y sin relacionar productos por título/SKU; el inventario es opcional, sin dependencia obligatoria de otros plugins.
+- Conserva destacadas y galerías existentes, reutiliza Media local y asigna como máximo una nueva imagen local. Errores individuales registran código y número de intentos; los productos sin origen registrado siguen pendientes sin inventar fotografías.
+- Incrementa a política 3 para que ejecuciones anteriores no omitan productos al reanudar. Pruebas aisladas de recuperación desde URLs alternativas, JSON, límite de intentos, imagen ya existente y ausencia de fuentes.
+
+## [0.2.35] — 2026-12-11 — Borrado desde el informe verificado (#3484)
+
+- La exploración verifica referencias nativas, proveedores, originales y archivos compartidos antes de presentar candidatos. Los duplicados referenciados se mantienen como usados; los candidatos con verificaciones fallidas pasan a revisión.
+- El borrado ya no ejecuta un análisis de referencias por lote ni repite comprobaciones de uso. Consume únicamente IDs aprobados por un escaneo completo de política 2, con permisos, confirmación, locks, lotes, pausa/reanudación y `wp_delete_attachment()`.
+- Se exige nuevo escaneo tras actualizar: informes anteriores no autorizan la eliminación simplificada. La interfaz advierte de cambios efectuados después del escaneo. Los errores de permisos se distinguen de las discrepancias del informe.
+- Preflight WordPress.org: consultas SQL preparadas sin fragmentos dinámicos, meta_query para digest, comentario de traducción y cabecera de compatibilidad WordPress 7.2.
+
+## [0.2.34] — 2026-12-10 — Origen y trazabilidad de imágenes (#3472)
+
+- Inventario distingue ausencia de destacada local de galería externa potencial. Asignación muestra fuentes propias de Media, imagen externa registrada del producto exacto (sin presumir HTTP 200) o ausencia de origen registrado.
+- Añade contadores `assigned_media` y `assigned_supplier` por pasada, tanto en AJAX como en worker firmado y su estado de progreso. Estados antiguos sin detalle continúan siendo legibles. Sin modificar reglas de asignación, galerías remotas, imágenes existentes, borrados ni cursores.
+- Añade regresión de procedencia en el contrato de integración aislada. Issue #3472.
+
+## [0.2.33] — 2026-12-09 — Borrado seguro de imágenes (#3457)
+
+- Borrado explícito y definitivo de candidatos sin uso y duplicados del último informe completo. Revalida referencias, huellas y archivos compartidos; protege originales y contenidos activos. Confirmación de copia de seguridad, permisos, lotes regulados, pausa/reanudación y registro de eliminadas, protegidas, errores y tamaño retirado. No elimina durante el análisis ni al abrir la pestaña. Issue #3457.
+- Las duplicadas referenciadas no se consolidan automáticamente. Si no puede comprobarse una referencia, se conserva la imagen. Mantener la pestaña abierta durante la operación; cerrar y continuar no reinicia el cursor.
+
+## [0.2.32] — 2026-12-09 — Imagen principal de producto y asignación desatendida (#3448, #3444)
+
+- Imagen destacada local de productos: conservar la existente, reutilizar la galería propia o importar una única imagen activa del proveedor (principal/primera). Si no hay imagen válida, mantener pendiente para asignación manual. No cambiar las demás imágenes externas. Asignación por lotes adaptativos y worker firmado sin WP-Cron, con recuperación autenticada desde el navegador. Issues #3448 y #3444.
+- Contador de productos sin destacada local, mensajes específicos por grupo y registro de pendientes por producto. La pasada anterior debe reiniciarse al cambiar la política de selección.
+- Descarga HTTP acotada, validación de formato y tamaño, reutilización de duplicados exactos indexados. Sin cambios en las tablas de proveedores ni en otros plugins.
+
+## [0.2.31] — 2026-11-30 — Traducciones administrativas del chequeo de código (#3123)
+
+- Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 257 anteriores; 330 claves de interfaz por idioma.
+- Completa avisos, etiquetas, botones y recomendaciones del Code Check y cabecera mediante catálogos autónomos. Regenera los cinco MO y refuerza la regresión POT/PO/MO.
+- Sin cambios en imágenes, optimización, inventario, auditoría, limpieza, datos ni otros plugins.
+
 ## [0.2.30] — 2026-11-13 — Code Check equiparado al Core 0.4.82 (#2626)
 
 - Unificar Code Check con Core 0.4.82: reglas nativas adicionales, resumen real de incidencias, grupos por gravedad y JSON clasificado. La pestaña de funcionalidades permanece intacta. Issue #2626.

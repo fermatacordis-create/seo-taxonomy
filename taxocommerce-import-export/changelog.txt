@@ -1,3 +1,12 @@
+= 0.4.41 (2026-12-13) =
+* Move native selectable CSV export to Exportación, alongside advanced block-based exports and Media ZIP download. Importación individual contains only CSV upload/mapping/progress and Media ZIP import; preserve the existing handlers, permissions, formats, fields, batch queue and persisted data. Update manuals, localized labels and tab-isolation regressions. Issue #3610.
+
+= 0.4.40 (2026-12-03) =
+* Complete all 344 previously empty PO entries, add 72 administrative and manual gettext keys per locale (360 entries), and rebuild all five MO files. 704 entries completed; 397 keys per locale (ES, EN, FR, DE, NL), no empty entries. Preserve all prior translations and both plural keys, extend the catalog regression, and keep imports, exports, queues and data unchanged. Issue #3237.
+
+= 0.4.39 (2026-11-26) =
+* Restrict administration branding to the full plugin's exact screen so Lite displays only its own header. Issue #2985.
+
 = 0.4.35 (2026-11-18) =
 * Accept an append-only page CSV with record_type,id,slug,content_append; validate existing page identity and add sanitized HTML without replacing other fields. Reimports avoid duplicate ZIP links. Issue #2804.
 

@@ -153,9 +153,10 @@ if (!function_exists('seo_analista_lazy_render_search_console')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_lazy_render_search_console($days) {
         $data = seo_analista_get_data($days);
-        $evolution = seo_analista_evolution_snapshot($days);
+        $evolution = seo_analista_evolution_snapshot($days, $data);
         $current = (array) ($data['current'] ?? array());
         $previous = (array) ($data['previous'] ?? array());
+        $comparable = !empty($evolution['comparison_quality']['comparable']);
 
         if (empty($data['ready'])) {
             echo '<div class="notice notice-warning inline">' . '<p>' . esc_html__( 'Search Console no tiene datos utilizables para este periodo.', 'taxocommerce-google-bing' ) . '</p>' . '</div>';
@@ -169,12 +170,12 @@ if (!function_exists('seo_analista_lazy_render_search_console')) {
         }
 
         echo '<div class="seo-analista-grid">';
-        seo_analista_render_metric_card('Impresiones', number_format_i18n((float) ($current['impressions'] ?? 0), 0), seo_analista_metric_delta($current['impressions'] ?? 0, $previous['impressions'] ?? 0));
-        seo_analista_render_metric_card('Clics', number_format_i18n((float) ($current['clicks'] ?? 0), 0), seo_analista_metric_delta($current['clicks'] ?? 0, $previous['clicks'] ?? 0));
-        seo_analista_render_metric_card('Posición media', number_format_i18n((float) ($current['position'] ?? 0), 1), seo_analista_metric_delta($current['position'] ?? 0, $previous['position'] ?? 0, true));
-        seo_analista_render_metric_card('Consultas', number_format_i18n((int) ($current['queries'] ?? 0)), seo_analista_metric_delta($current['queries'] ?? 0, $previous['queries'] ?? 0));
-        seo_analista_render_metric_card('Páginas', number_format_i18n((int) ($current['pages'] ?? 0)), seo_analista_metric_delta($current['pages'] ?? 0, $previous['pages'] ?? 0));
-        seo_analista_render_metric_card('CTR', number_format_i18n(((float) ($current['ctr'] ?? 0)) * 100, 2) . '%', seo_analista_metric_delta($current['ctr'] ?? 0, $previous['ctr'] ?? 0));
+        seo_analista_render_metric_card('Impresiones', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'impressions')), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'impressions'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'impressions'), false, $comparable));
+        seo_analista_render_metric_card('Clics', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'clicks')), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'clicks'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'clicks'), false, $comparable));
+        seo_analista_render_metric_card('Posición media', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'position'), 1), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'position'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'position'), true, $comparable));
+        seo_analista_render_metric_card('Consultas', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'queries')), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'queries'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'queries'), false, $comparable));
+        seo_analista_render_metric_card('Páginas', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'pages')), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'pages'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'pages'), false, $comparable));
+        seo_analista_render_metric_card('CTR', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'ctr'), 2, 100, '%'), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'ctr'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'ctr'), false, $comparable));
         echo '</div>';
 
         seo_analista_render_distribution((array) ($data['distribution'] ?? array()), (array) ($data['previous_distribution'] ?? array()));
@@ -198,9 +199,23 @@ if (!function_exists('seo_analista_lazy_render_search_console')) {
 if (!function_exists('seo_analista_lazy_render_summary')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_lazy_render_summary($days) {
-        $data = seo_analista_get_data($days);
-        $google = seo_analista_google_snapshot($days, false);
-        $evolution = seo_analista_evolution_snapshot($days);
+        // The summary needs measured GSC rows and descriptive aggregates,
+        // not opportunity rankings or the commercial Google engine.
+        $data = seo_analista_get_data($days, true);
+        if (!empty($data['ready'])) {
+            $queries = (array) ($data['queries'] ?? array());
+            $previous_queries = (array) ($data['previous_queries'] ?? array());
+            $data['current']['queries'] = count($queries);
+            $data['previous']['queries'] = count($previous_queries);
+            $data['distribution'] = seo_analista_distribution($queries);
+            $data['previous_distribution'] = seo_analista_distribution($previous_queries);
+            $data['visibility_index'] = seo_analista_visibility_index($data['distribution']);
+            $data['previous_visibility_index'] = seo_analista_visibility_index($data['previous_distribution']);
+            $data['page_types'] = seo_analista_page_type_summary((array) ($data['pages'] ?? array()));
+        }
+        // Only GA4 is consumed by the established summary renderer.
+        $google = array('ga4'=>seo_analista_ga4_snapshot($days));
+        $evolution = seo_analista_evolution_snapshot($days, $data);
         $search = seo_analista_internal_search_snapshot($days, 40);
         $catalog_structure = seo_analista_catalog_structure_snapshot((array) ($data['pages'] ?? array()));
         seo_analista_render_where_we_are($data, $google, $evolution, $search, $catalog_structure);

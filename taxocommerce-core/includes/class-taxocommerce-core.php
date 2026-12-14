@@ -263,7 +263,7 @@ final class TaxoCommerce_Core {
 			'taxocommerce-dependiente'   => __( 'Sales Assistant', 'taxocommerce-core' ),
 			'taxocommerce-import-export' => __( 'Import / Export', 'taxocommerce-core' ),
 			'taxocommerce-suppliers'     => __( 'Suppliers', 'taxocommerce-core' ),
-			'taxocommerce-redirects'     => __( 'Redirects', 'taxocommerce-core' ),
+			'taxocommerce-redirects'     => __( 'Redirects Pro', 'taxocommerce-core' ),
 			'taxocommerce-distribution'  => __( 'Distribution', 'taxocommerce-core' ),
 			'taxocommerce-images'        => __( 'Images', 'taxocommerce-core' ),
 			'taxocommerce-faqs'          => __( 'FAQs', 'taxocommerce-core' ),
@@ -551,23 +551,23 @@ final class TaxoCommerce_Core {
 			),
 			'redirects' => array(
 				'id'            => 'redirects',
-				'name'          => 'TaxoCommerce Redirects',
+				'name'          => 'TaxoCommerce Redirects Pro',
 				'plugin_file'   => 'taxocommerce-redirects/taxocommerce-redirects.php',
 				'org_slug'      => 'taxocommerce-redirects',
-				'search_term'   => 'TaxoCommerce Redirects',
+				'search_term'   => 'TaxoCommerce Redirects Pro',
 				'wordpress_org' => true,
 				'admin_url'     => admin_url( 'admin.php?page=taxocommerce-redirects' ),
 				'description'   => __( '301/302 redirects and assisted content deletion.', 'taxocommerce-core' ),
 			),
 			'tasks' => array(
 				'id'            => 'tasks',
-				'name'          => 'TaxoCommerce Tasks',
+				'name'          => 'TaxoCommerce Tasks Pro',
 				'plugin_file'   => 'taxocommerce-tasks/taxocommerce-tasks.php',
 				'org_slug'      => 'taxocommerce-tasks',
-				'search_term'   => 'TaxoCommerce Tasks',
+				'search_term'   => 'TaxoCommerce Tasks Pro',
 				'wordpress_org' => false,
 				'admin_url'     => admin_url( 'admin.php?page=taxocommerce-tasks' ),
-				'description'   => __( 'Private task agenda, calendar, categories and indicators.', 'taxocommerce-core' ),
+				'description'   => __( 'Advanced task agenda, categories, assignments, calendar and indicators.', 'taxocommerce-core' ),
 			),
 			'auditor' => array(
 				'id'            => 'auditor',
@@ -609,7 +609,26 @@ final class TaxoCommerce_Core {
 		 */
 		$extensions = (array) apply_filters( 'taxocommerce_core_family_extensions', $extensions );
 
+		// Lite editions are standalone tools, not centrally managed Core extensions.
+		foreach ( $extensions as $id => $entry ) {
+			$entry_data = (array) $entry;
+			$entry_slug = sanitize_key( (string) ( $entry_data['org_slug'] ?? '' ) );
+			if ( $this->is_standalone_lite_slug( $entry_slug ) ) {
+				unset( $extensions[ $id ] );
+			}
+		}
+
 		return $this->discover_family_extensions( $extensions );
+	}
+
+	/**
+	 * Identify standalone Lite editions, including the historical Mail basename.
+	 *
+	 * @param string $slug Plugin directory slug.
+	 * @return bool
+	 */
+	private function is_standalone_lite_slug( $slug ) {
+		return 'taxocommerce-mail' === $slug || 1 === preg_match( '/-lite$/', $slug );
 	}
 
 	/**
@@ -647,6 +666,9 @@ final class TaxoCommerce_Core {
 				continue;
 			}
 			$slug = $matches[1];
+			if ( $this->is_standalone_lite_slug( $slug ) ) {
+				continue;
+			}
 			$name = trim( (string) ( $plugin_data['Name'] ?? '' ) );
 			// The folder prefix alone is insufficient: unrelated software is excluded.
 			if ( 'taxocommerce-core' === $slug || 0 !== stripos( $name, 'TaxoCommerce' ) ) {
@@ -687,6 +709,9 @@ final class TaxoCommerce_Core {
 				continue;
 			}
 			$slug = $matches[1];
+			if ( $this->is_standalone_lite_slug( $slug ) ) {
+				continue;
+			}
 			if ( 'taxocommerce-core' === $slug || isset( $known_slugs[ $slug ] )
 				|| is_link( $package ) || ! is_file( $package ) || ! is_readable( $package ) ) {
 				continue;

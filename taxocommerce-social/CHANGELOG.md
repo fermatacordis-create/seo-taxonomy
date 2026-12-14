@@ -1,3 +1,34 @@
+## [0.1.30] — 2026-12-11 — Second cleanup 4/5 (#3499)
+
+- Second cleanup 4/5 (#3499): Remove nine unregistered legacy handlers, obsolete admin views and their exclusive status badge, and the no-op campaign time reservation. Keep the current calendar, CSV, provider connections, delivery diagnostics and stored history. Verify removed identifiers across family runtime sources and run functional regressions.
+
+## [0.1.29] — 2026-12-07 — Autorización de LinkedIn y detalle de errores (#3374)
+
+- Solicita `rw_organization_admin` y `w_organization_social`, compatibles con los permisos de Community Management, para autorizar la gestión de páginas y la publicación como empresa.
+- Conserva el código y la descripción sanitizados del rechazo OAuth para el administrador que inició la conexión. Corrige la clave del aviso del intercambio de token y elimina detalles antiguos al iniciar o completar una autorización.
+- Añade pruebas de regresión de permisos solicitados, estado OAuth, errores, aislamiento del aviso y autorización correcta, ejecutadas en la validación selectiva de Social.
+- Una conexión anterior con token inválido necesita completar de nuevo la autorización. No modifica la agenda, el historial, las plantillas ni las credenciales de otras redes.
+
+## [0.1.28] — 2026-12-01 — Manual de usuario e índice en el idioma del administrador (#3164)
+
+- Traduce íntegramente los seis capítulos del manual de usuario y el índice común en ES/EN/FR/DE/NL mediante gettext nativo. Conserva enlaces, tablas, variables y nombres de campos CSV.
+- Corrige indicaciones obsoletas de disponibilidad CSV y número de comprobaciones; documenta cancelaciones CSV y la protección vigente de un intento por red y día, sin cambiar el comportamiento.
+- Regenera PO/MO/POT y verifica la representación del manual completo en los cinco idiomas y sus variantes. El cuerpo del manual técnico y los resultados históricos del Autocheck siguen pendientes en #3164.
+- No se modifican publicaciones, programación, datos, credenciales ni otros plugins.
+
+## [0.1.27] — 2026-12-01 — Idioma del administrador, calendario y diagnósticos (#3162)
+
+- Completa los catálogos ES/EN/FR/DE/NL de las cadenas gettext detectadas en calendario, entrega, límites de publicación, WP-Cron, Autocheck y chequeo de código. Conserva las traducciones anteriores.
+- Carga el catálogo bajo el locale real de WordPress, incluidos fallback regional y prioridad de los paquetes oficiales. Traduce la descripción de cabecera y comprueba la renderización de controles sin conectar redes.
+- Sin cambios en agenda, reservas diarias, cron, campañas, publicaciones, credenciales ni datos. Pendientes los párrafos literales de manual y la presentación de evidencias históricas del Autocheck.
+
+## [0.1.26] — 2026-11-26 — Protección contra publicaciones masivas (#2978)
+
+- Límite de un intento de publicación por red y día natural de WordPress, compartido por los ejecutores propios de Social y la publicación manual. Reserva atómica antes de contactar con la API; si falla la comprobación, no se envía. Un fallo o resultado incierto también consume el turno del día.
+- Las tareas de días anteriores no se recuperan de golpe al ejecutar WP-Cron: quedan pausadas con su fecha y contenido intactos; las del Programador independiente quedan pendientes de reprogramación como tareas fallidas, sin llamada remota.
+- Las pausas no se reactivan durante la reorganización de agenda. Se evita repetir publicaciones confirmadas de una misma programación o intentos pendientes sin confirmar.
+- Pruebas de regresión sin enviar publicaciones reales. No se modifica el calendario ni el historial existentes al actualizar el plugin; su revisión y reprogramación siguen siendo necesarias. Las campañas con ejecutor independiente no se modifican.
+
 ## Unreleased — WP-Cron schedule diagnostics (#2851)
 
 - The social scheduler now distinguishes overdue jobs and missing WordPress Cron events in its existing per-network queue, without triggering publication or automatic retries.

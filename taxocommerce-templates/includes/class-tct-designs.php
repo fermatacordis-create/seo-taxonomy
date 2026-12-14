@@ -6,6 +6,7 @@
  * Existing routes are never migrated or enabled automatically.
  */
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/class-taxocommerce-templates-affiliate-layout.php';
 
 final class TCT_Designs {
     const OPTION = 'tct_template_designs_v1';
@@ -44,6 +45,15 @@ final class TCT_Designs {
     }
 
     public static function config( $design, $country ) {
+        if ('affiliate' === ($design['route'] ?? '')) {
+            $config = TaxoCommerce_Templates_Affiliate_Layout::config($design, $country);
+            $config['published'] = isset($design[TaxoCommerce_Templates_Affiliate_Layout::LIVE][$country]);
+            $config['previous'] = isset($design[TaxoCommerce_Templates_Affiliate_Layout::PREVIOUS][$country]);
+            $config['publicationLabel'] = $config['published']
+                ? __('Composición de afiliación publicada para este mercado.', 'taxocommerce-templates')
+                : __('Composición sin publicar: se utiliza el renderizado original.', 'taxocommerce-templates');
+            return $config;
+        }
         $layouts = isset( $design['layouts'] ) && is_array( $design['layouts'] )
             ? $design['layouts'] : array();
         $stored = isset( $layouts[ $country ] ) && is_array( $layouts[ $country ] )
@@ -90,12 +100,16 @@ final class TCT_Designs {
                 }
             }
         }
+        if ('' === $file && 'affiliate' === $key && TCT_Router::path('template-affiliate.php')) {
+            $file = 'template-affiliate.php';
+        }
+        $countries = 'affiliate' === $key ? self::COUNTRIES : array('ES');
         $id = wp_generate_uuid4();
         $all[ $id ] = array(
             'id' => $id,
             'route' => $key,
-            'name' => self::name_for( $items[ $key ]['label'], array( 'ES' ), count( $all ) + 1 ),
-            'countries' => array( 'ES' ),
+            'name' => self::name_for( $items[ $key ]['label'], $countries, count( $all ) + 1 ),
+            'countries' => $countries,
             'file' => $file,
             'active' => false,
             'layouts' => array(),
@@ -137,6 +151,30 @@ final class TCT_Designs {
         $all = self::all();
         if ( ! isset( $all[ $id ] ) ) { self::redirect( 'Plantilla desconocida.' ); }
         $design = $all[ $id ];
+        $is_affiliate = 'affiliate' === $design['route'];
+        if ($is_affiliate && (isset($_POST['affiliate_unpublish']) || isset($_POST['affiliate_restore']))) {
+            $market = isset($_POST['market']) && is_string($_POST['market'])
+                ? strtoupper(sanitize_text_field(wp_unslash($_POST['market']))) : '';
+            if (!in_array($market, self::countries($design['countries']), true)) {
+                self::redirect(__('Selecciona una composición de origen y un país de destino válidos.', 'taxocommerce-templates'), $id);
+            }
+            $restore = isset($_POST['affiliate_restore']);
+            $all[$id] = $restore ? TaxoCommerce_Templates_Affiliate_Layout::restore($design, $market)
+                : TaxoCommerce_Templates_Affiliate_Layout::unpublish($design, $market);
+            if (!update_option(self::OPTION, $all, false) && self::get($id) !== $all[$id]) {
+                self::redirect(__('No se pudo guardar la configuración.', 'taxocommerce-templates'), $id, $market);
+            }
+            self::redirect($restore ? __('Publicación anterior recuperada.', 'taxocommerce-templates')
+                : __('Composición desactivada. Se utiliza el renderizado original.', 'taxocommerce-templates'), $id, $market);
+        }
+        if (isset($_POST['copy_layout'])) {
+            $source = isset($_POST['copy_source']) && is_string($_POST['copy_source'])
+                ? sanitize_text_field(wp_unslash($_POST['copy_source'])) : '';
+            $market = isset($_POST['copy_market']) && is_string($_POST['copy_market'])
+                ? strtoupper(sanitize_text_field(wp_unslash($_POST['copy_market']))) : '';
+            self::copy_layout($all, $id, $source, $market);
+            return;
+        }
         $name = isset( $_POST['template_name'] ) && is_string( $_POST['template_name'] )
             ? substr( sanitize_text_field( wp_unslash( $_POST['template_name'] ) ), 0, 100 ) : '';
         $raw_countries = isset( $_POST['countries'] ) && is_array( $_POST['countries'] )
@@ -165,21 +203,114 @@ final class TCT_Designs {
             if ( ! is_array( $data ) || json_last_error() !== JSON_ERROR_NONE ) {
                 self::redirect( 'La composición no es válida. No se ha guardado.', $id, $market );
             }
-            $layouts[ $device ] = TCT_Front_Composer::normalize_layout( $data );
+            $layouts[ $device ] = $is_affiliate ? TaxoCommerce_Templates_Affiliate_Layout::normalize($data)
+                : TCT_Front_Composer::normalize_layout( $data );
         }
         $design['name'] = $name;
         $design['countries'] = $countries;
         $design['file'] = $file;
         $design['active'] = $active;
-        if ( ! isset( $design['layouts'] ) || ! is_array( $design['layouts'] ) ) {
-            $design['layouts'] = array();
+        if ($is_affiliate) {
+            $publish = isset($_POST['affiliate_publish']);
+            if ($publish && 'template-affiliate.php' !== $file) {
+                self::redirect(__('Para publicar esta composición, selecciona template-affiliate.php.', 'taxocommerce-templates'), $id, $market);
+            }
+            $design = TaxoCommerce_Templates_Affiliate_Layout::with_draft($design, $market, $layouts);
+            if ($publish) {
+                $design = TaxoCommerce_Templates_Affiliate_Layout::publish($design, $market);
+            }
+        } else {
+            if ( ! isset( $design['layouts'] ) || ! is_array( $design['layouts'] ) ) {
+                $design['layouts'] = array();
+            }
+            $design['layouts'][ $market ] = $layouts;
         }
-        $design['layouts'][ $market ] = $layouts;
         $all[ $id ] = $design;
-        update_option( self::OPTION, $all, false );
+        if (!update_option(self::OPTION, $all, false) && self::get($id) !== $design) {
+            self::redirect(__('No se pudo guardar la configuración.', 'taxocommerce-templates'), $id, $market);
+        }
+        if ($is_affiliate) {
+            self::redirect($publish ? __('Composición publicada. Se aplica con la regla activa y las políticas habilitadas.', 'taxocommerce-templates')
+                : __('Borrador guardado.', 'taxocommerce-templates'), $id, $market);
+        }
         self::redirect( $active
             ? 'Plantilla guardada y activada. Comprueba su ruta en STAGING.'
             : 'Configuración guardada como borrador, sin modificar la página pública.', $id, $market );
+    }
+
+    /**
+     * Copy only normalized layouts, not identity, file, assignments or status.
+     * Called only from the nonce/capability checked save handler.
+     */
+    public static function with_copied_layout($target, $market, $config) {
+        if (!isset($target['layouts']) || !is_array($target['layouts'])) {
+            $target['layouts'] = array();
+        }
+        $target['layouts'][$market] = array(
+            'desktop' => TCT_Front_Composer::normalize_layout($config['desktop']),
+            'mobile' => TCT_Front_Composer::normalize_layout($config['mobile']),
+        );
+        return $target;
+    }
+
+    private static function copy_layout($all, $id, $source, $market) {
+        $parts = explode(':', $source, 2);
+        $source_id = $parts[0];
+        $source_market = isset($parts[1]) ? $parts[1] : '';
+        $front = 'front-composer' === $source_id;
+        if (!in_array($market, self::countries($all[$id]['countries']), true)
+            || !in_array($source_market, self::COUNTRIES, true)
+            || (!$front && (!isset($all[$source_id])
+                || !in_array($source_market, self::countries($all[$source_id]['countries']), true)))
+            || ($id === $source_id && $market === $source_market)) {
+            self::redirect(__('Selecciona una composición de origen y un país de destino válidos.', 'taxocommerce-templates'), $id);
+        }
+        $target_affiliate = 'affiliate' === $all[$id]['route'];
+        $source_affiliate = !$front && 'affiliate' === $all[$source_id]['route'];
+        if ($target_affiliate !== $source_affiliate) {
+            self::redirect(__('La copia solo se admite entre composiciones compatibles.', 'taxocommerce-templates'), $id, $market);
+        }
+        $config = $front ? TCT_Front_Composer::config($source_market) : self::config($all[$source_id], $source_market);
+        $all[$id] = $target_affiliate
+            ? TaxoCommerce_Templates_Affiliate_Layout::with_draft($all[$id], $market, $config)
+            : self::with_copied_layout($all[$id], $market, $config);
+        $saved = update_option(self::OPTION, $all, false);
+        self::redirect($saved
+            ? __('Composición copiada. El archivo, los países y la activación no se han modificado.', 'taxocommerce-templates')
+            : __('No se ha cambiado la composición guardada.', 'taxocommerce-templates'), $id, $market);
+    }
+
+    private static function render_copy_form($id, $design) {
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        wp_nonce_field('tct_design_save');
+        echo '<input type="hidden" name="action" value="tct_design_save">';
+        echo '<input type="hidden" name="design_id" value="' . esc_attr($id) . '">';
+        echo '<h3>' . esc_html__('Copiar configuración de otra plantilla', 'taxocommerce-templates') . '</h3>';
+        echo '<p>' . esc_html__('Copia los módulos de ordenador y móvil al país de destino, sustituyendo su composición guardada. No modifica el archivo PHP, el enrutamiento ni la activación. Guarda otros cambios antes de copiar.', 'taxocommerce-templates') . '</p>';
+        echo '<label for="tct-copy-source">' . esc_html__('Plantilla y país de origen', 'taxocommerce-templates') . '</label> ';
+        echo '<select name="copy_source" id="tct-copy-source" required><option value="">' . esc_html__('Seleccionar', 'taxocommerce-templates') . '</option>';
+        $is_affiliate = 'affiliate' === $design['route'];
+        if (!$is_affiliate) {
+            foreach (self::COUNTRIES as $country) {
+                echo '<option value="' . esc_attr('front-composer:' . $country) . '">' . esc_html('FRONT / ' . $country) . '</option>';
+            }
+        }
+        foreach (self::all() as $source_id => $source) {
+            if ($is_affiliate !== ('affiliate' === $source['route'])) {
+                continue;
+            }
+            foreach (self::countries($source['countries']) as $country) {
+                echo '<option value="' . esc_attr($source_id . ':' . $country) . '">' . esc_html($source['name'] . ' (' . $source['route'] . ' / ' . $country . ')') . '</option>';
+            }
+        }
+        echo '</select> <label for="tct-copy-market">' . esc_html__('País de destino', 'taxocommerce-templates') . '</label> ';
+        echo '<select name="copy_market" id="tct-copy-market" required>';
+        foreach (self::countries($design['countries']) as $country) {
+            echo '<option value="' . esc_attr($country) . '">' . esc_html($country) . '</option>';
+        }
+        echo '</select> ';
+        submit_button(__('Copiar configuración', 'taxocommerce-templates'), 'secondary', 'copy_layout', false);
+        echo '</form>';
     }
 
     public static function market_for_request() {
@@ -238,13 +369,17 @@ final class TCT_Designs {
         $id = isset( $_GET['tct_design'] ) && is_string( $_GET['tct_design'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter, sanitized and without state-changing effects.
             ? sanitize_text_field( wp_unslash( $_GET['tct_design'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter, sanitized and without state-changing effects.
         $design = self::get( $id );
-        if ( ! $design ) { return; }
+        if ( ! $design || TaxoCommerce_Templates_Body_Editor::selected_design() ) { return; }
         $configs = array();
         foreach ( self::COUNTRIES as $country ) {
             $configs[ $country ] = self::config( $design, $country );
         }
         wp_localize_script( 'tct-front-composer', 'TCTDesignComposer', array(
-            'catalog' => TCT_Front_Composer::catalog(),
+            'catalog' => 'affiliate' === $design['route'] ? TaxoCommerce_Templates_Affiliate_Layout::catalog() : TCT_Front_Composer::catalog(),
+            'bodyEditorUrl' => TaxoCommerce_Templates_Body_Editor::url($id, $design['countries'][0]),
+            'bodyEditorLabel' => __('Editar cuerpo', 'taxocommerce-templates'),
+            'bodyEditorMarkets' => self::countries($design['countries']),
+            'titleModules' => 'affiliate' === $design['route'] ? TaxoCommerce_Templates_Affiliate_Layout::TITLES : null,
             'configs' => $configs,
             'labels' => array(
                 'add' => 'Añadir', 'remove' => 'Quitar', 'configure' => 'Configurar',
@@ -272,7 +407,12 @@ final class TCT_Designs {
         echo '<p><a href="' . esc_url( TCT_Request_Admin::admin_url( 'routing' ) ) . '">← Enrutamiento</a></p>';
         echo '<h2>Editar plantilla: ' . esc_html( $design['name'] ) . '</h2>';
         echo '<p>Petición / rol: <strong>' . esc_html( $label ) . '</strong> · <code>' . esc_html( $design['route'] ) . '</code></p>';
-        echo '<p class="description">' . esc_html__( 'Cada plantilla tiene su propia configuración. Selecciona los países a los que se aplica y configura por separado los módulos de cada país. La presentación modular es un borrador mientras no exista un renderizador público.', 'taxocommerce-templates' ) . '</p>';
+        $is_affiliate = 'affiliate' === $design['route'];
+        if ($is_affiliate) {
+            echo '<p class="description">' . esc_html__('Cabecera, menú, ficha principal (imagen, título, extracto, precio y compra) y pie se conservan. Los módulos se muestran solo si el renderizador y los datos del producto los admiten.', 'taxocommerce-templates') . '</p>';
+        } else {
+            echo '<p class="description">' . esc_html__( 'Cada plantilla tiene su propia configuración. Selecciona los países a los que se aplica y configura por separado los módulos de cada país. La presentación modular es un borrador mientras no exista un renderizador público.', 'taxocommerce-templates' ) . '</p>';
+        }
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="tct-front-composer-form">';
         wp_nonce_field( 'tct_design_save' );
         echo '<input type="hidden" name="action" value="tct_design_save">';
@@ -299,11 +439,21 @@ final class TCT_Designs {
             echo '<option value="' . esc_attr( $code ) . '" ' . selected( $code, $market, false ) . '>' . esc_html( $code ) . '</option>';
         }
         echo '</select>' . ' ' . '<span class="description">' . esc_html__( 'Guarda antes de cambiar de país para conservar los cambios de esta composición.', 'taxocommerce-templates' ) . '</span>' . '</p>';
+        echo '<p><a id="tct-edit-body" class="button button-secondary" href="' . esc_url(TaxoCommerce_Templates_Body_Editor::url($id,$market)) . '">&#9881; ' . esc_html__('Editar cuerpo', 'taxocommerce-templates') . '</a></p>';
         echo '<div class="tct-front-device-tabs" role="group">';
         echo '<button class="button button-primary" type="button" data-tct-device="desktop" aria-pressed="true">' . esc_html__( 'Ordenador', 'taxocommerce-templates' ) . '</button>' . ' ';
         echo '<button class="button" type="button" data-tct-device="mobile" aria-pressed="false">' . esc_html__( 'Móvil', 'taxocommerce-templates' ) . '</button>' . '</div>';
         echo '<div class="tct-front-columns">' . '<section class="tct-front-panel">' . '<h3>' . esc_html__( 'Módulos disponibles', 'taxocommerce-templates' ) . '</h3>' . '<ul id="tct-front-available-list" class="tct-front-list">' . '</ul>' . '</section>';
         echo '<section class="tct-front-panel">' . '<h3>' . esc_html__( 'Composición de la plantilla', 'taxocommerce-templates' ) . '</h3>' . '<ul id="tct-front-selected-list" class="tct-front-list">' . '</ul>' . '</section>' . '</div>';
+        if ('affiliate' === $design['route']) {
+            echo '<details><summary>' . esc_html__( 'Ver archivo PHP', 'taxocommerce-templates' ) . ' (ES / US / DE / NL / FR)</summary>';
+            foreach (TCT_Routing_Admin::affiliate_renderers() as $renderer) {
+                if (TCT_Router::path($renderer)) {
+                    echo '<p><a href="' . esc_url(TCT_Request_Admin::admin_url('editor', array('tct_source' => $renderer))) . '"><code>' . esc_html($renderer) . '</code></a></p>';
+                }
+            }
+            echo '</details>';
+        }
         if ( $design['file'] && TCT_Router::path( $design['file'] ) ) {
             echo '<p><a href="' . esc_url( TCT_Request_Admin::admin_url( 'editor', array(
                 'tct_source' => $design['file'],
@@ -311,9 +461,24 @@ final class TCT_Designs {
         }
         echo '<p><label><input type="checkbox" name="is_active" value="1" ' .
             checked( ! empty( $design['active'] ), true, false ) . '> Activar esta ruta para los países seleccionados</label></p>';
-        echo '<p class="description">' . esc_html__( 'Solo se puede activar con archivo PHP existente y sin países solapados con otra plantilla activa del mismo rol. Requiere además el enrutador general habilitado. Los módulos visuales no modifican todavía el PHP.', 'taxocommerce-templates' ) . '</p>';
-        submit_button( 'Guardar configuración de esta plantilla' );
-        echo '</form></div>';
+        if ($is_affiliate) {
+            echo '<p class="description">' . esc_html__('Guarda el borrador o publica expresamente la composición de ordenador y móvil del país seleccionado.', 'taxocommerce-templates') . '</p>';
+            $config = self::config($design, $market);
+            echo '<p id="tct-affiliate-publication-status" role="status">' . esc_html($config['publicationLabel']) . '</p>';
+            submit_button(__('Guardar borrador', 'taxocommerce-templates'), 'secondary', 'submit', false);
+            echo ' ';
+            submit_button(__('Publicar composición', 'taxocommerce-templates'), 'primary', 'affiliate_publish', false);
+            echo ' ';
+            submit_button(__('Desactivar composición publicada', 'taxocommerce-templates'), 'secondary', 'affiliate_unpublish', false, $config['published'] ? array() : array('disabled' => 'disabled'));
+            echo ' ';
+            submit_button(__('Recuperar composición anterior', 'taxocommerce-templates'), 'secondary', 'affiliate_restore', false, $config['previous'] ? array() : array('disabled' => 'disabled'));
+        } else {
+            echo '<p class="description">' . esc_html__( 'Solo se puede activar con archivo PHP existente y sin países solapados con otra plantilla activa del mismo rol. Requiere además el enrutador general habilitado. Los módulos visuales no modifican todavía el PHP.', 'taxocommerce-templates' ) . '</p>';
+            submit_button( 'Guardar configuración de esta plantilla' );
+        }
+        echo '</form>';
+        self::render_copy_form($id, $design);
+        echo '</div>';
     }
 
     public static function create_form( $route, $label = 'Crear plantilla' ) {
@@ -352,8 +517,18 @@ final class TCT_Designs {
                 ( $design['active']
                     ? ( TaxoCommerce_Templates::policies_enabled()
                         ? 'Regla activada' : 'Activada; enrutador global desactivado' )
-                    : 'Borrador / sin activar' ) .
-                '</td><td><a class="button button-secondary" href="' . esc_url( $link ) . '">Editar</a></td></tr>';
+                    : 'Borrador / sin activar' );
+            if ('affiliate' === $design['route']) {
+                $published_markets = array_intersect(self::countries($design['countries']), array_keys((array) ($design[TaxoCommerce_Templates_Affiliate_Layout::LIVE] ?? array())));
+                if ('template-affiliate.php' !== $design['file']) {
+                    echo '<br><small>' . esc_html__('Para publicar esta composición, selecciona template-affiliate.php.', 'taxocommerce-templates') . '</small>';
+                } elseif (!$published_markets) {
+                    echo '<br><small>' . esc_html__('Composición sin publicar: se utiliza el renderizado original.', 'taxocommerce-templates') . '</small>';
+                } else {
+                    echo '<br><small>' . esc_html__('Composición de afiliación publicada para este mercado.', 'taxocommerce-templates') . ' <code>' . esc_html(implode(' · ', $published_markets)) . '</code></small>';
+                }
+            }
+            echo '</td><td><a class="button button-secondary" href="' . esc_url( $link ) . '">Editar</a></td></tr>';
         }
         echo '</tbody></table>';
     }

@@ -8,6 +8,7 @@ use \Throwable;
 if (!defined('ABSPATH')) {
     exit;
 }
+require_once __DIR__ . '/family-tables.php';
 
 /**
  * TaxoCommerce SEO - Clean Database
@@ -124,27 +125,6 @@ function seo_clean_db_get_active_tab() {
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only cleanup tab selector.
     $tab = isset($_GET['seo_clean_db_tab']) ? sanitize_key(wp_unslash($_GET['seo_clean_db_tab'])) : 'data_errors';
     return in_array($tab, $allowed_tabs, true) ? $tab : 'data_errors';
-}
-
-/**
- * Renderiza las pestañas superiores.
- */
-function seo_clean_db_render_tabs($active_tab) {
-    $tabs = array(
-        'data_errors' => 'Errores en datos',
-        'database_cleanup' => 'Limpieza BBDD',
-        'export' => 'Exportar BBDD',
-    );
-
-    echo '<nav class="nav-tab-wrapper seo-clean-db-tabs">';
-
-    foreach ($tabs as $tab_id => $label) {
-        $class = ($active_tab === $tab_id) ? ' nav-tab-active' : '';
-        $url = add_query_arg('seo_clean_db_tab', $tab_id);
-        echo '<a href="' . esc_url($url) . '" class="nav-tab' . esc_attr($class) . '">' . esc_html($label) . '</a>';
-    }
-
-    echo '</nav>';
 }
 
 /**
@@ -318,17 +298,17 @@ function seo_clean_db_stream_sql_export($type) {
 function seo_clean_db_get_export_tables($type) {
     global $wpdb;
 
+    // Keep the existing 'seo' route and nonce for bookmarked URLs.
+    if ($type === 'seo') {
+        return tcdb_family_table_names();
+    }
+    if ($type !== 'full') {
+        return array();
+    }
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Administrative live database diagnosis; stale cached results would conceal changes.
     $all_tables = $wpdb->get_col('SHOW TABLES');
-
-    if ($type === 'full') {
-        return array_values(array_filter($all_tables, function ($table) use ($wpdb) {
-            return strpos($table, $wpdb->prefix) === 0;
-        }));
-    }
-
-    return array_values(array_filter($all_tables, function ($table) use ($wpdb) {
-        return strpos($table, $wpdb->prefix . 'seo_') === 0;
+    return array_values(array_filter((array) $all_tables, function ($table) use ($wpdb) {
+        return is_string($table) && preg_match('/^[A-Za-z0-9_]+$/D', $table) && strpos($table, $wpdb->prefix) === 0;
     }));
 }
 
@@ -1177,35 +1157,6 @@ function seo_clean_db_delete_duplicate_node_rows($nodes_table) {
     );
 }
 
-/**
- * Restablece objetos que tienen varios roles SEO simultáneamente.
- */
-
-function seo_clean_db_reset_multiple_role_objects($relations_table, $nodes_table, $objects, $node_roles) {
-    global $wpdb;
-    $node_ids = array();
-    $objects_by_role = array();
-    foreach ($objects as $object) {
-        $object_id = (int) $object->object_id;
-        $roles = array_values(array_unique(array_intersect(array_filter(array_map('trim', explode(',', (string) $object->roles))), $node_roles)));
-        if ($object_id <= 0 || !$roles) {
-            continue;
-        }
-        foreach ($roles as $role) {
-            $objects_by_role[$role][] = $object_id;
-        }
-        $holders = implode(', ', array_fill(0, count($roles), '%s'));
-        // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared -- Dynamic role count: one %s per supplied role; all values passed to prepare().
-        $sql = $wpdb->prepare('SELECT id FROM %i WHERE object_id=%d AND seo_role IN (' . $holders . ')', ...array_merge(array($nodes_table, $object_id), $roles));
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query is fully prepared on the preceding line.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Administrative live database diagnosis; stale cached results would conceal changes.
-    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared dynamic roles query, live IDs required for administrator repair.
-        $node_ids = array_merge($node_ids, array_map('absint', (array) $wpdb->get_col($sql)));
-    }
-    $relation_ids = seo_clean_db_get_relation_ids_for_objects($relations_table, $objects_by_role);
-    return seo_clean_db_delete_relation_node_ids($relation_ids, $node_ids);
-}
-
 function seo_clean_db_reset_registered_object($relations_table, $nodes_table, $seo_role, $object_id) {
     global $wpdb;
     $object_id = absint($object_id);
@@ -2031,7 +1982,7 @@ function seo_clean_db_render_database_cleanup_tab() {
     echo '<p>' . esc_html__( 'Limpiezas manuales de residuos técnicos habituales de WordPress y WooCommerce.', 'taxocommerce-database' ) . '</p>';
     echo '<div class="seo-clean-warning-box">' . '<strong>' . esc_html__( 'Recomendación:', 'taxocommerce-database' ) . '</strong>' . ' ' . esc_html__( 'antes de ejecutar acciones destructivas, descarga un backup SQL. No es obligatorio, pero está a un clic para evitar sustos.', 'taxocommerce-database' ) . '</div>';
     echo '<p><a class="button button-primary" href="' . esc_url(seo_clean_db_export_url('full')) . '">' . esc_html__( 'Descargar backup SQL completo', 'taxocommerce-database' ) . '</a> ';
-    echo '<a class="button" href="' . esc_url(seo_clean_db_export_url('seo')) . '">' . esc_html__( 'Descargar solo tablas TaxoCommerce SEO', 'taxocommerce-database' ) . '</a></p>';
+    echo '<a class="button" href="' . esc_url(seo_clean_db_export_url('seo')) . '">' . esc_html__( 'Descargar SQL', 'taxocommerce-database' ) . ' · TaxoCommerce' . '</a></p>';
 
     echo '<div class="seo-clean-grid">';
     foreach ($stats as $key => $value) {
@@ -2131,14 +2082,15 @@ function seo_clean_db_render_export_tab() {
     echo '</div>';
 
     echo '<div class="seo-clean-card">';
-    echo '<h2>' . esc_html__( 'Backup solo TaxoCommerce SEO', 'taxocommerce-database' ) . '</h2>';
-    echo '<p>' . esc_html__( 'Incluye únicamente tablas internas cuyo nombre empieza por', 'taxocommerce-database' ) . ' <code>' . esc_html($GLOBALS['wpdb']->prefix . 'seo_') . '</code>.</p>';
+    echo '<h2>' . esc_html__( 'Backup completo', 'taxocommerce-database' ) . ' · TaxoCommerce' . '</h2>';
+    echo '<p>' . esc_html__( 'Incluye únicamente tablas internas cuyo nombre empieza por', 'taxocommerce-database' ) . ' <code>' . esc_html(implode(', ', array_map(static function ($namespace) { return $GLOBALS['wpdb']->prefix . $namespace . '*'; }, tcdb_family_table_prefixes()))) . '</code>.</p>';
+    echo '<p><code>' . esc_html(implode(', ', array_map(static function ($suffix) { return $GLOBALS['wpdb']->prefix . $suffix; }, tcdb_family_table_suffixes()))) . '</code></p>';
     echo '<p>' . esc_html__( 'Tablas detectadas:', 'taxocommerce-database' ) . ' <strong>' . esc_html(number_format_i18n(count($seo_tables))) . '</strong></p>';
     echo '<p><a class="button" href="' . esc_url(seo_clean_db_export_url('seo')) . '">' . esc_html__( 'Descargar solo tablas TaxoCommerce SEO', 'taxocommerce-database' ) . '</a></p>';
     echo '</div>';
 
     if (!empty($seo_tables)) {
-        echo '<div class="seo-clean-card">' . '<h2>' . esc_html__( 'Tablas SEO detectadas', 'taxocommerce-database' ) . '</h2>' . '<ul>';
+        echo '<div class="seo-clean-card">' . '<h2>' . esc_html__( 'Tablas detectadas', 'taxocommerce-database' ) . ' · TaxoCommerce' . '</h2>' . '<ul>';
         foreach ($seo_tables as $table) {
             echo '<li><code>' . esc_html($table) . '</code></li>';
         }

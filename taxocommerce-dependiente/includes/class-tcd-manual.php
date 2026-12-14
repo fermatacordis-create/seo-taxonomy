@@ -9,7 +9,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-final class TCD_Manual {
+final class TaxoCommerce_Dependiente_Manual {
 
     /** Enqueue documentation styles only for the existing manual tab. */
     public static function boot() {
@@ -155,6 +155,9 @@ final class TCD_Manual {
             <h3><?php esc_html_e( 'Qué significan los botones', 'taxocommerce-dependiente' ); ?></h3>
             <ul>
                 <li><strong><?php esc_html_e( 'Iniciar o reanudar:', 'taxocommerce-dependiente' ); ?></strong> <?php esc_html_e( 'continúa la formación conservando el trabajo ya realizado.', 'taxocommerce-dependiente' ); ?></li>
+                <li><?php esc_html_e( 'Formación individual: cada botón L1–L10 y M11 inicia únicamente ese módulo, con la prioridad configurada. Detén M12 y cualquier formación activa. Al terminar conserva el curso general y las demás lecciones. Si detienes una ejecución individual, puedes reanudarla o volver al curso general conservando la auditoría sin aprobarla automáticamente.', 'taxocommerce-dependiente' ); ?></li>
+                <li><?php esc_html_e( 'L2: ejecuta esta lección individualmente para registrar las huellas de todos los campos del catálogo. El examen recupera términos independientes del título, descripción corta, descripción completa, SKU, etiquetas, atributos y otras fuentes disponibles. No duplica las descripciones: WordPress y WooCommerce son el corpus textual. Consulta la cobertura, las pruebas por campo, el ranking y los límites de candidatos. Una fuente modificada durante la formación se diferencia de un fallo de recuperación.', 'taxocommerce-dependiente' ); ?></li>
+                <li><?php esc_html_e( 'Tras actualizar el aprendizaje técnico, ejecuta primero L4 y después L9. L4 extrae magnitudes explícitas del título, descripción corta, descripción completa, atributos y etiquetas; el examen comprueba señales aprendidas y muestra ausencias y cobertura. L9 busca por familia y requisitos verificables. Las contradicciones y especificaciones desconocidas no cuentan como coincidencia exacta. L8 y L10 pueden repetirse para revisar la nueva formación.', 'taxocommerce-dependiente' ); ?></li>
                 <li><strong><?php esc_html_e( 'Detener aprendizaje:', 'taxocommerce-dependiente' ); ?></strong> <?php esc_html_e( 'impide nuevos lotes sin borrar la foto fija ni el progreso guardado.', 'taxocommerce-dependiente' ); ?></li>
                 <li><strong><?php esc_html_e( 'Revisar correcciones y reevaluar:', 'taxocommerce-dependiente' ); ?></strong> <?php esc_html_e( 'si una lección no supera la calidad, vuelve a comprobar los casos fallidos después de corregirlos.', 'taxocommerce-dependiente' ); ?></li>
                 <li><strong><?php esc_html_e( 'Reiniciar aprendizaje completo:', 'taxocommerce-dependiente' ); ?></strong> <?php esc_html_e( 'inicia un nuevo curso y borra datos de aprendizaje generados por Dependiente. No borra los productos originales, pero puede perder progreso y conocimiento generado. Utilízalo solo cuando corresponda y con copia de seguridad.', 'taxocommerce-dependiente' ); ?></li>
@@ -170,7 +173,7 @@ final class TCD_Manual {
                 <table class="tcd-manual__table">
                     <thead><tr><th scope="col"><?php esc_html_e( 'Lección', 'taxocommerce-dependiente' ); ?></th><th scope="col"><?php esc_html_e( 'Qué aprende', 'taxocommerce-dependiente' ); ?></th><th scope="col"><?php esc_html_e( 'Fuente', 'taxocommerce-dependiente' ); ?></th></tr></thead>
                     <tbody>
-                        <?php foreach ( TCD_Sources::syllabus() as $number => $lesson ) : ?>
+                        <?php foreach ( TaxoCommerce_Dependiente_Sources::syllabus() as $number => $lesson ) : ?>
                             <tr>
                                 <th scope="row"><?php echo esc_html( 'L' . absint( $number ) . ' · ' . (string) $lesson['name'] ); ?></th>
                                 <td><?php echo esc_html( (string) $lesson['objective'] ); ?></td>
@@ -188,6 +191,9 @@ final class TCD_Manual {
             <p><?php esc_html_e( 'Después de aprender el catálogo, el Intérprete trabaja con gramática, expresiones, verbos, erratas, sinónimos y contexto. Limpia e interpreta la petición; es Dependiente quien se encarga de buscar los productos. En la pantalla principal puedes consultar el estado del curso lingüístico y desplegar sus fases.', 'taxocommerce-dependiente' ); ?></p>
             <h3><?php esc_html_e( 'M12: mantenimiento y feedback', 'taxocommerce-dependiente' ); ?></h3>
             <p><?php esc_html_e( 'M12 actualiza conocimiento cuando cambian productos o contenidos y realiza revisiones incrementales. Las consultas, clics y aclaraciones pueden aportar evidencia, pero un único clic no activa una regla nueva: se exige repetición y validación.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'After a catalog or editorial update, use Start / resume continuous training M12 in the M12 panel. Only new or modified learning material is studied again. Stop preserves the checkpoint; failed or superseded sources remain pending for the next run. Do not restart the full course.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'Use M12 learning diagnostics to review individual failures and deferred sources, export source observations for editors (CSV) or exam evidence for technical review (JSON), without restarting training. A failed ranking alone does not justify changing source content.', 'taxocommerce-dependiente' ); ?></p>
         </section>
 
         <section id="tcd-user-quality">
@@ -268,18 +274,18 @@ final class TCD_Manual {
                 <table class="tcd-manual__table">
                     <thead><tr><th scope="col"><?php esc_html_e( 'Clase', 'taxocommerce-dependiente' ); ?></th><th scope="col"><?php esc_html_e( 'Responsabilidad', 'taxocommerce-dependiente' ); ?></th></tr></thead>
                     <tbody>
-                        <tr><th scope="row"><code>TCD_Admin</code></th><td><?php esc_html_e( 'Pantallas de administración, estado y controles.', 'taxocommerce-dependiente' ); ?></td></tr>
-                        <tr><th scope="row"><code>TCD_Academy</code></th><td><?php esc_html_e( 'Motor L1–L10, fotos fijas, colas, estados y worker.', 'taxocommerce-dependiente' ); ?></td></tr>
-                        <tr><th scope="row"><code>TCD_Sources</code></th><td><?php esc_html_e( 'Lectores de productos, categorías, contenido editorial, FAQs y Vocabulary.', 'taxocommerce-dependiente' ); ?></td></tr>
-                        <tr><th scope="row"><code>TCD_Intelligence</code></th><td><?php esc_html_e( 'Memoria semántica, ranking, calidad y promoción de reglas.', 'taxocommerce-dependiente' ); ?></td></tr>
-                        <tr><th scope="row"><code>TCD_Load</code></th><td><?php esc_html_e( 'Prioridades 1–5, tamaño adaptativo de lotes y medidas de coste de la petición.', 'taxocommerce-dependiente' ); ?></td></tr>
-                        <tr><th scope="row"><code>TCD_Original_Linguista</code></th><td><?php esc_html_e( 'Formación lingüística del Intérprete original (M11).', 'taxocommerce-dependiente' ); ?></td></tr>
-                        <tr><th scope="row"><code>TCD_Original_Interprete</code></th><td><?php esc_html_e( 'Normalización e interpretación lingüística de la consulta.', 'taxocommerce-dependiente' ); ?></td></tr>
-                        <tr><th scope="row"><code>TCD_Search</code></th><td><?php esc_html_e( 'Shortcode y endpoints REST públicos.', 'taxocommerce-dependiente' ); ?></td></tr>
-                        <tr><th scope="row"><code>TCD_Feedback</code></th><td><?php esc_html_e( 'Evidencia de consultas, clics y aclaraciones y su consolidación.', 'taxocommerce-dependiente' ); ?></td></tr>
-                        <tr><th scope="row"><code>TCD_Maintenance</code></th><td><?php esc_html_e( 'Actualización incremental (M12).', 'taxocommerce-dependiente' ); ?></td></tr>
-                        <tr><th scope="row"><code>TCD_Knowledge_Transfer</code> / <code>TCD_Backup</code></th><td><?php esc_html_e( 'Transferencia portable y restauración del estado respaldado.', 'taxocommerce-dependiente' ); ?></td></tr>
-                        <tr><th scope="row"><code>TCD_Learning_Log</code> / <code>TCD_Auto_Test</code></th><td><?php esc_html_e( 'Trazabilidad y comprobaciones de salud de solo lectura.', 'taxocommerce-dependiente' ); ?></td></tr>
+                        <tr><th scope="row"><code>TaxoCommerce_Dependiente_Admin</code></th><td><?php esc_html_e( 'Pantallas de administración, estado y controles.', 'taxocommerce-dependiente' ); ?></td></tr>
+                        <tr><th scope="row"><code>TaxoCommerce_Dependiente_Academy</code></th><td><?php esc_html_e( 'Motor L1–L10, fotos fijas, colas, estados y worker.', 'taxocommerce-dependiente' ); ?></td></tr>
+                        <tr><th scope="row"><code>TaxoCommerce_Dependiente_Sources</code></th><td><?php esc_html_e( 'Lectores de productos, categorías, contenido editorial, FAQs y Vocabulary.', 'taxocommerce-dependiente' ); ?></td></tr>
+                        <tr><th scope="row"><code>TaxoCommerce_Dependiente_Intelligence</code></th><td><?php esc_html_e( 'Memoria semántica, ranking, calidad y promoción de reglas.', 'taxocommerce-dependiente' ); ?></td></tr>
+                        <tr><th scope="row"><code>TaxoCommerce_Dependiente_Load</code></th><td><?php esc_html_e( 'Prioridades 1–5, tamaño adaptativo de lotes y medidas de coste de la petición.', 'taxocommerce-dependiente' ); ?></td></tr>
+                        <tr><th scope="row"><code>TaxoCommerce_Dependiente_Original_Linguista</code></th><td><?php esc_html_e( 'Formación lingüística del Intérprete original (M11).', 'taxocommerce-dependiente' ); ?></td></tr>
+                        <tr><th scope="row"><code>TaxoCommerce_Dependiente_Original_Interprete</code></th><td><?php esc_html_e( 'Normalización e interpretación lingüística de la consulta.', 'taxocommerce-dependiente' ); ?></td></tr>
+                        <tr><th scope="row"><code>TaxoCommerce_Dependiente_Search</code></th><td><?php esc_html_e( 'Shortcode y endpoints REST públicos.', 'taxocommerce-dependiente' ); ?></td></tr>
+                        <tr><th scope="row"><code>TaxoCommerce_Dependiente_Feedback</code></th><td><?php esc_html_e( 'Evidencia de consultas, clics y aclaraciones y su consolidación.', 'taxocommerce-dependiente' ); ?></td></tr>
+                        <tr><th scope="row"><code>TaxoCommerce_Dependiente_Maintenance</code></th><td><?php esc_html_e( 'Actualización incremental (M12).', 'taxocommerce-dependiente' ); ?></td></tr>
+                        <tr><th scope="row"><code>TaxoCommerce_Dependiente_Knowledge_Transfer</code> / <code>TaxoCommerce_Dependiente_Backup</code></th><td><?php esc_html_e( 'Transferencia portable y restauración del estado respaldado.', 'taxocommerce-dependiente' ); ?></td></tr>
+                        <tr><th scope="row"><code>TaxoCommerce_Dependiente_Learning_Log</code> / <code>TaxoCommerce_Dependiente_Auto_Test</code></th><td><?php esc_html_e( 'Trazabilidad y comprobaciones de salud de solo lectura.', 'taxocommerce-dependiente' ); ?></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -313,15 +319,15 @@ final class TCD_Manual {
         <section id="tcd-tech-learning">
             <h2><?php esc_html_e( '4. Pipeline de aprendizaje L1–L10', 'taxocommerce-dependiente' ); ?></h2>
             <ol>
-                <li><?php esc_html_e( 'TCD_Sources obtiene el material de la lección y TCD_Academy construye la foto fija (snapshot).', 'taxocommerce-dependiente' ); ?></li>
+                <li><?php esc_html_e( 'TaxoCommerce_Dependiente_Sources obtiene el material de la lección y TaxoCommerce_Dependiente_Academy construye la foto fija (snapshot).', 'taxocommerce-dependiente' ); ?></li>
                 <li><?php esc_html_e( 'Se sella la fuente y se aprende únicamente del material congelado, guardando estados learned y unlearned.', 'taxocommerce-dependiente' ); ?></li>
-                <li><?php esc_html_e( 'TCD_Intelligence examina una muestra y calcula Top 1, Top 3, Top 8, fallos y el porcentaje de recuperación.', 'taxocommerce-dependiente' ); ?></li>
+                <li><?php esc_html_e( 'TaxoCommerce_Dependiente_Intelligence examina una muestra y calcula Top 1, Top 3, Top 8, fallos y el porcentaje de recuperación.', 'taxocommerce-dependiente' ); ?></li>
                 <li><?php esc_html_e( 'Las reglas generadas permanecen preparadas hasta superar el umbral configurado; un examen fallido genera diagnóstico y bloquea el avance hasta que se reevalúe o el responsable acepte expresamente un resultado que ya cumpla su nuevo mínimo.', 'taxocommerce-dependiente' ); ?></li>
                 <li><?php esc_html_e( 'Una reevaluación dirigida conserva el snapshot y puede releer los casos fallidos sin reiniciar las diez lecciones.', 'taxocommerce-dependiente' ); ?></li>
             </ol>
             <h3><?php esc_html_e( 'Umbrales mínimos configurados', 'taxocommerce-dependiente' ); ?></h3>
             <div class="tcd-manual__thresholds" aria-label="<?php esc_attr_e( 'Umbrales de calidad por lección', 'taxocommerce-dependiente' ); ?>">
-                <?php foreach ( TCD_Intelligence::quality_thresholds() as $lesson => $threshold ) : ?>
+                <?php foreach ( TaxoCommerce_Dependiente_Intelligence::quality_thresholds() as $lesson => $threshold ) : ?>
                     <span><?php echo esc_html( 'L' . $lesson . ': ' . number_format_i18n( $threshold, 1 ) . '%' ); ?></span>
                 <?php endforeach; ?>
             </div>
@@ -330,8 +336,8 @@ final class TCD_Manual {
 
         <section id="tcd-tech-interpreter">
             <h2><?php esc_html_e( '5. Intérprete original M11', 'taxocommerce-dependiente' ); ?></h2>
-            <p><?php esc_html_e( 'El port del Intérprete original trabaja sobre un léxico con expresiones, términos canónicos, contexto, confianza y evidencias. TCD_Original_Linguista entrena y valida ese léxico en un curso por fases con estado persistente y worker independiente.', 'taxocommerce-dependiente' ); ?></p>
-            <p><?php esc_html_e( 'Contrato de ejecución: TCD_Original_Interprete::interpret() depura y traduce la consulta del comprador a una petición utilizable por Dependiente. No realiza la búsqueda de productos ni formula preguntas por sí mismo. Es TCD_Intelligence y TCD_Search quien puntúa productos y decide si pedir aclaraciones.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'El port del Intérprete original trabaja sobre un léxico con expresiones, términos canónicos, contexto, confianza y evidencias. TaxoCommerce_Dependiente_Original_Linguista entrena y valida ese léxico en un curso por fases con estado persistente y worker independiente.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'Contrato de ejecución: TaxoCommerce_Dependiente_Original_Interprete::interpret() depura y traduce la consulta del comprador a una petición utilizable por Dependiente. No realiza la búsqueda de productos ni formula preguntas por sí mismo. Es TaxoCommerce_Dependiente_Intelligence y TaxoCommerce_Dependiente_Search quien puntúa productos y decide si pedir aclaraciones.', 'taxocommerce-dependiente' ); ?></p>
             <p><?php esc_html_e( 'La prueba histórica de localizar exactamente 180 IDs de producto no constituye el control actual de comprensión lingüística y no debe emplearse para bloquear por sí sola el curso original.', 'taxocommerce-dependiente' ); ?></p>
         </section>
 
@@ -354,15 +360,17 @@ final class TCD_Manual {
 
         <section id="tcd-tech-feedback">
             <h2><?php esc_html_e( '7. Feedback y mantenimiento M12', 'taxocommerce-dependiente' ); ?></h2>
-            <p><?php esc_html_e( 'TCD_Feedback registra señales con un hash de sesión y consolida evidencias sin promocionar un clic aislado. Los estados de asociación incluyen staged, validated y active; solo patrones repetidos con suficiente apoyo pueden influir en el runtime y materializar reglas portables.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'TaxoCommerce_Dependiente_Feedback registra señales con un hash de sesión y consolida evidencias sin promocionar un clic aislado. Los estados de asociación incluyen staged, validated y active; solo patrones repetidos con suficiente apoyo pueden influir en el runtime y materializar reglas portables.', 'taxocommerce-dependiente' ); ?></p>
             <h3><?php esc_html_e( 'Fuentes incrementales', 'taxocommerce-dependiente' ); ?></h3>
-            <p><?php esc_html_e( 'TCD_Maintenance responde a cambios de producto, categoría, posts y páginas y revisa periódicamente FAQs, Vocabulary, asignaciones semánticas y feedback. El mantenimiento se programa dos veces al día cuando se activa, además de reaccionar a hooks de contenido.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'TaxoCommerce_Dependiente_Maintenance responde a cambios de producto, categoría, posts y páginas y revisa periódicamente FAQs, Vocabulary, asignaciones semánticas y feedback. El mantenimiento se programa dos veces al día cuando se activa, además de reaccionar a hooks de contenido.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'Manual M12 uses its own lesson-12 snapshots and item records, included in existing complete backups. It scans live and previously learned IDs in bounded keyset batches, compares signatures against the original snapshots or last successful M12 unit, and commits each source only after the applicable L1–L10 evaluations. The cron hook is tcd_continuous_training_tick. MySQL InnoDB transactions preserve prior knowledge on failure; a connection-owned lock prevents overlapping M12 runs. The automatic maintenance and M11 remain independent.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'M12 diagnostic reports read stored lesson-12 item payloads in bounded keyset pages, reuse the original source checks and distinguish observations from proven causes. Exports are authenticated, scoped to one run and read-only; CSV neutralizes spreadsheet formulas. Running exports may be partial.', 'taxocommerce-dependiente' ); ?></p>
             <p><?php esc_html_e( 'Los eventos de feedback tienen retención configurada de 180 días. El administrador debe comprobar el aviso de privacidad de la tienda y la política de conservación antes de publicar el buscador.', 'taxocommerce-dependiente' ); ?></p>
         </section>
 
         <section id="tcd-tech-performance">
             <h2><?php esc_html_e( '8. Carga de procesador, lotes y cron', 'taxocommerce-dependiente' ); ?></h2>
-            <p><?php esc_html_e( 'TCD_Load gestiona prioridades 1–5 y adapta el lote según la duración, memoria y CPU consumida por la petición PHP. Esa medida no equivale al porcentaje total de CPU disponible en el alojamiento. La prioridad 5 eleva el techo adaptativo hasta 600 elementos por lote, pero no garantiza ese tamaño en todas las fases.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'TaxoCommerce_Dependiente_Load gestiona prioridades 1–5 y adapta el lote según la duración, memoria y CPU consumida por la petición PHP. Esa medida no equivale al porcentaje total de CPU disponible en el alojamiento. La prioridad 5 eleva el techo adaptativo hasta 600 elementos por lote, pero no garantiza ese tamaño en todas las fases.', 'taxocommerce-dependiente' ); ?></p>
             <div class="tcd-manual__table-scroll">
                 <table class="tcd-manual__table">
                     <thead><tr><th scope="col"><?php esc_html_e( 'Tarea', 'taxocommerce-dependiente' ); ?></th><th scope="col"><?php esc_html_e( 'Hook', 'taxocommerce-dependiente' ); ?></th></tr></thead>
@@ -373,17 +381,17 @@ final class TCD_Manual {
                     </tbody>
                 </table>
             </div>
-            <p><?php esc_html_e( 'TCD_Academy conserva un lock de ejecución y un watchdog que reprograma ticks desde administración si detecta inactividad. Cuando está disponible el supervisor de procesos, puede solicitarle trabajo; sin él utiliza la cola de WordPress. No presupongas que abrir o cerrar el navegador determina la ejecución.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'Academy uses its own execution lock and a watchdog to repair inactive queues. Background batches use WordPress Cron; an authorized administration view can advance eligible work if Cron stalls. Opening or closing the browser does not determine background execution.', 'taxocommerce-dependiente' ); ?></p>
             <p><?php esc_html_e( 'El log activo se guarda en uploads/taxocommerce-dependiente-private/learning.log, con archivos de protección de acceso web; rota a un máximo de 1 MiB. El archivo es diagnóstico y no reemplaza los snapshots ni un backup.', 'taxocommerce-dependiente' ); ?></p>
         </section>
 
         <section id="tcd-tech-backup">
             <h2><?php esc_html_e( '9. Exportación, importación y cobertura de backup', 'taxocommerce-dependiente' ); ?></h2>
             <h3><?php esc_html_e( 'Conocimiento portable frente a restauración', 'taxocommerce-dependiente' ); ?></h3>
-            <p><?php esc_html_e( 'TCD_Knowledge_Transfer exporta JSON compatible con el esquema moderno y acepta el formato antiguo seo_dependiente_knowledge v1. Analizar no escribe; importar fusiona reglas y memoria, conservando el conocimiento local ante conflictos.', 'taxocommerce-dependiente' ); ?></p>
-            <p><?php esc_html_e( 'TCD_Backup exporta NDJSON por streaming y permite analizar un archivo antes de restaurarlo. La restauración requiere autorización, confirmación y aprendizaje detenido y sustituye las tablas y opciones cubiertas por su manifiesto.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'TaxoCommerce_Dependiente_Knowledge_Transfer exporta JSON compatible con el esquema moderno y acepta el formato antiguo seo_dependiente_knowledge v1. Analizar no escribe; importar fusiona reglas y memoria, conservando el conocimiento local ante conflictos.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'TaxoCommerce_Dependiente_Backup exporta NDJSON por streaming y permite analizar un archivo antes de restaurarlo. La restauración requiere autorización, confirmación y aprendizaje detenido y sustituye las tablas y opciones cubiertas por su manifiesto.', 'taxocommerce-dependiente' ); ?></p>
             <h3><?php esc_html_e( 'Límites de cobertura que hay que comprobar', 'taxocommerce-dependiente' ); ?></h3>
-            <p><?php esc_html_e( 'El manifiesto TCD_Backup::tables() incluye las nueve tablas tcd_ de aprendizaje, calidad, reglas y feedback. No incluye los contenidos fuente de WordPress/WooCommerce. Las tablas seo_interprete_lexicon y seo_interprete_lexicon_evidence utilizadas por el Intérprete original no aparecen en ese manifiesto: para una recuperación integral del sitio realiza también una copia verificada de MySQL y de los archivos necesarios.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'El manifiesto TaxoCommerce_Dependiente_Backup::tables() incluye las nueve tablas tcd_ de aprendizaje, calidad, reglas y feedback. No incluye los contenidos fuente de WordPress/WooCommerce. Las tablas seo_interprete_lexicon y seo_interprete_lexicon_evidence utilizadas por el Intérprete original no aparecen en ese manifiesto: para una recuperación integral del sitio realiza también una copia verificada de MySQL y de los archivos necesarios.', 'taxocommerce-dependiente' ); ?></p>
             <p><?php esc_html_e( 'El backup excluye logs, locks, transitorios, cron y ajustes adaptativos temporales. Verifica que los identificadores de producto y Vocabulary de origen y destino correspondan antes de restaurar en otra instalación.', 'taxocommerce-dependiente' ); ?></p>
         </section>
 
@@ -397,7 +405,7 @@ final class TCD_Manual {
         <section id="tcd-tech-validation">
             <h2><?php esc_html_e( '11. Auto Test, regresiones y despliegue', 'taxocommerce-dependiente' ); ?></h2>
             <h3><?php esc_html_e( 'Comprobaciones de ejecución', 'taxocommerce-dependiente' ); ?></h3>
-            <p><?php esc_html_e( 'TCD_Auto_Test contiene 51 comprobaciones agrupadas en diez bloques, con estados pass, fail, skip y not_run. Los informes se conservan por usuario durante un día mediante transients. La prueba de escrituras reales (UAT) se marca como no ejecutada; Auto Test no lanza reentrenamientos ni restauraciones.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'TaxoCommerce_Dependiente_Auto_Test contiene 51 comprobaciones agrupadas en diez bloques, con estados pass, fail, skip y not_run. Los informes se conservan por usuario durante un día mediante transients. La prueba de escrituras reales (UAT) se marca como no ejecutada; Auto Test no lanza reentrenamientos ni restauraciones.', 'taxocommerce-dependiente' ); ?></p>
             <h3><?php esc_html_e( 'Pruebas del repositorio', 'taxocommerce-dependiente' ); ?></h3>
             <p><?php esc_html_e( 'El workflow .github/workflows/ci-taxocommerce-dependiente.yml comprueba sintaxis PHP y ejecuta regresiones de aprendizaje, L9, calidad, Intérprete original, compatibilidad FAQ y Auto Test en PHP 7.4 y 8.4.', 'taxocommerce-dependiente' ); ?></p>
             <ol>

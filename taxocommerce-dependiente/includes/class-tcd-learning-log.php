@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
  * The active file is kept below 1 MiB. When it approaches the limit the
  * oldest part is discarded and the most recent ~768 KiB are preserved.
  */
-final class TCD_Learning_Log {
+final class TaxoCommerce_Dependiente_Learning_Log {
     const MAX_BYTES = 1048576;
     const KEEP_BYTES = 786432;
     const DIR_NAME = 'taxocommerce-dependiente-private';
@@ -32,8 +32,8 @@ final class TCD_Learning_Log {
         $event = sanitize_key( (string) $event );
 
         $state = array();
-        if ( class_exists( 'TCD_Academy', false ) ) {
-            $raw = get_option( TCD_Academy::STATE, array() );
+        if ( class_exists( 'TaxoCommerce_Dependiente_Academy', false ) ) {
+            $raw = get_option( TaxoCommerce_Dependiente_Academy::STATE, array() );
             if ( is_array( $raw ) ) {
                 $state = array(
                     'run' => substr( (string) ( $raw['run_id'] ?? '' ), 0, 36 ),
@@ -87,12 +87,6 @@ final class TCD_Learning_Log {
         if ( ! $path || ! is_file( $path ) ) return '';
         $time = filemtime( $path );
         return $time ? gmdate( 'c', $time ) : '';
-    }
-
-    public static function relative_path() {
-        $uploads = wp_upload_dir();
-        if ( ! empty( $uploads['error'] ) ) return self::DIR_NAME . '/' . self::FILE_NAME;
-        return trailingslashit( basename( (string) $uploads['basedir'] ) ) . self::DIR_NAME . '/' . self::FILE_NAME;
     }
 
     public static function clear() {

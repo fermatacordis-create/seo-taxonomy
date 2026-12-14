@@ -12,6 +12,66 @@ spec.loader.exec_module(module)
 
 
 class DeltaTests(unittest.TestCase):
+    def test_delivery_baseline_ignores_pr_validation_and_cancelled_push(self):
+        import io
+        import json
+
+        def run(sha, event="push", status="completed", conclusion="success", branch="staging"):
+            return {
+                "head_sha": sha,
+                "event": event,
+                "head_branch": branch,
+                "status": status,
+                "conclusion": conclusion,
+            }
+
+        valid = "a" * 40
+        pr_only = "b" * 40
+        nonancestor = "c" * 40
+        cancelled = "d" * 40
+        head = "e" * 40
+        data = {"workflow_runs": [
+            run(pr_only, event="pull_request"),
+            run(cancelled, conclusion="cancelled"),
+            run("f" * 40, branch="feature/test"),
+            run(nonancestor),
+            run(valid),
+        ]}
+        with mock.patch.object(module.urllib.request, "urlopen", return_value=io.BytesIO(json.dumps(data).encode())) as request:
+            with mock.patch.object(module.subprocess, "run", side_effect=[
+                mock.Mock(returncode=1), mock.Mock(returncode=0),
+            ]) as ancestry:
+                self.assertEqual(module.last_successful_base("owner/repo", head, "token"), valid)
+                self.assertIn("status=success", request.call_args.args[0].full_url)
+                self.assertNotIn("event=push", request.call_args.args[0].full_url)
+                self.assertEqual([call.args[0][-2] for call in ancestry.call_args_list], [nonancestor, valid])
+
+    def test_delivery_baseline_accepts_verified_manual_staging_dispatch(self):
+        import io
+        import json
+        manual_sha = 'f' * 40
+        payload = {'workflow_runs': [
+            {'head_sha': manual_sha, 'event': 'workflow_dispatch',
+             'head_branch': 'staging', 'status': 'completed', 'conclusion': 'success'},
+        ]}
+        with mock.patch.object(module.urllib.request, 'urlopen',
+                               return_value=io.BytesIO(json.dumps(payload).encode())):
+            with mock.patch.object(module.subprocess, 'run', return_value=mock.Mock(returncode=0)):
+                self.assertEqual(module.last_successful_base('owner/repo', 'a' * 40, 'token'), manual_sha)
+    def test_delivery_baseline_rejects_pr_only_success(self):
+        import io
+        import json
+
+        data = {"workflow_runs": [{
+            "head_sha": "a" * 40, "event": "pull_request", "head_branch": "staging",
+            "status": "completed", "conclusion": "success",
+        }]}
+        with mock.patch.object(module.urllib.request, "urlopen", return_value=io.BytesIO(json.dumps(data).encode())):
+            with mock.patch.object(module.subprocess, "run") as ancestry:
+                with self.assertRaises(ValueError):
+                    module.last_successful_base("owner/repo", "b" * 40, "token")
+                ancestry.assert_not_called()
+
     def test_distributable_whitelist(self):
         self.assertEqual(module.distributable("taxocommerce-core/includes/example.php"), ("taxocommerce-core", "includes/example.php"))
         self.assertEqual(
@@ -107,6 +167,49 @@ class DeltaTests(unittest.TestCase):
         ftp.storbinary.assert_not_called()
 
 
+    def test_import_export_lite_initial_install_only_on_two_test_sites(self):
+        """Install the independent Lite module completely when absent on authorized sites."""
+        import hashlib
+        import os
+
+        slug = "taxocommerce-import-export-lite"
+        files = [slug + ".php", "includes/class-csv.php"]
+        with tempfile.TemporaryDirectory() as temporary:
+            original = os.getcwd()
+            os.chdir(temporary)
+            try:
+                local = Path(slug)
+                (local / "includes").mkdir(parents=True)
+                (local / (slug + ".php")).write_bytes(b"<?php // entry\n")
+                (local / "includes/class-csv.php").write_bytes(b"<?php // csv\n")
+                digest = {
+                    path.split("/")[-1]: hashlib.sha256((local / path).read_bytes()).hexdigest()
+                    for path in files
+                }
+                for target in ("staging", "focazul"):
+                    ftp = mock.Mock()
+                    ftp.pwd.return_value = "/site/wp-content/plugins/" + slug
+                    attempted = [0]
+                    def cwd(_path):
+                        attempted[0] += 1
+                        if attempted[0] == 1:
+                            raise module.ftplib.error_perm("550 absent")
+                    ftp.cwd.side_effect = cwd
+                    checks = {}
+                    def remote_hash(_ftp, filename):
+                        checks[filename] = checks.get(filename, 0) + 1
+                        return None if checks[filename] == 1 else digest[filename]
+                    with mock.patch.object(module, "plugin_source_files", return_value=files) as manifest:
+                        with mock.patch.object(module, "existing_file_hash", side_effect=remote_hash):
+                            module.upload_plugin(ftp, target, slug, ["CHANGELOG.md"], required=False)
+                    ftp.mkd.assert_called_once_with(slug)
+                    manifest.assert_called_once_with(slug)
+                    self.assertEqual(ftp.storbinary.call_count, len(files))
+                with self.assertRaises(ValueError):
+                    module.remote_plugin_dir("production", slug)
+            finally:
+                os.chdir(original)
+
     def test_customers_first_install_is_limited_to_staging_and_focazul_and_complete(self):
         import os
         with tempfile.TemporaryDirectory() as temp:
@@ -147,6 +250,200 @@ class DeltaTests(unittest.TestCase):
                     module.remote_plugin_dir("production", "taxocommerce-customers")
             finally:
                 os.chdir(old)
+
+    def test_database_lite_first_install_only_on_two_authorized_sites(self):
+        import hashlib
+        import os
+        with tempfile.TemporaryDirectory() as temp:
+            previous = os.getcwd()
+            os.chdir(temp)
+            try:
+                slug = "taxocommerce-database-lite"
+                folder = Path(slug)
+                folder.mkdir()
+                contents = {slug + ".php": b"<?php", "CHANGELOG.md": b"# Changelog"}
+                for name, data in contents.items():
+                    (folder / name).write_bytes(data)
+                for target in ("staging", "focazul"):
+                    ftp = mock.Mock()
+                    ftp.pwd.return_value = "/authorized/wp-content/plugins/" + slug
+                    first = [True]
+                    def cwd(path):
+                        if first[0]:
+                            first[0] = False
+                            raise module.ftplib.error_perm("550 absent")
+                    ftp.cwd.side_effect = cwd
+                    probes = {}
+                    def remote_hash(instance, name):
+                        probes[name] = probes.get(name, 0) + 1
+                        return None if probes[name] == 1 else hashlib.sha256(contents[name]).hexdigest()
+                    with mock.patch.object(module, "plugin_source_files", return_value=list(contents)) as manifest:
+                        with mock.patch.object(module, "existing_file_hash", side_effect=remote_hash):
+                            module.upload_plugin(ftp, target, slug, ["CHANGELOG.md"], required=False)
+                    ftp.mkd.assert_called_once_with(slug)
+                    manifest.assert_called_once_with(slug)
+                    self.assertEqual(ftp.storbinary.call_count, 2)
+                with self.assertRaises(ValueError):
+                    module.remote_plugin_dir("production", slug)
+            finally:
+                os.chdir(previous)
+
+    def test_bookings_explicit_site_scope_and_first_install(self):
+        import hashlib
+        import os
+        import json
+        slug = module.BOOKINGS_PILOT
+        with tempfile.TemporaryDirectory() as temp:
+            previous = os.getcwd()
+            os.chdir(temp)
+            try:
+                output = Path(temp) / "output"
+                folder = Path(slug)
+                folder.mkdir()
+                contents = {slug + ".php": b"<?php", "readme.txt": b"pilot"}
+                for name, data in contents.items():
+                    (folder / name).write_bytes(data)
+                with mock.patch.dict(os.environ, {
+                    "GITHUB_REPOSITORY": "shop/test",
+                    "GITHUB_TOKEN": "fake",
+                    "GITHUB_OUTPUT": str(output),
+                    "TAXOCOMMERCE_FULL_SYNC": "0",
+                    "TAXOCOMMERCE_TARGET_PLUGIN": slug,
+                }):
+                    with mock.patch.object(module, "git", return_value=b"a" * 40):
+                        with mock.patch.object(module, "last_successful_base", return_value="a" * 40):
+                            with mock.patch.object(module, "changed_files", return_value={"taxocommerce-core": ["taxocommerce-core.php"]}):
+                                module.plan()
+                        data = dict(line.split("=", 1) for line in output.read_text().splitlines())
+                        self.assertEqual(json.loads(data["slugs"]), [slug])
+                        with mock.patch.object(module, "plugin_source_files", return_value=list(contents)):
+                            self.assertEqual(module.selected_deploy_files("a" * 40, "a" * 40, slug), list(contents))
+                            with self.assertRaises(ValueError):
+                                module.selected_deploy_files("a" * 40, "a" * 40, "taxocommerce-core")
+                            with self.assertRaises(ValueError):
+                                module.selected_deploy_files("a" * 40, "a" * 40, slug, full=True)
+                            with mock.patch.object(module.ftplib, "FTP_TLS") as connect:
+                                module.deploy("a" * 40, "staging", slug)
+                                connect.assert_not_called()
+                    for scope, site, other in ((slug, "focazul", "staging"), (module.BOOKINGS_STAGING, "staging", "focazul")):
+                        with mock.patch.dict(os.environ, {"TAXOCOMMERCE_TARGET_PLUGIN": scope}):
+                            with mock.patch.object(module, "plugin_source_files", return_value=list(contents)):
+                                self.assertEqual(module.selected_deploy_files("a" * 40, "a" * 40, slug), list(contents))
+                                with mock.patch.object(module, "git", return_value=b"a" * 40):
+                                    with mock.patch.object(module.ftplib, "FTP_TLS") as connect:
+                                        module.deploy("a" * 40, other, slug)
+                                        connect.assert_not_called()
+                            blocked = mock.Mock()
+                            module.upload_plugin(blocked, other, slug, list(contents), required=True)
+                            blocked.cwd.assert_not_called()
+                            blocked.mkd.assert_not_called()
+                            ftp = mock.Mock()
+                            ftp.pwd.return_value = "/authorized/" + site + "/wp-content/plugins/" + slug
+                            first = [True]
+                            def cwd(path):
+                                if first[0]:
+                                    first[0] = False
+                                    raise module.ftplib.error_perm("550 absent")
+                            ftp.cwd.side_effect = cwd
+                            probes = {}
+                            def remote_hash(instance, name):
+                                probes[name] = probes.get(name, 0) + 1
+                                return None if probes[name] == 1 else hashlib.sha256(contents[name]).hexdigest()
+                            with mock.patch.object(module, "plugin_source_files", return_value=list(contents)) as manifest:
+                                with mock.patch.object(module, "existing_file_hash", side_effect=remote_hash):
+                                    module.upload_plugin(ftp, site, slug, ["readme.txt"], required=True)
+                            ftp.mkd.assert_called_once_with(slug)
+                            manifest.assert_called_once_with(slug)
+                            self.assertEqual(ftp.storbinary.call_count, 2)
+                            with self.assertRaises(ValueError):
+                                module.remote_plugin_dir("production", slug)
+                with mock.patch.dict(os.environ, {"TAXOCOMMERCE_TARGET_PLUGIN": ""}):
+                    blocked = mock.Mock()
+                    module.upload_plugin(blocked, "staging", slug, list(contents), required=False)
+                    module.upload_plugin(blocked, "focazul", slug, list(contents), required=False)
+                    blocked.cwd.assert_not_called()
+                    blocked.storbinary.assert_not_called()
+            finally:
+                os.chdir(previous)
+
+    def test_ai_first_install_only_on_staging(self):
+        import hashlib
+        import os
+        with tempfile.TemporaryDirectory() as temp:
+            previous = os.getcwd()
+            os.chdir(temp)
+            try:
+                slug = "taxocommerce-ai"
+                folder = Path(slug)
+                folder.mkdir()
+                contents = {slug + ".php": b"<?php", "CHANGELOG.md": b"# Changelog"}
+                for name, data in contents.items():
+                    (folder / name).write_bytes(data)
+                for target in ("staging",):
+                    ftp = mock.Mock()
+                    ftp.pwd.return_value = "/authorized/wp-content/plugins/" + slug
+                    first = [True]
+                    def cwd(path):
+                        if first[0]:
+                            first[0] = False
+                            raise module.ftplib.error_perm("550 absent")
+                    ftp.cwd.side_effect = cwd
+                    probes = {}
+                    def remote_hash(instance, name):
+                        probes[name] = probes.get(name, 0) + 1
+                        return None if probes[name] == 1 else hashlib.sha256(contents[name]).hexdigest()
+                    with mock.patch.object(module, "plugin_source_files", return_value=list(contents)) as manifest:
+                        with mock.patch.object(module, "existing_file_hash", side_effect=remote_hash):
+                            module.upload_plugin(ftp, target, slug, ["CHANGELOG.md"], required=False)
+                    ftp.mkd.assert_called_once_with(slug)
+                    manifest.assert_called_once_with(slug)
+                    self.assertEqual(ftp.storbinary.call_count, 2)
+                absent = mock.Mock()
+                absent.cwd.side_effect = module.ftplib.error_perm("550 absent")
+                module.upload_plugin(absent, "focazul", slug, ["CHANGELOG.md"], required=False)
+                absent.mkd.assert_not_called()
+                absent.storbinary.assert_not_called()
+                with self.assertRaises(ValueError):
+                    module.remote_plugin_dir("production", slug)
+            finally:
+                os.chdir(previous)
+
+    def test_ticketing_lite_first_install_only_on_two_authorized_sites(self):
+        import hashlib
+        import os
+        with tempfile.TemporaryDirectory() as temp:
+            previous = os.getcwd()
+            os.chdir(temp)
+            try:
+                slug = "taxocommerce-ticketing-lite"
+                folder = Path(slug)
+                folder.mkdir()
+                contents = {slug + ".php": b"<?php", "CHANGELOG.md": b"# Changelog"}
+                for name, data in contents.items():
+                    (folder / name).write_bytes(data)
+                for target in ("staging", "focazul"):
+                    ftp = mock.Mock()
+                    ftp.pwd.return_value = "/authorized/wp-content/plugins/" + slug
+                    first = [True]
+                    def cwd(path):
+                        if first[0]:
+                            first[0] = False
+                            raise module.ftplib.error_perm("550 absent")
+                    ftp.cwd.side_effect = cwd
+                    probes = {}
+                    def remote_hash(instance, name):
+                        probes[name] = probes.get(name, 0) + 1
+                        return None if probes[name] == 1 else hashlib.sha256(contents[name]).hexdigest()
+                    with mock.patch.object(module, "plugin_source_files", return_value=list(contents)) as manifest:
+                        with mock.patch.object(module, "existing_file_hash", side_effect=remote_hash):
+                            module.upload_plugin(ftp, target, slug, ["CHANGELOG.md"], required=False)
+                    ftp.mkd.assert_called_once_with(slug)
+                    manifest.assert_called_once_with(slug)
+                    self.assertEqual(ftp.storbinary.call_count, 2)
+                with self.assertRaises(ValueError):
+                    module.remote_plugin_dir("production", slug)
+            finally:
+                os.chdir(previous)
 
     def test_ticketing_first_install_only_on_two_authorized_sites(self):
         import hashlib
@@ -198,6 +495,34 @@ class DeltaTests(unittest.TestCase):
                     module.remote_plugin_dir("production", "taxocommerce-ticketing")
             finally:
                 os.chdir(old)
+
+    def test_mail_lite_replacement_requires_existing_mail(self):
+        import hashlib
+        import os
+        with tempfile.TemporaryDirectory() as root:
+            old_cwd = os.getcwd()
+            os.chdir(root)
+            try:
+                folder = Path("taxocommerce-mail-lite")
+                folder.mkdir()
+                (folder / "taxocommerce-mail-lite.php").write_bytes(b"<?php")
+                expected = hashlib.sha256(b"<?php").hexdigest()
+                for target in ("staging", "focazul"):
+                    for legacy in (False, True):
+                        ftp = mock.Mock()
+                        ftp.cwd.side_effect = [module.ftplib.error_perm("550 absent"), None, None, None]
+                        ftp.pwd.return_value = "/authorized/wp-content/plugins/taxocommerce-mail-lite"
+                        hashes = [expected if legacy else None, None, expected]
+                        with mock.patch.object(module, "plugin_source_files", return_value=["taxocommerce-mail-lite.php"]):
+                            with mock.patch.object(module, "existing_file_hash", side_effect=hashes):
+                                module.upload_plugin(ftp, target, "taxocommerce-mail-lite", [], required=False)
+                        self.assertEqual(ftp.mkd.call_count, int(legacy))
+                        self.assertEqual(ftp.storbinary.call_count, int(legacy))
+                        ftp.rmd.assert_not_called()
+                with self.assertRaises(ValueError):
+                    module.remote_plugin_dir("production", "taxocommerce-mail-lite")
+            finally:
+                os.chdir(old_cwd)
 
     def test_mail_first_install_only_on_two_authorized_sites(self):
         import hashlib
@@ -441,6 +766,96 @@ class DeltaTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-tasks", full=True)
 
+    def test_scoped_dependiente_selects_only_assistant_for_gated_release(self):
+        import json
+        import os
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output"
+            with mock.patch.dict(os.environ, {
+                "GITHUB_REPOSITORY": "shop/test",
+                "GITHUB_TOKEN": "fake",
+                "GITHUB_OUTPUT": str(output),
+                "TAXOCOMMERCE_FULL_SYNC": "0",
+                "TAXOCOMMERCE_TARGET_PLUGIN": "taxocommerce-dependiente",
+            }):
+                with mock.patch.object(module, "git", return_value=b"a" * 40):
+                    with mock.patch.object(module, "last_successful_base", return_value="a" * 40):
+                        with mock.patch.object(module, "changed_files", return_value={
+                            "taxocommerce-templates": ["taxocommerce-templates.php"],
+                            "taxocommerce-redirects-lite": ["taxocommerce-redirects-lite.php"],
+                        }):
+                            module.plan()
+            data = dict(line.split("=", 1) for line in output.read_text().splitlines())
+            self.assertEqual(json.loads(data["slugs"]), ["taxocommerce-dependiente"])
+            self.assertEqual(data["count"], "1")
+            self.assertEqual(data["sync"], "false")
+            self.assertEqual(data["core"], "false")
+
+        files = [
+            "taxocommerce-dependiente.php",
+            "includes/class-tcd-search.php",
+            "templates/assistant-page.php",
+            "assets/assistant-public.css",
+        ]
+        with mock.patch.dict(os.environ, {"TAXOCOMMERCE_TARGET_PLUGIN": "taxocommerce-dependiente"}):
+            with mock.patch.object(module, "plugin_source_files", return_value=files) as source:
+                with mock.patch.object(module, "changed_files", side_effect=AssertionError("Git baseline cannot omit required files")):
+                    self.assertEqual(
+                        module.selected_deploy_files("a" * 40, "a" * 40, "taxocommerce-dependiente"),
+                        files,
+                    )
+            source.assert_called_once_with("taxocommerce-dependiente")
+            with self.assertRaises(ValueError):
+                module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-templates")
+            with self.assertRaises(ValueError):
+                module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-dependiente", full=True)
+
+    def test_scoped_system_check_isolated_and_never_touches_other_plugins(self):
+        import json
+        import os
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output"
+            with mock.patch.dict(os.environ, {
+                "GITHUB_REPOSITORY": "shop/test",
+                "GITHUB_TOKEN": "fake",
+                "GITHUB_OUTPUT": str(output),
+                "TAXOCOMMERCE_FULL_SYNC": "0",
+                "TAXOCOMMERCE_TARGET_PLUGIN": "taxocommerce-system-check",
+            }):
+                with mock.patch.object(module, "git", return_value=b"a" * 40):
+                    with mock.patch.object(module, "last_successful_base", return_value="a" * 40):
+                        with mock.patch.object(module, "changed_files", return_value={
+                            "taxocommerce-core": ["taxocommerce-core.php"],
+                            "taxocommerce-social": ["taxocommerce-social.php"],
+                        }):
+                            module.plan()
+            data = dict(line.split("=", 1) for line in output.read_text().strip().splitlines())
+            self.assertEqual(json.loads(data["slugs"]), ["taxocommerce-system-check"])
+            self.assertEqual(data["count"], "1")
+            self.assertEqual(data["sync"], "false")
+            self.assertEqual(data["core"], "false")
+
+        files = [
+            "taxocommerce-system-check.php",
+            "includes/class-taxocommerce-system-check-process-owner.php",
+            "includes/class-taxocommerce-system-check-processes.php",
+            "readme.txt",
+        ]
+        with mock.patch.dict(os.environ, {"TAXOCOMMERCE_TARGET_PLUGIN": "taxocommerce-system-check"}):
+            with mock.patch.object(module, "plugin_source_files", return_value=files) as manifest:
+                with mock.patch.object(module, "changed_files", side_effect=AssertionError("Must reconcile System Check only")):
+                    self.assertEqual(
+                        module.selected_deploy_files("a" * 40, "a" * 40, "taxocommerce-system-check"),
+                        files,
+                    )
+            manifest.assert_called_once_with("taxocommerce-system-check")
+            with self.assertRaises(ValueError):
+                module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-core")
+            with self.assertRaises(ValueError):
+                module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-system-check", full=True)
+
     def test_scoped_core_delivery_isolated_even_when_git_baseline_equals_head(self):
         import json
         import os
@@ -482,9 +897,13 @@ class DeltaTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-suppliers")
 
-    def test_staging_only_workflow_owns_automatic_staging_pushes(self):
+    def test_staging_only_workflow_requires_manual_approval(self):
         workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/deploy-staging.yml").read_text()
-        self.assertIn("  push:", workflow)
+        self.assertNotIn("\n  push:\n", workflow)
+        self.assertNotIn("\n  pull_request:\n", workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("approve_deploy:", workflow)
+        self.assertIn("    needs: authorization", workflow)
         self.assertNotIn("TAXOCOMMERCE_REMOTE_VERIFY: '1'", workflow)
         self.assertIn("target_plugin:", workflow)
         self.assertFalse((Path(__file__).resolve().parents[2] / ".github/workflows/deploy-core-staging.yml").exists())

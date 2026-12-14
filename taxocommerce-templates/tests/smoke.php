@@ -39,7 +39,12 @@ function is_category() { return $GLOBALS['scenario'] === 'category'; }
 function is_tag() { return false; }
 function is_tax() { return false; }
 function is_attachment() { return false; }
-function is_singular() { return false; }
+function is_singular($type = '') { return 'product' === $type && 'external_test' === ($GLOBALS['scenario'] ?? ''); }
+function wc_get_product($id) {
+    return new class {
+        public function is_type($type) { return $type === ($GLOBALS['test_product_type'] ?? 'simple'); }
+    };
+}
 function is_author() { return false; }
 function is_date() { return false; }
 function is_post_type_archive() { return false; }
@@ -94,6 +99,15 @@ tct_assert(TCT_Template_Editor::source('../evil.php') === '', 'Bloquear traversa
 tct_assert(in_array('template-product-mobile.php', TCT_Router::available_files(true), true), 'La biblioteca completa debe incluir variantes.');
 
 $defs = TCT_Request_Registry::definitions(false);
+tct_assert(isset($defs['affiliate']) && TCT_Router::catalog()['affiliate'][1] === 'template-affiliate.php', 'Dedicated affiliate route exists in both registries.');
+tct_assert(TCT_Router::path('template-affiliate.php') !== '', 'Affiliate entry point is available.');
+$GLOBALS['scenario'] = 'external_test';
+$GLOBALS['test_product_type'] = 'external';
+tct_assert(TCT_Request_Registry::is_affiliate_request(), 'External product must qualify for affiliate route.');
+$GLOBALS['test_product_type'] = 'simple';
+tct_assert(!TCT_Request_Registry::is_affiliate_request(), 'Direct sale must not qualify for affiliate route.');
+$GLOBALS['scenario'] = 'not_found';
+tct_assert(!TCT_Request_Registry::is_affiliate_request(), 'Non-product request must not qualify.');
 foreach (array('front_page','blog_index','single_post','page','taxonomy_category','comments',
                'error_404','archive','single_product','checkout','thankyou','index') as $key) {
     tct_assert(isset($defs[$key]), 'Catalogo no contiene ' . $key);
@@ -207,6 +221,7 @@ foreach ( $pilot_renderers as $view ) {
 // US/DE/NL/FR use one responsive market view with their own WordPress menu.
 $cluster_view = file_get_contents( TCT_DIR . 'templates/template-cluster-international.php' );
 $cluster_market = file_get_contents( TCT_DIR . 'templates/template-cluster-market.php' );
+$structure_context = file_get_contents( TCT_DIR . 'templates/template-international-structure.php' );
 tct_assert( strpos( $cluster_market, "'_seo_pais_origen'" ) !== false,
     'Cluster market must use the canonical country metadata.' );
 tct_assert( strpos( $cluster_view, "'TaxoCommerce - ' . \$market" ) !== false
@@ -214,14 +229,18 @@ tct_assert( strpos( $cluster_view, "'TaxoCommerce - ' . \$market" ) !== false
     'International clusters must use only their native country menu.' );
 tct_assert( strpos( $cluster_view, "'inLanguage' => \$t['lang']" ) !== false,
     'International cluster schema must use the page market language.' );
-tct_assert( strpos( $cluster_view, 'dht_cluster_country_for_page( $id ) === $market' ) !== false
-    && strpos( $cluster_view, 'TaxoCommerce_Core_Country::term( $term_id ) === $market' ) !== false,
+tct_assert( strpos( $structure_context, 'dht_cluster_country_for_page( $id ) === $market' ) !== false
+    && strpos( $structure_context, 'return $explicit === $market;' ) !== false,
     'International cluster related content must be scoped to its country.' );
 tct_assert( strpos( $cluster_view, 'wp_footer();' ) !== false
     && strpos( $cluster_view, 'wp_head();' ) !== false,
     'International clusters must retain WordPress frontend hooks.' );
 foreach ( array( 'desktop', 'mobile' ) as $device ) {
     $variant = file_get_contents( TCT_DIR . 'templates/template-cluster-' . $device . '.php' );
+    if ('mobile' === $device) {
+        tct_assert(false !== strpos($variant, "require __DIR__ . '/template-cluster-desktop.php';"), 'Mobile cluster delegates to the shared layout.');
+        $variant = file_get_contents(TCT_DIR . 'templates/template-cluster-desktop.php');
+    }
     tct_assert( strpos( $variant, "require __DIR__ . '/template-cluster-international.php';" ) !== false,
         'Both cluster variants must route international pages.' );
     tct_assert( strpos( $variant, 'dht_template_render_header();' ) !== false,
@@ -238,42 +257,23 @@ tct_assert( strpos( $cluster_view, 'dht_cluster_external_image_url(' ) !== false
     && strpos( $cluster_view, "\$host !== \$site_host" ) !== false
     && strpos( $cluster_view, 'dht_template_structural_image_url' ) !== false,
     'External supplier images must preserve visual slots without using local Media.' );
-$legacy_cluster = dirname( TCT_DIR ) . '/seo-system/templates/template-cluster-international.php';
-if ( is_file( $legacy_cluster ) ) {
-    // The modular plugin versions its stylesheet to avoid stale browser caches.
-    // Apart from this one resource-version argument, the legacy renderer's
-    // international presentation must remain byte-for-byte identical.
-    $normalized_cluster = str_replace( "    TCT_VERSION\n);", "    null\n);", $cluster_view );
-    // The standalone module also prepares the SQL identifier with %i.
-    // Normalize the old unprepared query syntax for presentation-parity
-    // only; the runtime queries remain prepared and parameter-bound.
-    tct_assert( 2 === substr_count( $normalized_cluster, 'FROM %i' )
-        && 2 === substr_count( $normalized_cluster, 'ORDER BY id ASC", $table, $current_id' ),
-        'Both international cluster queries must use prepared SQL identifiers.' );
-    $normalized_cluster = str_replace(
-        array( 'FROM %i', 'ORDER BY id ASC", $table, $current_id' ),
-        array( 'FROM {$table}', 'ORDER BY id ASC", $current_id' ),
-        $normalized_cluster
-    );
-    // The request-local SQL cache has the same query result contract as wpdb.
-    // Normalize its method name only for this legacy source-equivalence check.
-    $normalized_cluster = str_replace( 'TCT_DB::get_col(', '$wpdb->get_col(', $normalized_cluster );
-    // Modular international templates now contain optional consent/footer
-    // links that did not exist in the legacy monolith. Their presence is
-    // intentional; normalize only those two additions in the parity test.
-    tct_assert( false !== strpos( $cluster_view, "require_once __DIR__ . '/template-cookie-footer.php';" )
-        && false !== strpos( $cluster_view, 'dht_template_render_cookie_footer_links( $market );' ),
-        'International privacy links remain present in the modular renderer.' );
-    $normalized_cluster = str_replace(
-        array(
-            "require_once __DIR__ . '/template-cookie-footer.php';" . "\n",
-            '<?php dht_template_render_cookie_footer_links( $market ); ?>' . "\n",
-        ),
-        '',
-        $normalized_cluster
-    );
-    tct_assert( file_get_contents( $legacy_cluster ) === $normalized_cluster,
-        'Legacy and modular international cluster renderers must match except for the stylesheet version.' );
+// The shared international structural renderer intentionally diverges from the
+// retired monolith. Preserve behavioral checks instead of requiring byte parity.
+tct_assert( false !== strpos( $cluster_view, "require_once __DIR__ . '/template-cookie-footer.php';" )
+    && false !== strpos( $cluster_view, 'dht_template_render_cookie_footer_links( $market );' ),
+    'International privacy links remain present in the modular renderer.' );
+tct_assert( 3 === substr_count( $structure_context, 'FROM %i' ), 'All structural relation queries use prepared SQL identifiers.' );
+foreach ( array( 'primary', 'secondary' ) as $role ) {
+    foreach ( array( 'desktop', 'mobile' ) as $device ) {
+        $variant = file_get_contents( TCT_DIR . 'templates/template-hub-' . $role . '-' . $device . '.php' );
+        if ('mobile' === $device) {
+            tct_assert(false !== strpos($variant, "require __DIR__ . '/template-hub-" . $role . "-desktop.php';"), 'Mobile hub delegates to the shared layout.');
+            $variant = file_get_contents(TCT_DIR . 'templates/template-hub-' . $role . '-desktop.php');
+        }
+        tct_assert( false !== strpos( $variant, "require __DIR__ . '/template-cluster-international.php';" )
+            && false !== strpos( $variant, '$taxocommerce_templates_structure_role = ' ), 'International hubs use the shared market shell.' );
+        tct_assert( false !== strpos( $variant, 'dht_template_render_header();' ), 'Spanish hub rendering remains available.' );
+    }
 }
 
 // FRONT composer pilot: pure configuration contracts and no changes to public PHP.
@@ -354,6 +354,27 @@ tct_assert(count(TCT_Routing_Admin::visible($sample, $sample_map, 'pending')) ==
     'A disabled saved mapping is available to configure again.');
 tct_assert(count(TCT_Routing_Admin::visible($sample, $sample_map, 'managed', 'WordPress', 'front')) === 1,
     'The view preserves family/search filtering.');
+$affiliate_items = array('affiliate'=>array('label'=>'Producto afiliado','group'=>'WooCommerce - paginas','native'=>'single-product.php','role'=>''));
+tct_assert(isset(TCT_Routing_Admin::visible($affiliate_items, array(), 'managed')['affiliate']),
+    'Affiliate is accessible in the main routing view before assignment.');
+tct_assert(isset(TCT_Routing_Admin::visible($affiliate_items, array(), 'pending')['affiliate']),
+    'Unassigned affiliate is still pending; visible does not mean active.');
+tct_assert(!TCT_Routing_Admin::managed(null), 'No assignment must not be reported active.');
+tct_assert(isset(TCT_Routing_Admin::visible($affiliate_items, array(), 'managed', 'all', 'template-affiliate.php')['affiliate']),
+    'Find the default affiliate file even without a saved mapping.');
+foreach (TCT_Routing_Admin::affiliate_renderers() as $renderer) {
+    $source_path = TCT_Router::path($renderer);
+    tct_assert('' !== $source_path, 'Affiliate renderer is available: ' . $renderer);
+    $copy = TCT_Template_Editor::affiliate_copy_source(file_get_contents($source_path));
+    tct_assert(is_array(token_get_all($copy, TOKEN_PARSE)), 'Persistent affiliate copy retains valid PHP: ' . $renderer);
+    foreach (token_get_all($copy) as $token) {
+        tct_assert(!is_array($token) || T_DIR !== $token[0], 'No library-relative bundled dependencies: ' . $renderer);
+    }
+}
+$copy_fixture = '<?php require __DIR__ . "/helper.php"; echo "__DIR__";';
+tct_assert(strpos(TCT_Template_Editor::affiliate_copy_source($copy_fixture), "(TCT_DIR . 'templates')") !== false
+    && strpos(TCT_Template_Editor::affiliate_copy_source($copy_fixture), 'echo "__DIR__"') !== false,
+    'Rewrite only the magic directory token, not literal strings.');
 $seed_source = file_get_contents(TCT_DIR . 'includes/class-tct-router.php');
 tct_assert(strpos($seed_source, "'template_file'           => ''") !== false
     && strpos($seed_source, "'is_active'              => 0") !== false
@@ -382,6 +403,7 @@ tct_assert(strpos($manager_view, 'TCT_Front_Composer::render( true )') !== false
     && strpos($manager_view, 'TCT_Template_Editor::render( true )') !== false
     && strpos($manager_view, "TCT_Request_Admin::admin_url( 'routing' )") !== false,
     'Designer must link back to routing and reuse the existing editor.');
+tct_assert(false === strpos($manager_view, 'render_design_selector'), 'Do not duplicate the routing inventory in the Designer.');
 $front_composer_class = file_get_contents(TCT_DIR . 'includes/class-tct-front-composer.php');
 tct_assert(strpos($front_composer_class, "'designer', 'manager', 'composer', 'editor'") !== false,
     'Composer scripts must load in the Designer tab.');
@@ -403,6 +425,11 @@ $design = array(
     )),
 );
 $es_design = TCT_Designs::config($design, 'ES');
+$copy_target = array('id'=>'destination','route'=>'affiliate','file'=>'template-affiliate.php','active'=>true,'countries'=>array('ES','FR'),'layouts'=>array('ES'=>array('desktop'=>array(),'mobile'=>array())));
+$copy_result = TCT_Designs::with_copied_layout($copy_target, 'FR', $es_design);
+tct_assert($copy_result['layouts']['FR']['desktop'] === $es_design['desktop'] && $copy_result['layouts']['FR']['mobile'] === $es_design['mobile'], 'Copy both device compositions.');
+unset($copy_result['layouts']['FR']);
+tct_assert($copy_result === $copy_target, 'Copy preserves route, identity, status, files and other countries.');
 $fr_design = TCT_Designs::config($design, 'FR');
 tct_assert($es_design['desktop'][0]['id'] === 'header'
     && count($es_design['desktop']) > 1
@@ -558,15 +585,112 @@ tct_assert( strpos( $entrypoint, "load_textdomain( \$domain, \$catalog );" ) !==
 
 
 
-$sync_src = file_get_contents( TCT_DIR . 'includes/class-tct-category-content-sync.php' );
-tct_assert( strpos( $sync_src, 'check_admin_referer( self::ACTION )' ) !== false,
-    'SEO content reconciliation requires nonce' );
-tct_assert( strpos( $sync_src, "current_user_can( 'manage_options' )" ) !== false,
-    'SEO content reconciliation requires administrator permissions' );
-tct_assert( strpos( $sync_src, 'hash_equals( self::fingerprint(' ) !== false,
-    'SEO content reconciliation rejects edits after preview' );
-tct_assert( strpos( $sync_src, "array( 'id' => absint( \$row['id'] ) )" ) !== false,
-    'SEO content reconciliation updates one precise legacy row, not a full category group' );
-tct_assert( strpos( $entrypoint, "TCT_Category_Content_Sync::render();" ) !== false,
-    'SEO content reconciliation stays inside Templates' );
+// Compare every catalog with the template and its compiled binary, including plurals.
+function tct_smoke_po_entries( $path ) {
+    $entries = array();
+    $id = null;
+    $plural = null;
+    $values = array();
+    $part = '';
+    $index = 0;
+    $flush = static function () use ( &$entries, &$id, &$plural, &$values, &$part ) {
+        if ( null !== $id ) {
+            $key = $id . ( null === $plural ? '' : "\0" . $plural );
+            tct_assert( ! array_key_exists( $key, $entries ), 'Duplicate gettext key.' );
+            $entries[ $key ] = implode( "\0", $values );
+        }
+        $id = null;
+        $plural = null;
+        $values = array();
+        $part = '';
+    };
+    foreach ( file( $path, FILE_IGNORE_NEW_LINES ) as $line ) {
+        if ( 0 === strpos( $line, 'msgid ' ) ) {
+            $flush();
+            $id = json_decode( substr( $line, 6 ), true );
+            $part = 'id';
+        } elseif ( 0 === strpos( $line, 'msgid_plural ' ) ) {
+            $plural = json_decode( substr( $line, 13 ), true );
+            $part = 'plural';
+        } elseif ( preg_match( '/^msgstr(?:\[(\d+)\])? (.*)$/', $line, $match ) ) {
+            $index = (int) ( $match[1] ?? 0 );
+            $values[ $index ] = json_decode( $match[2], true );
+            $part = 'value';
+        } elseif ( isset( $line[0] ) && '"' === $line[0] ) {
+            $fragment = json_decode( $line, true );
+            if ( 'id' === $part ) {
+                $id .= $fragment;
+            } elseif ( 'plural' === $part ) {
+                $plural .= $fragment;
+            } elseif ( 'value' === $part ) {
+                $values[ $index ] .= $fragment;
+            }
+        } elseif ( '' === trim( $line ) ) {
+            $flush();
+        }
+    }
+    $flush();
+    ksort( $entries );
+    return $entries;
+}
+$catalog_stem = TCT_DIR . 'languages/taxocommerce-templates';
+$catalog_pot = tct_smoke_po_entries( $catalog_stem . '.pot' );
+tct_assert( count( $catalog_pot ) >= 736, 'Administrative catalog must include all remaining manual translations.' );
+foreach ( array( 'Manual de usuario', 'Manual técnico', 'Índice de manuales', 'Diagnóstico y resolución de incidencias', 'Comprobación recomendada', 'La plantilla guardada no aparece en la web.', 'Guarda una copia de seguridad de los archivos personalizados, las tablas y las opciones del sitio.', 'No conviertas omitidos en correctos. Realiza la comprobación funcional manual que corresponda en STAGING y conserva su evidencia.' ) as $manual_key ) {
+    tct_assert( array_key_exists( $manual_key, $catalog_pot ), 'Missing manual gettext key: ' . $manual_key );
+}
+// Check the actual administrative source, rather than only a fixed key count.
+$catalog_admin_files = array( 'taxocommerce-templates.php', 'includes/class-tct-header-editor.php', 'includes/class-tct-header-publication.php', 'includes/class-tct-header-renderer.php', 'includes/class-tct-header-shortcodes.php', 'includes/class-tct-header-frontend.php', 'includes/class-tct-footer-frontend.php', 'includes/class-tct-style-model.php', 'includes/class-tct-complements.php', 'includes/class-tct-manual.php', 'includes/class-tct-autocheck.php', 'includes/class-tct-request-admin.php', 'includes/class-tct-unified-manager.php', 'includes/class-tct-designs.php', 'includes/class-tct-routing-admin.php', 'includes/class-tct-front-composer.php', 'includes/class-tct-template-editor.php', 'includes/class-tct-association-audit.php', 'includes/admin-branding.php' );
+foreach ( $catalog_admin_files as $catalog_source_file ) {
+    $tokens = array_values( array_filter( token_get_all( file_get_contents( TCT_DIR . $catalog_source_file ) ), static function ( $token ) {
+        return ! is_array( $token ) || ! in_array( $token[0], array( T_WHITESPACE, T_COMMENT, T_DOC_COMMENT ), true );
+    } ) );
+    foreach ( $tokens as $i => $token ) {
+        if ( ! is_array( $token ) || T_STRING !== $token[0] || ! in_array( $token[1], array( '__', '_e', 'esc_html__', 'esc_html_e', 'esc_attr__', 'esc_attr_e' ), true ) || '(' !== ( $tokens[$i + 1] ?? null ) || ',' !== ( $tokens[$i + 3] ?? null ) ) {
+            continue;
+        }
+        $literal = $tokens[$i + 2] ?? null;
+        $domain = $tokens[$i + 4] ?? null;
+        if ( ! is_array( $literal ) || T_CONSTANT_ENCAPSED_STRING !== $literal[0] || ! is_array( $domain ) || T_CONSTANT_ENCAPSED_STRING !== $domain[0] || ! in_array( $domain[1], array( "'taxocommerce-templates'", '"taxocommerce-templates"' ), true ) ) {
+            continue;
+        }
+        $key = substr( $literal[1], 1, -1 );
+        if ( "'" === $literal[1][0] ) {
+            $key = str_replace( array( "\\\\", "\\'" ), array( "\\", "'" ), $key );
+        } else {
+            $key = stripcslashes( $key );
+        }
+        tct_assert( array_key_exists( $key, $catalog_pot ), 'Missing administrative gettext key in ' . $catalog_source_file . ': ' . $key );
+    }
+}
+foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $catalog_locale ) {
+    $po = tct_smoke_po_entries( $catalog_stem . '-' . $catalog_locale . '.po' );
+    $mo = tct_smoke_mo_entries( $catalog_stem . '-' . $catalog_locale . '.mo' );
+    ksort( $mo );
+    tct_assert( array_keys( $po ) === array_keys( $catalog_pot ), 'POT/PO keys must agree: ' . $catalog_locale );
+    tct_assert( $po === $mo, 'PO/MO values must agree: ' . $catalog_locale );
+    foreach ( $po as $key => $value ) {
+        if ( '' !== $key ) {
+            tct_assert( ! in_array( '', explode( "\0", $value ), true ), 'Every translation and plural must be present.' );
+        }
+    }
+}
+tct_assert( false !== strpos( $entrypoint, 'determine_locale()' ), 'Use WordPress request locale, including administrator profile locale.' );
+
+// Retired category reconciliation must not be loaded or accessible through the admin.
+tct_assert( ! file_exists( TCT_DIR . 'includes/class-tct-category-content-sync.php' ),
+    'obsolete category reconciliation implementation removed' );
+foreach ( array( 'category-sync', 'TCT_Category_Content_Sync', 'class-tct-category-content-sync.php', 'tct_sync_category_content' ) as $retired ) {
+    tct_assert( false === strpos( $entrypoint, $retired ), 'retired sync has no navigation, loader or endpoint: ' . $retired );
+}
+// Preserve the public description source and native fallback, not the manual copy tool.
+foreach ( array( 'desktop', 'mobile' ) as $device ) {
+    $category_src = file_get_contents( TCT_DIR . 'templates/template-category-' . $device . '.php' );
+    tct_assert( false !== strpos( $category_src, "require dirname(__DIR__) . '/includes/category-details-context.php';" ), 'Shared category context: ' . $device );
+    $category_src = file_get_contents( TCT_DIR . 'includes/category-details-context.php' );
+    tct_assert( false !== strpos( $category_src, "seo_role = 'description'" ),
+        'existing SEO category description reader retained: ' . $device );
+    tct_assert( false !== strpos( $category_src, 'term_description($term->term_id)' ),
+        'native WooCommerce description fallback retained: ' . $device );
+}
 echo "OK: Smoke tests TaxoCommerce Templates\n";

@@ -3458,3 +3458,48 @@ msgid "Atención: %d redirección guardada en TaxoCommerce dejará de funcionar 
 msgid_plural "Atención: %d redirecciones guardadas en TaxoCommerce dejarán de funcionar (las de OPNV siguen activas)."
 msgstr[0] ""
 msgstr[1] ""
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Edición masiva"
+msgstr ""
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Elementos por página"
+msgstr ""
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Recargar"
+msgstr ""
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Detener"
+msgstr ""
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Añadir"
+msgstr ""
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Precio normal"
+msgstr ""
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Precio de oferta"
+msgstr ""
+
+#: includes/class-taxocommerce-core-menu-editor.php
+msgid "Subir"
+msgstr ""
+
+#: includes/class-taxocommerce-core-menu-editor.php
+msgid "Bajar"
+msgstr ""
+
+#: includes/class-taxocommerce-core-menu-editor.php
+#: includes/class-taxocommerce-core-block-navigation.php
+#: includes/class-taxocommerce-core-user-guide.php
+msgid "Usa Subir y Bajar para cambiar el orden de elementos del mismo nivel; sus submenús se mueven con ellos. Pulsa Guardar menú para aplicar el nuevo orden."
+msgstr ""
+
+#: includes/class-taxocommerce-core-technical-guide.php
+msgid "El orden clásico se guarda en menu_order; la navegación de bloques valida una permutación de enlaces hermanos y conserva los bloques y atributos restantes."
+msgstr ""

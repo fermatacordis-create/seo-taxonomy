@@ -9,12 +9,12 @@ on:
         required: false
         default: false
       deploy_pro:
-        description: 'Explicit approval: update PRO only on a manual workflow run'
+        description: 'Marcar true para autorizar el paso final a PRO (tras STAGING y Plugin Check)'
         type: boolean
         required: true
         default: false
       target_plugin:
-        description: 'Optional plugin slug for scoped deployment and check, e.g. taxocommerce-core'
+        description: 'Para esta entrega: taxocommerce-dependiente (evita sincronizar otros plugins)'
         type: string
         required: false
         default: ''
@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 # NEVER auto-run. Only a user-approved manual workflow_dispatch with deploy_pro=true may reach PRO.
-# Normal staging merges use deploy-staging.yml, never this three-stage workflow.
+# Staging merges NEVER deploy; this manual pipeline propagates explicit consent.
 # The shared FTPS delivery is serialized by the called deploy-staging.yml
 # workflow, NOT by this entire pipeline. Holding the global concurrency
 # lock during 20 Plugin Check jobs starved later STAGING/Focazul releases,
@@ -40,6 +40,30 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
+      - name: Validate manual plugin scope and show selected release
+        env:
+          SELECTED_PLUGIN: ${{ inputs.target_plugin || '' }}
+          APPROVED: ${{ inputs.deploy_pro }}
+          FULL_SYNC: ${{ inputs.full_sync || false }}
+        run: |
+          set -euo pipefail
+          if [ -n "$SELECTED_PLUGIN" ]; then
+            if ! [[ "$SELECTED_PLUGIN" =~ ^taxocommerce-[a-z0-9-]+$ ]]; then
+              echo "::error::Invalid plugin slug: $SELECTED_PLUGIN"
+              exit 1
+            fi
+            if [ ! -f "$SELECTED_PLUGIN/$SELECTED_PLUGIN.php" ]; then
+              echo "::error::Selected plugin not found in STAGING: $SELECTED_PLUGIN"
+              exit 1
+            fi
+          fi
+          {
+            echo "## Manual STAGING -> Plugin Check -> PRO"
+            echo "Selected plugin: \`${SELECTED_PLUGIN:-all changed plugins}\`"
+            echo "Production approved: \`$APPROVED\`"
+            echo "Full STAGING reconciliation: \`$FULL_SYNC\`"
+            echo "Source revision: \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Reject non-staging refs and skip obsolete queued releases
         id: version
         env:
@@ -66,6 +90,7 @@ jobs:
     if: needs.preflight.outputs.current == 'true'
     uses: ./.github/workflows/deploy-staging.yml
     with:
+      approve_deploy: ${{ inputs.deploy_pro }}
       full_sync: ${{ inputs.full_sync || false }}
       target_plugin: ${{ inputs.target_plugin || '' }}
     secrets: inherit
@@ -140,7 +165,7 @@ jobs:
             echo '1. Inspect the failed job logs and identify the actual root cause.'
             echo '2. Correct the source or deployment configuration in a dedicated branch.'
             echo '3. Open a PR to staging, validate it, then merge.'
-            echo '4. Merge the fix into staging: the separate STAGING/Focazul-only workflow runs; PRO needs fresh explicit manual approval.'
+            echo '4. After the merge, request manual authorization for STAGING/Focazul; PRO needs fresh explicit manual approval.'
             echo
             echo '**Never force a production deployment past a failed gate.**'
           } > pipeline-failure.md

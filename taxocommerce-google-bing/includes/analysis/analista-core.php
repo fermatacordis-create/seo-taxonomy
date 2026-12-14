@@ -5,6 +5,8 @@
 
 defined('ABSPATH') || exit;
 
+require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-data-quality.php';
+
 if (!defined('SEO_ANALISTA_OPTION_SETTINGS')) {
     define('SEO_ANALISTA_OPTION_SETTINGS', 'seo_analista_settings');
 }
@@ -121,7 +123,6 @@ if (!function_exists('seo_analista_query_is_actionable')) {
         // Operadores de búsqueda y consultas de diagnóstico del propio dominio
         // no son demanda que deba convertirse en contenido o catálogo.
         if (preg_match('/^(site|cache|related|info|inurl|intitle|allintitle|allinurl)\s+/i', $normalized)) return false;
-        if (strpos($normalized, 'site www distribuidordeherramientas es') === 0) return false;
         if (preg_match('/\b(site|cache|related|info|inurl|intitle|allintitle|allinurl):/i', $raw)) return false;
 
         // Rechaza residuos técnicos que hayan sobrevivido al saneado.
@@ -134,17 +135,27 @@ if (!function_exists('seo_analista_query_is_actionable')) {
 }
 
 
+if (!function_exists('seo_analista_market_country')) {
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Analysis compatibility helper.
+    function seo_analista_market_country() {
+        if (function_exists('WC') && WC() && isset(WC()->countries) && is_callable(array(WC()->countries, 'get_allowed_countries'))) {
+            $allowed = (array) WC()->countries->get_allowed_countries();
+            if (count($allowed) === 1) {
+                $code = strtoupper((string) key($allowed));
+                if (preg_match('/^[A-Z]{2}$/D', $code)) {
+                    return array('country_id'=>$code, 'label'=>(string) current($allowed));
+                }
+            }
+        }
+        return array('country_id'=>'', 'label'=>'');
+    }
+}
+
 if (!function_exists('seo_analista_get_settings')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_get_settings() {
         $defaults = array(
-            'competitors' => array(
-                'herramientastalavera.es',
-                'maquinasyherramientasonline.com',
-                'suinbasa.com',
-                'brikum.com',
-                'leroymerlin.es',
-            ),
+            'competitors' => array(),
             'tracked_keywords' => array(),
             'validation' => array(
                 'small_sample_max' => 4,
@@ -267,18 +278,16 @@ if (!function_exists('seo_analista_save_settings_handler')) {
 if (!function_exists('seo_analista_resolve_property_id')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_resolve_property_id() {
-        if (function_exists('seo_google_get_settings')) {
-            $settings = (array) seo_google_get_settings();
-            if (!empty($settings['property_id'])) return (string) $settings['property_id'];
+        // Never choose a different property just because old SQL rows exist.
+        if (is_callable(array('TaxoCommerce_Google_Bing_GSC_Sync_Bridge', 'selected'))) {
+            $choice = TaxoCommerce_Google_Bing_GSC_Sync_Bridge::selected();
+            return (string) ($choice['site'] ?? '');
         }
-        if (!function_exists('seo_google_table')) return '';
-        global $wpdb;
-        $table = esc_sql( seo_google_table('search_data') );
-        if (function_exists('seo_analista_table_exists') && !seo_analista_table_exists($table)) return '';
-        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Trusted internal table identifiers; generated value placeholders are bound using wpdb::prepare (WordPress 5.8 compatibility).
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Native live read/write of plugin-owned tables, retaining immediate reporting consistency; query values are prepared.
-        return (string) $wpdb->get_var("SELECT property_id FROM {$table} WHERE property_id<>'' ORDER BY data_date DESC, id DESC LIMIT 1");
-        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+        if (is_callable(array('TaxoCommerce_Google_Bing_Connections', 'google_settings'))) {
+            $settings = TaxoCommerce_Google_Bing_Connections::google_settings();
+            return !empty($settings['service_account_json']) ? (string) ($settings['search_console_site_url'] ?? '') : '';
+        }
+        return '';
     }
 }
 
@@ -562,9 +571,12 @@ if (!function_exists('seo_analista_intent')) {
         $q = seo_analista_normalize_text($query);
         if ($q === '') return 'informativa';
 
-        $brand_terms = array('distribuidor de herramientas', 'distribuidordeherramientas', 'distribuidor herramientas');
-        foreach ($brand_terms as $term) {
-            if (strpos($q, $term) !== false) return 'navegacion';
+        $name = seo_analista_normalize_text(get_bloginfo('name'));
+        $host = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
+        $host = preg_replace('/^www\./', '', $host);
+        $brand_terms = array($name, str_replace(' ', '', $name), seo_analista_normalize_text($host));
+        foreach (array_unique($brand_terms) as $term) {
+            if (strlen($term) >= 4 && strpos(' ' . $q . ' ', ' ' . $term . ' ') !== false) return 'navegacion';
         }
 
         if (preg_match('/\b(comprar|precio|precios|oferta|ofertas|tienda|venta|envio|barato|barata|stock|pedido)\b/', $q)) {
@@ -637,10 +649,8 @@ if (!function_exists('seo_analista_page_type_summary')) {
 if (!function_exists('seo_analista_percent_change')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_percent_change($current, $previous) {
-        $current = (float) $current;
-        $previous = (float) $previous;
-        if ($previous == 0.0) return $current > 0 ? null : 0.0;
-        return (($current - $previous) / abs($previous)) * 100;
+        $result = TaxoCommerce_Insights_Data_Quality::metric_comparison( $current, $previous );
+        return $result['comparison']['percent_change'];
     }
 }
 
@@ -740,7 +750,7 @@ if (!function_exists('seo_analista_top_opportunities')) {
 
 if (!function_exists('seo_analista_get_data')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-    function seo_analista_get_data($days = 28) {
+    function seo_analista_get_data($days = 28, $evidence_only = false, $include_pages = true) {
         $days = seo_analista_days($days);
         $empty = array(
             'ready' => false,
@@ -769,18 +779,32 @@ if (!function_exists('seo_analista_get_data')) {
 
         $queries = seo_analista_query_rows($property_id, $period['date_from'], $period['date_to'], 10000);
         $previous_queries = seo_analista_query_rows($property_id, $period['previous_date_from'], $period['previous_date_to'], 10000);
-        $pages = seo_analista_page_rows($property_id, $period['date_from'], $period['date_to'], 3000);
-        $previous_pages = seo_analista_page_rows($property_id, $period['previous_date_from'], $period['previous_date_to'], 3000);
-
-        $distribution = seo_analista_distribution($queries);
-        $previous_distribution = seo_analista_distribution($previous_queries);
+        $pages = (!$evidence_only || $include_pages) ? seo_analista_page_rows($property_id, $period['date_from'], $period['date_to'], 3000) : array();
+        $previous_pages = (!$evidence_only || $include_pages) ? seo_analista_page_rows($property_id, $period['previous_date_from'], $period['previous_date_to'], 3000) : array();
 
         $current_metrics = seo_analista_period_metrics($property_id, $period['date_from'], $period['date_to']);
         $previous_metrics = seo_analista_period_metrics($property_id, $period['previous_date_from'], $period['previous_date_to']);
+
+        // The specialist only needs measured rows and source identity.
+        // Do not compute opportunities, intent for the whole catalog or
+        // legacy strategy data just to display Search Console evidence.
+        if ($evidence_only) {
+            return array(
+                'ready' => true, 'days' => $days, 'period' => $period,
+                'property_fingerprint' => hash('sha256', $property_id),
+                'current' => $current_metrics, 'previous' => $previous_metrics,
+                'queries' => $queries, 'previous_queries' => $previous_queries,
+                'pages' => $pages, 'previous_pages' => $previous_pages,
+            );
+        }
+        $distribution = seo_analista_distribution($queries);
+        $previous_distribution = seo_analista_distribution($previous_queries);
         // El contador visible usa consultas ya saneadas y fusionadas para que
         // las colas de metadatos historicas no inflen artificialmente el KPI.
         $current_metrics['queries'] = count($queries);
         $previous_metrics['queries'] = count($previous_queries);
+        $coverage = class_exists('TaxoCommerce_Insights_Data_Quality', false)
+            ? TaxoCommerce_Insights_Data_Quality::comparison_coverage(array('current'=>$current_metrics, 'previous'=>$previous_metrics)) : array();
 
         return array(
             'ready' => true,
@@ -797,7 +821,7 @@ if (!function_exists('seo_analista_get_data')) {
             'previous_distribution' => $previous_distribution,
             'intent_distribution' => seo_analista_intent_distribution($queries),
             'page_types' => seo_analista_page_type_summary($pages),
-            'opportunities' => seo_analista_top_opportunities($queries, $previous_queries, 40),
+            'opportunities' => seo_analista_top_opportunities($queries, !empty($coverage['comparable']) ? $previous_queries : array(), 40),
             'visibility_index' => seo_analista_visibility_index($distribution),
             'previous_visibility_index' => seo_analista_visibility_index($previous_distribution),
         );

@@ -7,7 +7,6 @@
 defined( 'ABSPATH' ) || exit;
 final class TCMAILPRO_Accounts {
     const OPTION = 'tcmailpro_accounts';
-    const LIMIT = 20;
 
     public static function ready() {
         return function_exists( 'openssl_encrypt' ) && function_exists( 'openssl_decrypt' ) &&
@@ -149,9 +148,6 @@ final class TCMAILPRO_Accounts {
         if ( $id && null === $position ) {
             return false;
         }
-        if ( null === $position && count( $list ) >= self::LIMIT ) {
-            return false;
-        }
         $secret = $password !== '' ? self::encrypt( $password ) : ( null !== $position ? $list[ $position ]['secret'] : false );
         if ( ! $secret ) {
             return false;
@@ -164,6 +160,7 @@ final class TCMAILPRO_Accounts {
             $list[ $position ] = $data;
         }
         update_option( self::OPTION, array_values( $list ), false );
+        TCMAILPRO_Diagnostics::clear( $data['id'] );
         return true;
     }
 
@@ -179,6 +176,7 @@ final class TCMAILPRO_Accounts {
             return false;
         }
         update_option( self::OPTION, $filtered, false );
+        TCMAILPRO_Diagnostics::clear( $id );
         return true;
     }
 }

@@ -108,6 +108,8 @@ final class TaxoCommerce_Images {
 			array(
 				'ajax' => admin_url( 'admin-ajax.php' ),
 				'nonce' => wp_create_nonce( 'taxocommerce_images_background' ),
+				'sourceMedia' => __( 'desde Media', 'taxocommerce-images' ),
+				'sourceSupplier' => __( 'desde proveedor', 'taxocommerce-images' ),
 			)
 		);
 
@@ -232,7 +234,7 @@ final class TaxoCommerce_Images {
 	 */
 	public function add_core_product_kpi( $cards, $content_type ) {
 		if ( 'products' === $content_type && post_type_exists( 'product' ) ) {
-			$cards[ __( 'Productos sin imagen', 'taxocommerce-images' ) ] = $this->products_without_featured_image_count();
+			$cards[ __( 'Productos sin imagen destacada local', 'taxocommerce-images' ) ] = $this->products_without_featured_image_count();
 		}
 		return $cards;
 	}
@@ -309,16 +311,57 @@ final class TaxoCommerce_Images {
 
 
 	/**
+	 * Render registered candidates without loading remote images automatically.
+	 * @param int $id Product ID.
+	 */
+	private function render_supplier_choices( $id ) {
+		$urls = TaxoCommerce_Images_Assignment::supplier_urls( $id );
+		foreach ( array( '_taxocommerce_images_supplier_assignment' => __( 'Automático', 'taxocommerce-images' ), '_taxocommerce_images_supplier_manual_result' => __( 'Manual', 'taxocommerce-images' ) ) as $meta_key => $label ) {
+			$last = get_post_meta( $id, $meta_key, true );
+			if ( ! is_array( $last ) || empty( $last['code'] ) ) {
+				continue;
+			}
+			$detail = ! empty( $last['http_status'] ) ? ' · HTTP ' . absint( $last['http_status'] ) : ( ! empty( $last['transport_code'] ) ? ' · ' . sanitize_key( $last['transport_code'] ) : '' );
+			echo '<p class="description">' . esc_html( $label . ': ' . $last['code'] . $detail . ' · ' . ( $last['at'] ?? '' ) ) . '</p>';
+		}
+		if ( ! $urls ) {
+			return;
+		}
+		?>
+		<details class="tci-supplier-choices">
+			<summary><?php echo esc_html( sprintf( /* translators: %d: number of registered supplier images. */ __( 'Ver imágenes del proveedor (%d)', 'taxocommerce-images' ), count( $urls ) ) ); ?></summary>
+			<p class="description"><?php esc_html_e( 'Imágenes externas registradas; su disponibilidad no está verificada. Abre la fotografía original y elige una para importarla a Media. La galería externa se conserva.', 'taxocommerce-images' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="taxocommerce_images_assign_supplier">
+				<input type="hidden" name="scope" value="product">
+				<input type="hidden" name="object_id" value="<?php echo esc_attr( (string) $id ); ?>">
+				<?php wp_nonce_field( 'taxocommerce_images_assign_supplier', 'taxocommerce_images_nonce' ); ?>
+				<ol>
+					<?php foreach ( $urls as $url ) : ?>
+						<li>
+							<label><input type="radio" name="supplier_selection" value="<?php echo esc_attr( hash( 'sha256', $url ) ); ?>" required> <?php esc_html_e( 'Seleccionar', 'taxocommerce-images' ); ?></label>
+							<a href="<?php echo esc_url( $url, array( 'http', 'https' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Ver imagen del proveedor', 'taxocommerce-images' ); ?></a>
+						</li>
+					<?php endforeach; ?>
+				</ol>
+				<p><label><input type="checkbox" name="supplier_authorized" value="1" required> <?php esc_html_e( 'Dispongo de autorización para utilizar la imagen.', 'taxocommerce-images' ); ?></label></p>
+				<button type="submit" class="button button-secondary"><?php esc_html_e( 'Asignar imagen del proveedor', 'taxocommerce-images' ); ?></button>
+			</form>
+		</details>
+		<?php
+	}
+
+	/**
 	 * Four independently paged reports, restricted to related categories.
 	 * Every action is a real nonce-verified, administrator-only handler.
 	 *
 	 * @return void
 	 */
 	private function render_assignment() {
-		echo '<div class="notice notice-info inline"><p>' . esc_html__( 'Productos: solo se propone una imagen de su propia galería. Nunca la de otro producto. Cada grupo de asignación tiene su propio regulador 1–5 y puede ejecutarse en paralelo con los demás; los lotes son internos y adaptativos.', 'taxocommerce-images' ) . '</p></div>';
+		echo '<div class="notice notice-info inline"><p>' . esc_html__( 'Productos: se reutiliza una imagen propia de Media o se descarga la primera imagen activa del mismo producto en el proveedor. Sin candidato, asignación manual. Nunca se utilizan imágenes de categorías ni de otros productos. Los lotes son adaptativos (1–5).', 'taxocommerce-images' ) . '</p></div>';
 		?>
 		<h2><?php esc_html_e( 'Asignación de imágenes por categorías relacionadas', 'taxocommerce-images' ); ?></h2>
-		<p><?php esc_html_e( 'Primero se propone la imagen asociada a la categoría; después, imágenes de productos o entradas pertenecientes a esa categoría. No se utiliza una imagen aleatoria de Media ni se descargan imágenes de proveedores.', 'taxocommerce-images' ); ?></p>
+		<p><?php esc_html_e( 'Para páginas, entradas y categorías se reutilizan imágenes de sus relaciones. Los productos sin destacada local pueden importar una imagen del proveedor automáticamente o mediante selección manual.', 'taxocommerce-images' ); ?></p>
 		<p><?php esc_html_e( 'Puedes asignar individualmente una imagen sugerida, elegir una imagen existente en Media, lanzar una pasada automática completa por grupo o subir un archivo desde tu equipo. La pasada automática se divide en lotes internos regulados y puede pausarse o reanudarse sin un control central.', 'taxocommerce-images' ); ?></p>
 		<?php
 		foreach ( TaxoCommerce_Images_Assignment::scopes() as $scope => $heading ) {
@@ -335,7 +378,7 @@ final class TaxoCommerce_Images {
 			?>
 			<section class="tci-assign-section" id="tc-assign-<?php echo esc_attr( $scope ); ?>">
 				<?php TaxoCommerce_Images_Background::render_panel( 'assignment_' . $scope ); ?>
-				<h2><?php echo esc_html( $heading ); ?> <small>(<?php echo esc_html( number_format_i18n( absint( $report['total'] ) ) ); ?> <?php esc_html_e( 'sin imagen', 'taxocommerce-images' ); ?>)</small></h2>
+				<h2><?php echo esc_html( $heading ); ?> <small>(<?php echo esc_html( number_format_i18n( absint( $report['total'] ) ) ); ?> <?php echo esc_html( 'product' === $scope ? __( 'sin imagen destacada local', 'taxocommerce-images' ) : __( 'sin imagen', 'taxocommerce-images' ) ); ?>)</small></h2>
 				<?php if ( 'product' === $scope && ! post_type_exists( 'product' ) ) : ?>
 					<p><?php esc_html_e( 'No hay un tipo de producto registrado. Este apartado se activa con WooCommerce.', 'taxocommerce-images' ); ?></p>
 				<?php elseif ( empty( $report['total'] ) ) : ?>
@@ -368,7 +411,7 @@ final class TaxoCommerce_Images {
 						<button type="button" class="button button-primary" data-tci-assignment-operation="start"><?php esc_html_e( 'Asignar automáticamente todo el grupo', 'taxocommerce-images' ); ?></button>
 						<button type="button" class="button" data-tci-assignment-operation="scan" <?php disabled( empty( $assignment_state ) || 'running' !== ( $assignment_state['status'] ?? '' ) ); ?>><?php esc_html_e( 'Continuar', 'taxocommerce-images' ); ?></button>
 						<button type="button" class="button" data-tci-assignment-pause><?php esc_html_e( 'Pausar', 'taxocommerce-images' ); ?></button>
-						<span class="description"><?php esc_html_e( 'Solo se asigna si hay un candidato de la categoría relacionada; no se cambia ninguna imagen existente.', 'taxocommerce-images' ); ?></span>
+						<span class="description"><?php echo esc_html( 'product' === $scope ? __( 'Se reutiliza una imagen propia o se importa la primera imagen del proveedor. Si no hay imagen válida, queda pendiente de asignación manual. No se cambia ninguna destacada existente.', 'taxocommerce-images' ) : __( 'Solo se asigna si hay un candidato de la categoría relacionada; no se cambia ninguna imagen existente.', 'taxocommerce-images' ) ); ?></span>
 						<p data-tci-assignment-progress role="status" aria-live="polite">
 							<?php
 							if ( $assignment_state ) {
@@ -379,6 +422,13 @@ final class TaxoCommerce_Images {
 									absint( $assignment_state['assigned'] ?? 0 ),
 									absint( $assignment_state['remaining'] ?? $report['total'] )
 								) );
+								if ( 'product' === $scope && isset( $assignment_state['assigned_media'], $assignment_state['assigned_supplier'] ) ) {
+									echo ' · ' . esc_html( sprintf(
+										/* translators: 1: local Media assignments, 2: exact supplier image assignments. */
+										__( 'Origen: %1$d desde Media y %2$d desde proveedor.', 'taxocommerce-images' ),
+										absint( $assignment_state['assigned_media'] ), absint( $assignment_state['assigned_supplier'] )
+									) );
+								}
 							} else {
 								esc_html_e( 'No hay una pasada automática iniciada.', 'taxocommerce-images' );
 							}
@@ -433,6 +483,7 @@ final class TaxoCommerce_Images {
 								</td>
 								<td>
 									<?php if ( $candidates ) : ?>
+										<?php if ( 'product' === $scope ) : ?><p class="description"><?php esc_html_e( 'Imagen propia en Media: la asignación automática la reutilizará sin descargar archivos del proveedor.', 'taxocommerce-images' ); ?></p><?php endif; ?>
 										<div class="tci-assign-candidates">
 										<?php foreach ( $candidates as $candidate ) : ?>
 											<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="tci-assign-candidate">
@@ -448,7 +499,16 @@ final class TaxoCommerce_Images {
 										<?php endforeach; ?>
 										</div>
 									<?php else : ?>
-										<p class="description"><?php esc_html_e( 'No hay imágenes válidas en las categorías relacionadas. Puedes elegir una existente de Media o subir una propia.', 'taxocommerce-images' ); ?></p>
+										<?php if ( 'product' === $scope ) : ?>
+											<?php if ( ! TaxoCommerce_Images_Assignment::supplier_urls( $id ) ) : ?>
+												<p class="description"><?php esc_html_e( 'Sin imagen propia ni fuente de proveedor registrada. Comprueba otras galerías externas o asigna una imagen desde Media manualmente.', 'taxocommerce-images' ); ?></p>
+											<?php endif; ?>
+										<?php else : ?>
+											<p class="description"><?php esc_html_e( 'No hay imágenes válidas en las categorías relacionadas. Puedes elegir una existente de Media o subir una propia.', 'taxocommerce-images' ); ?></p>
+										<?php endif; ?>
+									<?php endif; ?>
+									<?php if ( 'product' === $scope ) : ?>
+										<?php $this->render_supplier_choices( $id ); ?>
 									<?php endif; ?>
 									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="tci-assign-media" data-tci-media-picker>
 										<input type="hidden" name="action" value="taxocommerce_images_assign_media">
@@ -516,7 +576,9 @@ final class TaxoCommerce_Images {
 		echo '<h2>' . esc_html__( 'Todos los elementos sin imagen asignada', 'taxocommerce-images' ) . '</h2><div class="tcc-stat-grid">';
 		foreach ( TaxoCommerce_Images_Assignment::scopes() as $scope => $label ) {
 			$pending = TaxoCommerce_Images_Assignment::missing( $scope, 1, 1 );
-			echo '<div class="card"><strong>' . esc_html( number_format_i18n( $pending['total'] ) ) . '</strong> ' . esc_html( $label ) . '</div>';
+			$description = 'product' === $scope ? __( 'sin destacada local; puede existir una galería remota', 'taxocommerce-images' ) : __( 'sin imagen asignada', 'taxocommerce-images' );
+			$link = add_query_arg( array( 'page' => 'taxocommerce-images', 'tab' => 'assignment' ), admin_url( 'admin.php' ) ) . '#tc-assign-' . $scope;
+			echo '<div class="card"><strong>' . esc_html( number_format_i18n( $pending['total'] ) ) . '</strong> ' . esc_html( $label ) . '<p class="description">' . esc_html( $description ) . '</p><a href="' . esc_url( $link ) . '">' . esc_html__( 'Revisar y asignar', 'taxocommerce-images' ) . '</a></div>';
 		}
 		echo '</div>';
 		$formats = TaxoCommerce_Images_Inventory::formats();
@@ -542,7 +604,7 @@ final class TaxoCommerce_Images {
 		$summary      = isset( $audit['summary'] ) && is_array( $audit['summary'] ) ? $audit['summary'] : array();
 		$cards        = array(
 			__( 'Imágenes en Media', 'taxocommerce-images' )       => $total_images,
-			__( 'Productos sin imagen destacada', 'taxocommerce-images' )    => $this->products_without_featured_image_count(),
+			__( 'Productos sin destacada local', 'taxocommerce-images' )    => $this->products_without_featured_image_count(),
 			__( 'Sin ALT', 'taxocommerce-images' )                 => $summary['missing_alt'] ?? '—',
 			__( 'Sin asociación padre', 'taxocommerce-images' )    => $summary['unattached'] ?? '—',
 			__( 'Archivo físico ausente', 'taxocommerce-images' )  => $summary['missing_file'] ?? '—',
@@ -918,33 +980,7 @@ final class TaxoCommerce_Images {
 	 * @return int
 	 */
 	private function products_without_featured_image_count() {
-		if ( ! post_type_exists( 'product' ) ) {
-			return 0;
-		}
-
-		$query = new WP_Query(
-			array(
-				'post_type'      => 'product',
-				'post_status'    => array( 'publish', 'draft', 'pending', 'private' ),
-				'posts_per_page' => 1,
-				'fields'         => 'ids',
-				'no_found_rows'  => false,
-				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Admin-only catalog diagnostic.
-					'relation' => 'OR',
-					array(
-						'key'     => '_thumbnail_id',
-						'compare' => 'NOT EXISTS',
-					),
-					array(
-						'key'     => '_thumbnail_id',
-						'value'   => '0',
-						'compare' => '=',
-					),
-				),
-			)
-		);
-
-		return absint( $query->found_posts );
+		return absint( TaxoCommerce_Images_Assignment::missing( 'product', 1, 1 )['total'] );
 	}
 
 	/**

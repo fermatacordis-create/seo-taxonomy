@@ -1,3 +1,17 @@
+## [0.1.25] — 2026-12-09 — Limpieza 3/6: workers independientes (#3391)
+
+- Cleanup 3/6 (#3391): remove central-supervisor scheduling, callbacks, telemetry bridge and duplicate editorial worker from Ojeador and Ingeniero. Use native WP-Cron/Action Scheduler; editorial pause prevents new batches and resume uses the existing native step. Retain native research, editorial state, provider settings, data, existing scheduling frequency and read-only compatibility monitor. Verify independent scheduling and pause/stop without external requests; execute functional Autocheck and Code Check in CI. Update administration text in five languages.
+
+## [0.1.24] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
+
+- El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks de traducción diferidos a init. Se conservan las traducciones administrativas y los procesos existentes.
+
+## [0.1.23] — 2026-11-30 — Traducciones administrativas de Autocheck y Code Check (#3141)
+
+- Añade 81 claves gettext en ES/EN/FR/DE/NL (405 entradas), manteniendo las 233 anteriores; 314 claves y 1.570 traducciones en total.
+- Completa 73 controles, mensajes y recomendaciones de Code Check y cabecera, y ocho mensajes de Autocheck, fechas, permisos y descarga JSON. Regenera los cinco MO y amplía la regresión POT/PO/MO.
+- Sin cambios en Ojeador, Ingeniero, conexiones, peticiones externas, procesos, datos ni otros plugins.
+
 ## [0.1.22] — 2026-11-13 — Code Check equiparado a Core 0.4.82 (#2626)
 
 - Code Check equiparado a Core 0.4.82: reglas autónomas PHP/WordPress/seguridad, clasificación por gravedad, detalles de archivos y recomendaciones, resumen y JSON; sin modificar el Autotest funcional. Issue #2626.

@@ -1,3 +1,25 @@
+## [0.4.41] — 2026-12-13 — Separación de exportación e importación individual (#3610)
+
+- Move native selectable CSV export to Exportación, alongside advanced block-based exports and Media ZIP download. Importación individual contains only CSV upload/mapping/progress and Media ZIP import; preserve the existing handlers, permissions, formats, fields, batch queue and persisted data. Update manuals, localized labels and tab-isolation regressions. Issue #3610.
+
+## [0.4.40] — 2026-12-03 — Traducciones de administración y manuales (#3237)
+
+- Completa las 344 entradas PO vacías e incorpora 72 claves administrativas y de manual por idioma (360 entradas). Total: 704 entradas resueltas; 397 claves por idioma ES/EN/FR/DE/NL, sin entradas vacías. Conserva los valores anteriores y ambas claves plurales, recompila los cinco MO y amplía la regresión. Sin cambios en importaciones, exportaciones, colas ni datos.
+
+## [0.4.39] — 2026-11-26 — Independent administration header (#2985)
+
+- Restrict the full Import-Export header and its branding hooks to its own exact registered admin route. Independent Lite screens no longer display the full plugin header.
+- Preserve the full plugin header on its own screen and all existing CSV, Media and queue functionality. Lite remains unchanged.
+- Keep the canonical header generator consistent and test route isolation.
+
+## [0.4.38] — 2026-11-24 — Independent basic WooCommerce import (#2950)
+
+- The Basic/Individual importer defaults to creating missing WordPress or WooCommerce records (with SKU/slug matching to update existing products); the explicit update-only mode is unchanged.
+- Native WooCommerce CSV fields are supported for simple, virtual and downloadable products: Type, Published, Downloadable, download 1 name/URL, download limit and expiry. Basic export now round-trips these fields.
+- Product categories and tags are strictly optional and no longer auto-mapped; users may select existing native WordPress/WooCommerce terms explicitly. No SEO, TaxoCommerce Core, supplier, category or family module dependency is introduced.
+- Added a standalone PHP regression smoke test for create/update, idempotence by SKU, absent categories, downloads, validation and export.
+- Existing advanced batch importer, formats, queues, Media, prices, data and PRO delivery workflow remain unchanged. Deployment limited to STAGING and Asociación Focazul.
+
 ## [0.4.37] — 2026-11-18 — Broader native WordPress and WooCommerce CSV fields (#2809)
 
 - Expanded selectable export and import mapping for WooCommerce products: category and tag slugs, existing Media featured image, stock controls, physical dimensions, catalog visibility and standard product flags.

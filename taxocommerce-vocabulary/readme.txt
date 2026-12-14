@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: woocommerce, taxonomy, attributes, classification, csv
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.24
+Stable tag: 0.3.33
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,34 @@ TaxoCommerce Vocabulary helps site administrators maintain canonical labels, tec
 4. Simulate JSON imports, review unresolved objects and then approve intentional changes.
 
 == Changelog ==
+
+= 0.3.33 =
+* Complete the 15 new approval strings in ES, EN, FR, DE and NL and regenerate the MO catalogs, preserving existing translations. Issue #3548.
+* Classifier bulk approval (#3548): review all proposals from the exact latest filtered analysis (up to 100 products) and apply them in small authenticated requests with progress and applied/skipped/error counts. Revalidate product text fingerprint, permissions, current proposal payload and state; skip stale, conflicting and already applied proposals. Keep individual approval and existing guarded writer. No deletion of product text; relocation requires separate evidence and verification (#3549).
+
+= 0.3.32 =
+* Register static Core module metadata without gettext or deferred initialization. Keep administrative translations and existing behavior unchanged. Issue #3433.
+
+= 0.3.31 =
+* Shared product controls with explicit read-only audit or safe audit-and-improve actions; no duplicate filters or worker. Keep split JSON reports and independent Vocabulary operation.
+
+= 0.3.30 =
+* Combine product audit, conservative local improvements and post-change verification in the existing worker. Full or filtered scope, five speeds, two streamed JSON views of the same durable log (applied decisions for audit and unresolved decisions/findings for later review); block writes on serious findings or unavailable evidence. Also version the previously integrated strict automatic-evidence policy and update its regression assertions.
+
+= 0.3.29 =
+* Remove superseded Auditor plan renderer; keep the single dashboard launcher, standalone Vocabulary and JSON action logs.
+
+= 0.3.28 =
+* Product improvement launcher in Auditor: full published catalogue or bounded selection, local action selector, five speeds, opt-in safe application and JSON log. No previous audit or AI requests required.
+
+= 0.3.27 =
+* Local enrichment actions from Vocabulary and optionally Auditor: existing classifier, canonical linguistic relations, controlled unit review, bounded catalogue/filtered batches and complete per-product JSON log. No external API or token usage; safe application opt-in only.
+
+= 0.3.26 =
+* Complete 13 administrative gettext keys per locale (65 entries in ES, EN, FR, DE and NL): review and normalization of proposed terms, approval controls and explanatory messages. Preserve 206 existing keys, rebuild the five MO files and extend the catalog regression. 219 keys per locale with no empty entries. No classifier, assignment or data changes. Issue #3230.
+
+= 0.3.25 =
+* Completed 73 administrative gettext keys per locale in five languages, mainly Code Check diagnostics and controls; preserved all prior translations. No classifier, vocabulary or assignment changes. Issue #3108.
 
 = 0.3.24 =
 * Display product titles alongside IDs in the classifier's review table, with a bounded WordPress lookup; no changes to active jobs or assignments. Issue #2891.
@@ -84,7 +112,7 @@ TaxoCommerce Vocabulary helps site administrators maintain canonical labels, tec
 
 
 = 0.3.4 =
-* Add Auto Test tab: runtime, hooks, WooCommerce, MySQL, all nine canonical tables, bounded reads, classifier, portable interface and manual; destructive operations explicitly skipped.
+* Add Auto Test tab: runtime, hooks, WooCommerce, MySQL, canonical schema tables, bounded reads, classifier, portable interface and manual; destructive operations explicitly skipped.
 * Keep two per-user self-test reports for 30 days with version, results and regression comparison.
 * Add in-plugin user and technical manuals, preserving the five existing tabs and CSV/JSON behaviour.
 * Add PHP 7.4/8.4 regression test and ensure development tests are excluded from release ZIP.

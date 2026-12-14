@@ -152,8 +152,12 @@ if (!function_exists('seo_analista_page_metric_maps')) {
         foreach ((array) ($data['pages'] ?? array()) as $row) {
             $current[seo_analista_path_key($row['page_url'] ?? '')] = $row;
         }
-        foreach ((array) ($data['previous_pages'] ?? array()) as $row) {
-            $previous[seo_analista_path_key($row['page_url'] ?? '')] = $row;
+        $coverage = class_exists('TaxoCommerce_Insights_Data_Quality', false)
+            ? TaxoCommerce_Insights_Data_Quality::comparison_coverage($data) : array();
+        if (!empty($coverage['comparable'])) {
+            foreach ((array) ($data['previous_pages'] ?? array()) as $row) {
+                $previous[seo_analista_path_key($row['page_url'] ?? '')] = $row;
+            }
         }
         return array($current, $previous);
     }
@@ -161,10 +165,11 @@ if (!function_exists('seo_analista_page_metric_maps')) {
 
 if (!function_exists('seo_analista_vocabulary_count_map')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-    function seo_analista_vocabulary_count_map() {
+    function seo_analista_vocabulary_count_map(&$available = null) {
         global $wpdb;
         $table = esc_sql( $wpdb->prefix . 'seo_object_vocabulary' );
-        if (!function_exists('seo_analista_table_exists') || !seo_analista_table_exists($table)) return array();
+        $available = function_exists('seo_analista_table_exists') && seo_analista_table_exists($table);
+        if (!$available) return array();
         // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Trusted internal table identifiers; generated value placeholders are bound using wpdb::prepare (WordPress 5.8 compatibility).
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Native live read/write of plugin-owned tables, retaining immediate reporting consistency; query values are prepared.
         $rows = (array) $wpdb->get_results(
@@ -266,10 +271,11 @@ if (!function_exists('seo_analista_structural_role_map')) {
 
 if (!function_exists('seo_analista_structural_child_count_map')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-    function seo_analista_structural_child_count_map() {
+    function seo_analista_structural_child_count_map(&$available = null) {
         global $wpdb;
         $table = esc_sql( $wpdb->prefix . 'seo_relations' );
-        if (!function_exists('seo_analista_table_exists') || !seo_analista_table_exists($table)) return array();
+        $available = function_exists('seo_analista_table_exists') && seo_analista_table_exists($table);
+        if (!$available) return array();
         // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Trusted internal table identifiers; generated value placeholders are bound using wpdb::prepare (WordPress 5.8 compatibility).
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Native live read/write of plugin-owned tables, retaining immediate reporting consistency; query values are prepared.
         $rows = (array) $wpdb->get_results(
@@ -441,13 +447,21 @@ if (!function_exists('seo_analista_gsc_demand_score')) {
         $impressions = max(0.0, (float) ($current['impressions'] ?? 0));
         $position = max(0.0, (float) ($current['position'] ?? 0));
         $score = min(28, log(1 + $impressions) * 4.5);
-        if ($position > 0 && $position <= 10) $score += 22;
-        elseif ($position <= 20) $score += 18;
-        elseif ($position <= 50) $score += 13;
-        elseif ($position <= 80) $score += 7;
-        elseif ($position <= 100) $score += 3;
+        if ($impressions > 0 && $position > 0) {
+            if ($position <= 10) $score += 22;
+            elseif ($position <= 20) $score += 18;
+            elseif ($position <= 50) $score += 13;
+            elseif ($position <= 80) $score += 7;
+            elseif ($position <= 100) $score += 3;
+        }
 
-        $prev_impressions = max(0.0, (float) ($previous['impressions'] ?? 0));
+        // A missing row in a limited sample is not an observed zero.
+        if (!isset($current['impressions'], $previous['impressions'])
+            || !is_numeric($current['impressions']) || !is_numeric($previous['impressions'])
+            || (float) $current['impressions'] < 0 || (float) $previous['impressions'] < 0) {
+            return max(0, min(60, (int) round($score)));
+        }
+        $prev_impressions = (float) $previous['impressions'];
         $delta = $impressions - $prev_impressions;
         if ($impressions > 0 && $prev_impressions <= 0) {
             if ($impressions >= 50) $score += 10;
@@ -508,7 +522,7 @@ if (!function_exists('seo_analista_content_issue_profile')) {
             $issue_score += 10;
         }
 
-        if ($type === 'category' && $excerpt_words < 18) {
+        if ($type === 'category' && ($source['category_extended_fields_available'] ?? true) && $excerpt_words < 18) {
             $issues[] = 'Excerpt de categoría insuficiente.';
             $changes[] = 'Redactar un excerpt breve que defina la familia, su uso y el criterio principal de elección.';
             $issue_score += 8;
@@ -525,7 +539,7 @@ if (!function_exists('seo_analista_content_issue_profile')) {
             $issue_score += 2;
         }
 
-        if (in_array($type, array('post','page','landing','product','cluster','hub_primary','hub_secondary','category'), true) && $vocabulary_count < 1) {
+        if (in_array($type, array('post','page','landing','product','cluster','hub_primary','hub_secondary','category'), true) && null !== $vocabulary_count && $vocabulary_count < 1) {
             $issues[] = 'Sin Vocabulary asociado.';
             $changes[] = 'Asignar Vocabulary principal y variantes para fijar el campo semántico que debe cubrir la entidad.';
             $issue_score += 9;
@@ -549,7 +563,7 @@ if (!function_exists('seo_analista_content_issue_profile')) {
             $changes[] = 'Asignar solo etiquetas útiles y coherentes con el Vocabulary; evitar etiquetas aisladas o casi duplicadas.';
             $issue_score += 4;
         }
-        if ($type === 'category' && $tag_count < 1) {
+        if ($type === 'category' && ($source['category_extended_fields_available'] ?? true) && $tag_count < 1) {
             $issues[] = 'Categoría sin etiquetas SEO.';
             $changes[] = 'Definir etiquetas SEO coherentes con Vocabulary, variantes de búsqueda y alcance real de la categoría.';
             $issue_score += 7;
@@ -612,11 +626,13 @@ if (!function_exists('seo_analista_build_entity_work_row')) {
 
         $impressions = (float) ($gsc['impressions'] ?? 0);
         $position = (float) ($gsc['position'] ?? 0);
-        $previous_impressions = (float) ($previous_gsc['impressions'] ?? 0);
-        $delta_impressions = $impressions - $previous_impressions;
-        $growth = null;
-        if ($previous_impressions > 0) $growth = ($delta_impressions / $previous_impressions) * 100;
-        elseif ($impressions >= 8) $growth = 100.0;
+        $comparison_available = isset($gsc['impressions'], $previous_gsc['impressions'])
+            && is_numeric($gsc['impressions']) && is_numeric($previous_gsc['impressions'])
+            && (float) $gsc['impressions'] >= 0 && (float) $previous_gsc['impressions'] >= 0;
+        $previous_impressions = $comparison_available ? (float) $previous_gsc['impressions'] : null;
+        $delta_impressions = $comparison_available ? $impressions - $previous_impressions : null;
+        // Percentage growth from a measured zero has no finite denominator.
+        $growth = $comparison_available && $previous_impressions > 0 ? ($delta_impressions / $previous_impressions) * 100 : null;
 
         $page_role = sanitize_key((string) ($source['page_role'] ?? ''));
         $is_corporate = ($type === 'page' && $page_role === 'corporate_page');
@@ -633,8 +649,8 @@ if (!function_exists('seo_analista_build_entity_work_row')) {
 
         $priority = ($is_corporate ? 12 : 18) + (int) $profile['issue_score'] + $demand_score;
         if (!$has_issues && $impressions < 5) $priority -= 20;
-        $new_signal = !$is_corporate && $previous_impressions <= 0 && $impressions >= 10;
-        $accelerating = !$is_corporate && $previous_impressions > 0 && $growth !== null && $growth >= 40 && $impressions >= 10 && $delta_impressions >= 8;
+        $new_signal = !$is_corporate && $comparison_available && 0.0 === $previous_impressions && $impressions >= 10;
+        $accelerating = !$is_corporate && $comparison_available && $previous_impressions > 0 && $growth !== null && $growth >= 40 && $impressions >= 10 && $delta_impressions >= 8;
         if ($accelerating) $priority += 7;
         elseif ($new_signal) $priority += 3;
         if (!$is_corporate && $position > 0 && $position <= 20 && $impressions >= 5) $priority += 5;
@@ -675,7 +691,7 @@ if (!function_exists('seo_analista_build_entity_work_row')) {
                 'word_count' => (int) $profile['word_count'],
                 'excerpt_word_count' => (int) $profile['excerpt_word_count'],
                 'internal_links' => (int) $internal_links,
-                'vocabulary_count' => (int) $vocabulary_count,
+                'vocabulary_count' => null === $vocabulary_count ? null : (int) $vocabulary_count,
                 'taxonomy_count' => (int) $taxonomy_count,
                 'tag_count' => (int) ($source['tag_count'] ?? 0),
                 'child_count' => isset($source['child_count']) ? (int) $source['child_count'] : null,
@@ -686,6 +702,9 @@ if (!function_exists('seo_analista_build_entity_work_row')) {
                 'ctr' => $ctr,
                 'position' => $position,
                 'queries' => (int) ($gsc['queries'] ?? 0),
+                'comparison_available' => $comparison_available,
+                'previous_position' => $comparison_available && $position > 0 && (float) ($previous_gsc['position'] ?? 0) > 0 ? (float) $previous_gsc['position'] : null,
+                'previous_impressions' => $previous_impressions,
                 'impressions_growth_pct' => $growth,
                 'impressions_delta' => $delta_impressions,
                 'search_score' => $demand_score,
@@ -712,17 +731,32 @@ if (!function_exists('seo_analista_enrich_keyword_directive')) {
 
 if (!function_exists('seo_analista_content_work')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-    function seo_analista_content_work($days = 28, $limit = 120) {
+    function seo_analista_content_work($days = 28, $limit = 120, &$report_context = null, $report_scope = 'content') {
         static $cache = array();
+        static $contexts = array();
         $days = seo_analista_days($days);
         $requested_limit = max(20, min(250, absint($limit)));
-        if (isset($cache[$days])) return array_slice($cache[$days], 0, $requested_limit);
+        $for_report = func_num_args() >= 3;
+        $structure_report = $for_report && 'structure' === $report_scope;
+        $cache_key = $for_report ? ($structure_report ? 'structure:' : 'report:') . $days : $days;
+        if (isset($cache[$cache_key])) {
+            if ($for_report) $report_context = $contexts[$cache_key];
+            return array_slice($cache[$cache_key], 0, $requested_limit);
+        }
 
         global $wpdb;
-        $data = seo_analista_get_data($days);
-        list($gsc_map, $previous_map) = seo_analista_page_metric_maps($data);
-        $vocab_map = seo_analista_vocabulary_count_map();
-        $category_content_map = seo_analista_category_content_map();
+        $data = $for_report ? taxocommerce_insights_content_gsc_data($days) : seo_analista_get_data($days);
+        $raw_previous = array();
+        if ($for_report) {
+            list($gsc_map, $raw_previous) = taxocommerce_insights_content_page_maps($data);
+            $coverage = TaxoCommerce_Insights_Data_Quality::comparison_coverage($data);
+            $previous_map = !empty($coverage['comparable']) ? $raw_previous : array();
+        } else {
+            list($gsc_map, $previous_map) = seo_analista_page_metric_maps($data);
+        }
+        $vocabulary_available = false;
+        $vocab_map = seo_analista_vocabulary_count_map($vocabulary_available);
+        $category_content_map = $for_report && !$structure_report ? array() : seo_analista_category_content_map();
         $role_map = seo_analista_structural_role_map();
         $page_role_map = seo_analista_page_role_map();
         $period = (array) ($data['period'] ?? array());
@@ -730,16 +764,28 @@ if (!function_exists('seo_analista_content_work')) {
         $page_query_map = ($property_id && !empty($period['date_from']) && !empty($period['date_to']) && function_exists('seo_analista_page_query_map'))
             ? seo_analista_page_query_map($property_id, $period['date_from'], $period['date_to'], 40000)
             : array();
-        $child_map = seo_analista_structural_child_count_map();
-        $functional_ids = seo_analista_functional_page_ids();
+        $relations_available = false;
+        $child_map = $for_report && !$structure_report ? array() : seo_analista_structural_child_count_map($relations_available);
+        $functional_ids = $structure_report && !$role_map ? array() : seo_analista_functional_page_ids();
         $rows = array();
 
         // Posts y páginas: se analizan completos porque el volumen es manejable.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Native live read/write of plugin-owned tables, retaining immediate reporting consistency; query values are prepared.
-        $editorial = (array) $wpdb->get_results(
+        $editorial = $structure_report ? array() : (array) $wpdb->get_results(
             "SELECT ID, post_type, post_title, post_content, post_excerpt, post_modified\n             FROM {$wpdb->posts}\n             WHERE post_status='publish' AND post_type IN ('post','page')",
             ARRAY_A
         );
+        // Structural pages are optional; read only published role IDs.
+        if ($structure_report && $role_map) {
+            $ids = array_values(array_filter(array_map('absint', array_keys($role_map))));
+            foreach (array_chunk($ids, 300) as $chunk) {
+                $posts = get_posts(array(
+                    'post_type'=>'page', 'post_status'=>'publish', 'post__in'=>$chunk,
+                    'posts_per_page'=>count($chunk), 'no_found_rows'=>true,
+                ));
+                foreach ($posts as $post) $editorial[] = get_object_vars($post);
+            }
+        }
         foreach ($editorial as $post) {
             $id = absint($post['ID'] ?? 0);
             if (!$id || isset($functional_ids[$id])) continue;
@@ -749,9 +795,11 @@ if (!function_exists('seo_analista_content_work')) {
             $type = isset($role_map[$id])
                 ? $role_map[$id]
                 : ($post_type === 'page' && $page_role === 'landing' ? 'landing' : $post_type);
+            if ($for_report && !in_array($type, $structure_report ? array('cluster','hub_primary','hub_secondary') : array('post','page','landing'), true)) continue;
             $url = (string) get_permalink($id);
             if ($url === '') continue;
-            $path = seo_analista_path_key($url);
+            $path = $for_report ? taxocommerce_insights_content_url_key($url) : seo_analista_path_key($url);
+            if ($for_report && '' === $path) continue;
             $gsc = (array) ($gsc_map[$path] ?? array());
             $previous = (array) ($previous_map[$path] ?? array());
             $vocab_key = $post_type . ':' . $id;
@@ -763,27 +811,40 @@ if (!function_exists('seo_analista_content_work')) {
                 'excerpt' => (string) ($post['post_excerpt'] ?? ''),
                 'seo_meta' => seo_analista_seo_meta_snapshot($id),
                 'tag_count' => is_wp_error($tags) ? 0 : count((array) $tags),
-                'child_count' => isset($role_map[$id]) ? (int) ($child_map[$role_map[$id] . ':' . $id] ?? 0) : null,
+                'child_count' => isset($role_map[$id]) && (!$structure_report || $relations_available) ? (int) ($child_map[$role_map[$id] . ':' . $id] ?? 0) : null,
                 'page_role' => (string) ($page_role_map[$id] ?? ''),
             );
             $row = seo_analista_build_entity_work_row(
                 $type, $id, $source['title'], $url, $source, $gsc, $previous,
-                (int) ($vocab_map[$vocab_key] ?? 0), 0, (string) get_edit_post_link($id, '')
+                $for_report && !$vocabulary_available ? null : (int) ($vocab_map[$vocab_key] ?? 0), 0, (string) get_edit_post_link($id, '')
             );
-            $subject = $row['topic'];
-            $row['keywords'] = seo_analista_related_queries($subject, (array) ($page_query_map[$path] ?? array()), 8, $post_type === 'page' ? 0.38 : 0.34);
-            $row['evidence'] = $row['keywords'];
-            seo_analista_enrich_keyword_directive($row);
+            if (!$for_report) {
+                $subject = $row['topic'];
+                $row['keywords'] = seo_analista_related_queries($subject, (array) ($page_query_map[$path] ?? array()), 8, $post_type === 'page' ? 0.38 : 0.34);
+                $row['evidence'] = $row['keywords'];
+                seo_analista_enrich_keyword_directive($row);
+            }
             $row['source'] = implode(' + ', $row['sources']);
-            if ($row['priority'] >= 45) $rows[] = $row;
+            if ($for_report || $row['priority'] >= 45) $rows[] = $row;
         }
 
         // Productos: priorizamos los que Search Console ya ha mostrado. Asi la
         // lista de trabajo se mantiene accionable incluso con catalogos grandes.
         $product_slugs = array();
-        foreach ((array) ($data['pages'] ?? array()) as $gsc_page) {
-            $path = seo_analista_path_key($gsc_page['page_url'] ?? '');
-            if (preg_match('#^/producto/([^/]+)$#', $path, $m)) $product_slugs[$m[1]] = true;
+        foreach ($structure_report ? array() : (array) ($data['pages'] ?? array()) as $gsc_page) {
+            $url = (string) ($gsc_page['page_url'] ?? '');
+            $path = seo_analista_path_key($url);
+            if ($for_report) {
+                if ('' === taxocommerce_insights_content_url_key($url)) continue;
+                $slug = basename($path);
+                if (wp_parse_url($url, PHP_URL_QUERY)) {
+                    $post_id = url_to_postid($url);
+                    if ($post_id && 'product' === get_post_type($post_id)) $slug = (string) get_post_field('post_name', $post_id);
+                }
+                if ('' !== $slug && '/' !== $slug && '.' !== $slug) $product_slugs[$slug] = true;
+            } elseif (preg_match('#^/producto/([^/]+)$#', $path, $m)) {
+                $product_slugs[$m[1]] = true;
+            }
         }
         if ($product_slugs) {
             $slugs = array_keys($product_slugs);
@@ -801,7 +862,9 @@ if (!function_exists('seo_analista_content_work')) {
                     $id = absint($post['ID'] ?? 0);
                     $url = (string) get_permalink($id);
                     if (!$id || $url === '') continue;
-                    $path = seo_analista_path_key($url);
+                    $path = $for_report ? taxocommerce_insights_content_url_key($url) : seo_analista_path_key($url);
+                    // Slug lookup only selects candidates; the exact URL proves attribution.
+                    if ($for_report && ('' === $path || !isset($gsc_map[$path]))) continue;
                     $gsc = (array) ($gsc_map[$path] ?? array());
                     $previous = (array) ($previous_map[$path] ?? array());
                     $cats = wp_get_post_terms($id, 'product_cat', array('fields' => 'ids'));
@@ -815,28 +878,38 @@ if (!function_exists('seo_analista_content_work')) {
                     );
                     $row = seo_analista_build_entity_work_row(
                         'product', $id, $source['title'], $url, $source, $gsc, $previous,
-                        (int) ($vocab_map['product:' . $id] ?? 0), $cat_count, (string) get_edit_post_link($id, '')
+                        $for_report && !$vocabulary_available ? null : (int) ($vocab_map['product:' . $id] ?? 0), $cat_count, (string) get_edit_post_link($id, '')
                     );
-                    $row['keywords'] = seo_analista_related_queries($row['topic'], (array) ($page_query_map[$path] ?? array()), 6, 0.52);
-                    $row['evidence'] = $row['keywords'];
-                    seo_analista_enrich_keyword_directive($row);
+                    if (!$for_report) {
+                        $row['keywords'] = seo_analista_related_queries($row['topic'], (array) ($page_query_map[$path] ?? array()), 6, 0.52);
+                        $row['evidence'] = $row['keywords'];
+                        seo_analista_enrich_keyword_directive($row);
+                    }
                     $row['source'] = implode(' + ', $row['sources']);
-                    if ($row['priority'] >= 45) $rows[] = $row;
+                    if ($for_report || $row['priority'] >= 45) $rows[] = $row;
                 }
             }
         }
 
-        // Categorías: combinamos literatura, Vocabulary, profundidad de surtido
-        // y rendimiento orgánico de la URL de archivo.
-        if (taxonomy_exists('product_cat')) {
+        // The individual Content report does not repeat Structure analysis.
+        $category_state = 'unavailable';
+        if ((!$for_report || $structure_report) && taxonomy_exists('product_cat')) {
             $terms = get_terms(array('taxonomy' => 'product_cat', 'hide_empty' => false));
+            $category_state = is_wp_error($terms) ? 'failed' : 'observed';
             if (!is_wp_error($terms)) {
+                $native_children = array();
+                if ($structure_report) {
+                    foreach ((array) $terms as $term) {
+                        $parent = absint($term->parent ?? 0);
+                        if ($parent) $native_children[$parent] = ($native_children[$parent] ?? 0) + 1;
+                    }
+                }
                 foreach ((array) $terms as $term) {
                     $term_id = absint($term->term_id ?? 0);
                     if (!$term_id) continue;
                     $url = get_term_link($term, 'product_cat');
                     if (is_wp_error($url)) $url = '';
-                    $path = seo_analista_path_key($url);
+                    $path = $structure_report ? taxocommerce_insights_content_url_key($url) : seo_analista_path_key($url);
                     $gsc = (array) ($gsc_map[$path] ?? array());
                     $previous = (array) ($previous_map[$path] ?? array());
                     $stored = (array) ($category_content_map[$term_id] ?? array());
@@ -849,10 +922,11 @@ if (!function_exists('seo_analista_content_work')) {
                         'seo_meta' => array('title' => '', 'description' => ''),
                         'tag_count' => count($category_tags),
                         'scope' => (string) ($stored['ambito'] ?? ''),
+                        'category_extended_fields_available' => !$structure_report || isset($category_content_map[$term_id]),
                     );
                     $row = seo_analista_build_entity_work_row(
                         'category', $term_id, $source['title'], (string) $url, $source, $gsc, $previous,
-                        (int) ($vocab_map['product_cat:' . $term_id] ?? 0), (int) ($term->count ?? 0),
+                        $structure_report && !$vocabulary_available ? null : (int) ($vocab_map['product_cat:' . $term_id] ?? 0), (int) ($term->count ?? 0),
                         (string) get_edit_term_link($term_id, 'product_cat')
                     );
                     $row['catalog'] = array(
@@ -860,23 +934,45 @@ if (!function_exists('seo_analista_content_work')) {
                         'products' => (int) ($term->count ?? 0),
                         'term_id' => $term_id,
                     );
-                    $row['keywords'] = seo_analista_related_queries($row['topic'], (array) ($page_query_map[$path] ?? array()), 8, 0.32);
-                    $row['evidence'] = $row['keywords'];
-                    seo_analista_enrich_keyword_directive($row);
+                    if ($structure_report) {
+                        $row['content']['parent_term_id'] = absint($term->parent ?? 0);
+                        $row['content']['child_count'] = (int) ($native_children[$term_id] ?? 0);
+                        $row['content']['category_product_count'] = (int) ($term->count ?? 0);
+                        if (empty($source['category_extended_fields_available'])) {
+                            $row['content']['excerpt_word_count'] = null;
+                            $row['content']['tag_count'] = null;
+                        }
+                    } else {
+                        $row['keywords'] = seo_analista_related_queries($row['topic'], (array) ($page_query_map[$path] ?? array()), 8, 0.32);
+                        $row['evidence'] = $row['keywords'];
+                        seo_analista_enrich_keyword_directive($row);
+                    }
                     $row['source'] = implode(' + ', $row['sources']);
-                    if ($row['priority'] >= 45) $rows[] = $row;
+                    if ($structure_report || $row['priority'] >= 45) $rows[] = $row;
                 }
             }
         }
 
-        usort($rows, static function ($a, $b) {
-            $diff = (int) ($b['priority'] ?? 0) <=> (int) ($a['priority'] ?? 0);
-            if ($diff) return $diff;
-            return (float) ($b['metrics']['impressions'] ?? 0) <=> (float) ($a['metrics']['impressions'] ?? 0);
-        });
-
-        $cache[$days] = $rows;
-        return array_slice($cache[$days], 0, $requested_limit);
+        if ($for_report) {
+            usort($rows, static function ($a, $b) {
+                $diff = (float) ($b['metrics']['impressions'] ?? 0) <=> (float) ($a['metrics']['impressions'] ?? 0);
+                return $diff ?: (int) $a['entity']['id'] <=> (int) $b['entity']['id'];
+            });
+            $report_context = taxocommerce_insights_content_context($data, $rows, $gsc_map, $raw_previous, $page_query_map, $vocabulary_available, $structure_report ? 'structure' : 'content');
+            if ($structure_report) {
+                $report_context['relations_available'] = $relations_available;
+                $report_context['category_state'] = $category_state;
+            }
+            $contexts[$cache_key] = $report_context;
+        } else {
+            usort($rows, static function ($a, $b) {
+                $diff = (int) ($b['priority'] ?? 0) <=> (int) ($a['priority'] ?? 0);
+                if ($diff) return $diff;
+                return (float) ($b['metrics']['impressions'] ?? 0) <=> (float) ($a['metrics']['impressions'] ?? 0);
+            });
+        }
+        $cache[$cache_key] = $rows;
+        return array_slice($cache[$cache_key], 0, $requested_limit);
     }
 }
 

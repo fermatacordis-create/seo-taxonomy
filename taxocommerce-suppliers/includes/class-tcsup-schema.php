@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Stable TCSUP_ public class names are an existing namespace/API contract; renaming would break extensions.
 final class TCSUP_Schema {
 
-	const DB_VERSION = '1.2.0';
+	const DB_VERSION = '1.4.2';
 
 	public static function catalog_table() {
 		global $wpdb;
@@ -50,6 +50,7 @@ final class TCSUP_Schema {
 			source_row_key VARCHAR(64) NOT NULL DEFAULT '',
 			sku VARCHAR(190) NOT NULL DEFAULT '',
 			pais_origen VARCHAR(2) NOT NULL DEFAULT '',
+			contexto_comercial VARCHAR(16) NOT NULL DEFAULT '',
 			idioma_origen VARCHAR(10) NOT NULL DEFAULT '',
 			mpn VARCHAR(190) NOT NULL DEFAULT '',
 			url_origen TEXT NULL,
@@ -65,6 +66,17 @@ final class TCSUP_Schema {
 			stock_estado VARCHAR(50) NOT NULL DEFAULT '',
 			stock_cantidad DECIMAL(18,4) NULL,
 			stock_texto VARCHAR(255) NOT NULL DEFAULT '',
+			stock_checked_at DATETIME NULL,
+			stock_availability_confirmed_at DATETIME NULL,
+			stock_quantity_confirmed_at DATETIME NULL,
+			stock_last_known_quantity DECIMAL(18,4) NULL,
+			stock_confirmed_status VARCHAR(32) NOT NULL DEFAULT '',
+			stock_observation_status VARCHAR(32) NOT NULL DEFAULT '',
+			stock_observation_http SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+			stock_observation_error VARCHAR(64) NOT NULL DEFAULT '',
+			stock_failure_count INT UNSIGNED NOT NULL DEFAULT 0,
+			stock_job_marker VARCHAR(64) NOT NULL DEFAULT '',
+			stock_woo_result VARCHAR(32) NOT NULL DEFAULT '',
 			imagenes LONGTEXT NULL,
 			hash_producto CHAR(64) NOT NULL DEFAULT '',
 			hash_aplicado CHAR(64) NULL,
@@ -90,6 +102,9 @@ final class TCSUP_Schema {
 			KEY proveedor_externo (proveedor,proveedor_id_externo),
 			KEY proveedor_sku (proveedor,sku),
 			KEY proveedor_pais_sku (proveedor,pais_origen,sku),
+			KEY proveedor_pais_mpn (proveedor,pais_origen,mpn),
+			KEY proveedor_seleccion_id (proveedor,estado_seleccion,id),
+			KEY contexto_comercial (contexto_comercial),
 			KEY object_id (object_id),
 			KEY estado_seleccion (estado_seleccion),
 			KEY estado_sincronizacion (estado_sincronizacion),
@@ -151,6 +166,8 @@ final class TCSUP_Schema {
 			telefono VARCHAR(60) NOT NULL DEFAULT '',
 			email VARCHAR(190) NOT NULL DEFAULT '',
 			web VARCHAR(255) NOT NULL DEFAULT '',
+			scan_url VARCHAR(255) NOT NULL DEFAULT '',
+			scan_source VARCHAR(12) NOT NULL DEFAULT '',
 			contacto_nombre VARCHAR(190) NOT NULL DEFAULT '',
 			contacto_cargo VARCHAR(100) NOT NULL DEFAULT '',
 			contacto_telefono VARCHAR(60) NOT NULL DEFAULT '',
@@ -173,6 +190,21 @@ final class TCSUP_Schema {
 		dbDelta( $sql_history );
 		dbDelta( $sql_profiles );
 
+		// Record the migration only after both required fields exist. Retry on failure.
+		foreach ( array( 'contexto_comercial', 'stock_woo_result' ) as $required ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify the actual migration.
+			$column = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $catalog, $wpdb->esc_like( $required ) ) );
+			if ( $required !== $column ) {
+				return;
+			}
+		}
+		foreach ( array( 'scan_url', 'scan_source' ) as $required ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify additive profile migration before recording its version.
+			$column = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $profiles, $wpdb->esc_like( $required ) ) );
+			if ( $required !== $column ) {
+				return;
+			}
+		}
 		update_option( 'taxocommerce_suppliers_db_version', self::DB_VERSION, false );
 	}
 

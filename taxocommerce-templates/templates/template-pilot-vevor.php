@@ -9,11 +9,20 @@
 defined('ABSPATH') || exit;
 
 require_once __DIR__ . '/template-pilot-market.php';
+require_once __DIR__ . '/template-supplier-price.php';
 require_once __DIR__ . '/template-pilot-navigation.php';
 require_once __DIR__ . '/template-pilot-country-switcher.php';
 require_once __DIR__ . '/template-cookie-footer.php';
 
-$market = isset($dht_pilot_market) ? strtoupper((string) $dht_pilot_market) : strtoupper((string) ($GLOBALS['dht_pilot_market'] ?? ''));
+$taxocommerce_templates_pilot_market = isset($dht_pilot_market) ? strtoupper((string) $dht_pilot_market) : strtoupper((string) ($GLOBALS['dht_pilot_market'] ?? ''));
+if ('' === $taxocommerce_templates_pilot_market && is_singular('product')) {
+    $taxocommerce_templates_pilot_market = TCT_Pilot_Router::market_for_request();
+    if ('' === $taxocommerce_templates_pilot_market) {
+        require TCT_DIR . 'templates/template-product.php';
+        return;
+    }
+}
+$market = $taxocommerce_templates_pilot_market;
 $markets = array(
     'US' => array(
         'lang' => 'en-US', 'country' => 'United States', 'support' => 'https://www.vevor.com/pages/contact-us',
@@ -81,6 +90,12 @@ if (!isset($markets[$market])) {
     return;
 }
 $t = $markets[$market];
+$taxocommerce_templates_supplier_price_labels = array(
+    'US' => 'Supplier catalogue price',
+    'FR' => 'Prix du catalogue fournisseur',
+    'DE' => 'Preis laut Lieferantenkatalog',
+    'NL' => 'Prijs leverancierscatalogus',
+);
 $GLOBALS['dht_pilot_market_active'] = $market;
 $GLOBALS['dht_frontend_language_tag'] = $t['lang'];
 $dht_current_url = (function_exists('is_product_category') && is_product_category())
@@ -103,6 +118,7 @@ if ($is_landing && !($landing_page instanceof WP_Post)) {
 if (!$is_category && !$is_landing && !($product instanceof WC_Product)) {
     return;
 }
+$taxocommerce_templates_supplier_price_data = $product instanceof WC_Product ? taxocommerce_templates_supplier_price( $product ) : null;
 $landing_labels = array('US' => 'Project guide', 'DE' => 'Ratgeber', 'NL' => 'Keuzegids', 'FR' => 'Guide pratique');
 
 $affiliate_url = static function ($item) {
@@ -423,6 +439,9 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
 .dht-pilot-rich{overflow-wrap:anywhere;color:#3e4d60}
 .dht-pilot-rich p{margin:0 0 14px}
 .dht-pilot-rich a{color:#0c51bc}
+.dht-pilot-supplier-price{margin:18px 0 12px;display:flex;flex-direction:column;gap:4px}
+.dht-pilot-supplier-price strong{font-size:clamp(23px,3vw,30px);color:#163f78}
+.dht-pilot-supplier-price span{font-size:12px;color:#65748a}
 .dht-pilot-media{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f4f7fb;border-radius:14px}
 .dht-pilot-media img{display:block;width:100%;height:100%;object-fit:contain}
 .dht-pilot-placeholder{font-size:14px;color:#8593a5;text-align:center;padding:16px}
@@ -453,6 +472,13 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
 <body <?php body_class('dht-pilot-body'); ?>>
 <?php wp_body_open(); ?>
 <div class="dht-pilot-page">
+<?php
+$taxocommerce_templates_published_header = class_exists( 'TCT_Header_Frontend', false )
+    ? TCT_Header_Frontend::render_current( $market ) : '';
+if ( '' !== $taxocommerce_templates_published_header ) :
+    echo $taxocommerce_templates_published_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared header renderer escapes its dynamic output.
+else :
+?>
 <header class="dht-pilot-header">
     <div class="dht-pilot-container">
         <div class="dht-pilot-header-inner">
@@ -489,6 +515,10 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
         <?php endif; ?>
     </div>
 </header>
+<?php
+endif;
+unset( $taxocommerce_templates_published_header );
+?>
 
 <main class="dht-pilot-container" id="main">
     <nav class="dht-pilot-breadcrumb" aria-label="<?php echo esc_attr($t['categories']); ?>">
@@ -519,6 +549,12 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
             </div>
             <?php if (!$is_category && !$is_landing) :
                 $link = $affiliate_url($product);
+                if (is_array($taxocommerce_templates_supplier_price_data) && null !== $taxocommerce_templates_supplier_price_data['price']) : ?>
+                    <p class="dht-pilot-supplier-price">
+                        <strong><?php echo wp_kses_post(wc_price($taxocommerce_templates_supplier_price_data['price'], array('currency' => $taxocommerce_templates_supplier_price_data['currency']))); ?></strong>
+                        <span><?php echo esc_html($taxocommerce_templates_supplier_price_labels[$market]); ?></span>
+                    </p>
+                <?php endif;
                 if ($link !== '') : ?>
                     <a class="dht-pilot-button" href="<?php echo esc_url($link); ?>" target="_blank" rel="sponsored noopener noreferrer"><?php echo esc_html($t['buy']); ?> &rarr;</a>
                 <?php endif;
@@ -588,13 +624,17 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
             <p class="dht-pilot-note"><?php echo esc_html($t['source']); ?></p>
         </section>
     <?php else : ?>
+        <?php $taxocommerce_templates_affiliate_layout = TaxoCommerce_Templates_Affiliate_Layout::for_request(); ?>
+        <?php if ($taxocommerce_templates_affiliate_layout->begin('description')) : ?>
         <?php if (trim(wp_strip_all_tags($product->get_description())) !== '') : ?>
         <section class="dht-pilot-section" aria-labelledby="dht-pilot-product-description">
-            <h2 id="dht-pilot-product-description"><?php echo esc_html($t['product']); ?></h2>
+            <h2 id="dht-pilot-product-description"><?php echo esc_html($taxocommerce_templates_affiliate_layout->heading('description', $t['product'])); ?></h2>
             <div class="dht-pilot-rich"><?php echo wp_kses_post(wpautop($product->get_description())); ?></div>
         </section>
         <?php endif; ?>
 
+        <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+        <?php if ($taxocommerce_templates_affiliate_layout->begin('specifications')) : ?>
         <?php
         $attributes = $product->get_attributes();
         $specs = array();
@@ -610,7 +650,7 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
         ?>
         <?php if ($specs || $product->get_sku()) : ?>
         <section class="dht-pilot-section" aria-labelledby="dht-pilot-specs">
-            <h2 id="dht-pilot-specs"><?php echo esc_html($t['details']); ?></h2>
+            <h2 id="dht-pilot-specs"><?php echo esc_html($taxocommerce_templates_affiliate_layout->heading('specifications', $t['details'])); ?></h2>
             <dl class="dht-pilot-specs">
                 <?php if ($product->get_sku()) : ?>
                     <dt><?php echo esc_html($t['sku']); ?></dt><dd><?php echo esc_html($product->get_sku()); ?></dd>
@@ -621,6 +661,8 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
             </dl>
         </section>
         <?php endif; ?>
+        <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+        <?php $taxocommerce_templates_affiliate_layout->output(); ?>
         <p class="dht-pilot-note"><?php echo esc_html($t['source']); ?></p>
     <?php endif; ?>
 </main>
@@ -708,3 +750,4 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
 <?php wp_footer(); ?>
 </body>
 </html>
+

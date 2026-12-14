@@ -1,3 +1,27 @@
+## [0.1.26] — 2026-12-11 — Second cleanup 4/5 (#3499)
+
+- Second cleanup 4/5 (#3499): Remove the unused feed lock probe and superseded synchronous sitemap group writer. Keep lock acquisition/release, background jobs, checkpoint recovery, daily refresh and compatibility readers. Verify removed identifiers across family runtime sources and run functional regressions.
+
+## [0.1.25] - 2026-12-01 - Affiliate commercial context (#3167)
+
+- Exclude products with explicit `_tcsup_commercial_context` from all direct-sale commercial feeds, before price/image processing. Separate exclusion counter; existing external products without that marker and other eligibility rules retain their behavior. Metadata read failures remain retryable. No mandatory Suppliers dependency, sitemap changes or automatic generation.
+
+## [0.1.24] - 2026-11-30 - Traducciones administrativas de Code Check, sitemaps y ayuda (#3130)
+
+- Añade 84 claves gettext en ES/EN/FR/DE/NL (420 entradas), manteniendo las 366 anteriores; 450 claves por idioma.
+- Completa 72 avisos y controles del Code Check y cabecera, más 12 mensajes de gestión de sitemaps, canal OpenAI y manual. Regenera cinco MO y refuerza la regresión POT/PO/MO sin retirar la comprobación de Resumen.
+- Sin cambios en lógica de generación, regulador de carga, feeds, archivos públicos, datos ni otros plugins.
+
+## [0.1.23] - 2026-11-29 - Resumable commercial feed generation (#3112)
+
+- Five independent feed workload levels; PHP process CPU, memory and elapsed-time feedback; bounded windows, pauses, watchdog and retry of uncommitted batches using durable file checkpoints. Distinguish read/write failures from catalog exclusions and report progress, retries and sample IDs. Retain stable URLs and existing channels.
+- Resolve native WooCommerce media and optional historical image registries without requiring the monolith. Ignore confirmed missing external images and do not substitute fictitious product images. No HTTP requests to image providers. Preserve previously published complete files when a batch fails.
+
+## [0.1.22] - 2026-11-25 - OpenAI discovery preparation (#2954)
+
+- Add an optional OpenAI CSV channel to the existing bounded worker with separate exclusion counts and organic-only eligibility.
+- Provide sitemap and crawler guidance without changing robots rules or registering a remote feed. Merchant and market approval remain external.
+
 ## [0.1.21] — 2026-11-18 — Spanish administration navigation (#2783)
 
 - Correct the Overview tab label in es_ES to «Resumen» and rebuild the Spanish gettext MO catalog. Other locales remain unchanged.

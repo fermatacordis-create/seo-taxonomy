@@ -1,3 +1,41 @@
+## [0.3.35] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
+
+- El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks de traducción diferidos a init. Se conservan las traducciones administrativas y los procesos existentes.
+
+## [0.3.34] — 2026-12-06 — Controles unificados (#3363)
+
+- Formulario único de Productos con ámbito, filtros y velocidad comunes; acceso de solo lectura y mejora segura sin controles duplicados.
+
+## [0.3.33] — 2026-12-06 — Auditoría y mejora en un recorrido (#3355)
+
+- Servicio opcional de inspección por producto, coordinación con el único recorrido combinado, con informes JSON de mejoras aplicadas y pendientes; las auditorías independientes siguen siendo de solo lectura.
+
+## [0.3.32] — 2026-12-06 — Limpieza de controles duplicados (#3340)
+
+- Remove redundant bulk enrichment controls from the prioritized plan; retain individual actions, audit history and authorized AI report extensions.
+
+## [0.3.31] — 2026-12-06 — Mejora de productos desde cabecera (#3338)
+
+- Acceso opcional a Mejorar productos en cabecera, entre auditoría completa y filtrada, sin duplicar la lógica de Vocabulary ni perder las acciones individuales.
+
+## [0.3.30] — 2026-12-06 — Diagnóstico y acciones locales (#3330)
+
+- Diagnóstico de enriquecimiento antes de ejecutar: propuestas concretas por producto, acciones por hallazgo, pendientes de evidencia y registro JSON correlacionado. Sin llamadas a IA.
+
+- Hooks de diagnóstico semántico de solo lectura y acciones locales de Vocabulary en Plan priorizado, también con cero hallazgos. Diferencia fuente no disponible de clasificación vacía. No consulta IA ni altera la integración dinámica existente.
+
+## [0.3.29] — 2026-12-06 — Extensiones opcionales de informes (#3325)
+
+- Transferir la vista de recomendaciones IA y sus nueve reglas de presentación a TaxoCommerce AI. Exponer extensiones de informe de solo lectura mediante hooks de WordPress. Conservar auditorías, KPIs, hallazgos, informes, exportaciones, datos y funcionamiento autónomo. Refs #3325.
+
+## [0.3.28] — 2026-12-03 — Traducciones administrativas (#3188)
+
+- 110 nuevas cadenas gettext por idioma (ES, EN, FR, DE, NL): chequeo de código, recomendaciones IA, manuales y diagnósticos. Las etiquetas visibles de estado y área se traducen sin cambiar sus identificadores técnicos, informes ni auditorías. Regresión de paridad exacta POT/PO/MO y conservación de traducciones previas.
+
+## [0.3.27] — 2026-11-30 — Manual de recomendaciones IA (#3155)
+
+- Document the product AI-recommendations view introduced in 0.3.26 (#2807) in the integrated user and technical manuals: persisted sample, evidence, edit destination, read-only scope and limitations. Documentation only; no audit rule, data or recommendation changes. Refs #3155.
+
 ## [0.3.26] — 2026-11-18 — Recomendaciones IA en Productos (#2807)
 
 - Nueva subpestaña «Recomendaciones IA» dentro del informe de Productos, con tareas editoriales específicas derivadas exclusivamente de hallazgos comprobados de la muestra persistida.

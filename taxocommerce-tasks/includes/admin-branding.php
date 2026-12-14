@@ -13,7 +13,8 @@ $tc_brand_info = require __DIR__ . '/official-excerpt.php';
 $tc_brand_on_screen = static function () use ( $tc_brand_slug ) {
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only WordPress admin route.
     $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-    return $page === $tc_brand_slug || 0 === strpos( $page, $tc_brand_slug . '-' );
+    // Lite owns a separate administration page; never render the Pro header there.
+    return $page === $tc_brand_slug;
 };
 
 add_filter( 'admin_body_class', static function ( $classes ) use ( $tc_brand_on_screen ) {
@@ -69,6 +70,10 @@ add_action( 'admin_notices', static function () use ( $tc_brand_on_screen, $tc_b
         $plugin['description'] = translate( $plugin['description'], $tc_brand_slug ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.NonSingularStringLiteralDomain,WordPress.WP.I18n.LowLevelTranslationFunction
     }
     $title = preg_replace( '/\\s+-\\s+.*$/', '', (string) ( $plugin['name'] ?? '' ) );
+    $description = trim( wp_strip_all_tags( (string) ( $plugin['description'] ?? '' ) ) );
+    if ( 'Pro edition of the private, standalone WordPress task agenda with calendar and dashboard.' === $description ) {
+        $description = __( 'Pro edition of the private, standalone WordPress task agenda with calendar and dashboard.', 'taxocommerce-tasks' );
+    }
     $version = (string) ( $plugin['version'] ?? '' );
     $released = (string) ( $plugin['released'] ?? '' );
     // Prefer native plugin gettext catalogs, with predictable fallbacks for
@@ -149,7 +154,7 @@ add_action( 'admin_notices', static function () use ( $tc_brand_on_screen, $tc_b
         <div class="tc-family-hero__copy">
             <p class="tc-family-hero__eyebrow">TaxoCommerce</p>
             <h1><?php echo esc_html( $title ); ?></h1>
-            <p class="tc-family-hero__desc"><?php echo esc_html( trim( wp_strip_all_tags( (string) ( $plugin['description'] ?? '' ) ) ) ); ?></p>
+            <p class="tc-family-hero__desc"><?php echo esc_html( $description ); ?></p>
             <?php $tc_brand_info->render( $tc_brand_slug, $tc_language ); ?>
         </div>
         <div class="tc-family-hero__meta">

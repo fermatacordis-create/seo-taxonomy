@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce System Check
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-system-check/
  * Description: Independent WordPress, server and plugin diagnostics with local checks, reports and optional administrator notifications.
- * Version: 0.2.45
- * Release Date: 2026-11-20
+ * Version: 0.2.67
+ * Release Date: 2026-12-12
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: David Perez
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/admin-branding.php';
 
-define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.45' );
+define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.67' );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_URL', plugin_dir_url( __FILE__ ) );
@@ -106,18 +106,65 @@ function taxocommerce_system_check_boot() {
     }
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-processes.php';
     TaxoCommerce_System_Check_Processes::boot();
+    // Optional live-job inventory. An incomplete FTPS update keeps the
+    // existing Processes screen and stop controls fully operational.
+    $active_jobs_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-active-jobs.php';
+    if ( is_readable( $active_jobs_file ) ) {
+        require_once $active_jobs_file;
+        TaxoCommerce_System_Check_Active_Jobs::boot();
+    }
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-php.php';
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-auto-test.php';
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-code-rules.php';
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-code-check.php';
     TaxoCommerce_System_Check_Code_Check::boot();
+    $unused_code_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-unused-code.php';
+    if ( is_readable( $unused_code_file ) ) {
+        require_once $unused_code_file;
+        TaxoCommerce_System_Check_Unused_Code::boot();
+    }
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-user-guide.php';
+    $storage_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-storage.php';
+    if ( is_readable( $storage_file ) ) {
+        require_once $storage_file;
+        TaxoCommerce_System_Check_Storage::boot();
+    }
+    $rotation_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-log-rotation.php';
+    if ( is_readable( $rotation_file ) ) {
+        require_once $rotation_file;
+        TaxoCommerce_System_Check_Log_Rotation::boot();
+    }
+    $checkout_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-checkout.php';
+    if ( is_readable( $checkout_file ) ) {
+        require_once $checkout_file;
+        TaxoCommerce_System_Check_Checkout::boot();
+        $rehearsal_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-checkout-rehearsal.php';
+        if ( is_readable( $rehearsal_file ) ) {
+            require_once $rehearsal_file;
+        }
+    }
+    $coherence_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-coherence.php';
+    if ( is_readable( $coherence_file ) ) {
+        require_once $coherence_file;
+        TaxoCommerce_System_Check_Coherence::boot();
+    }
     $url_audit_module = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-url-audit.php';
     if ( is_readable( $url_audit_module ) ) {
         require_once $url_audit_module;
         TaxoCommerce_System_Check_URL_Audit::register_hooks();
     }
 
+    // Remove only retired events owned by this plugin; no diagnostic runs here.
+    add_action( 'init', 'taxocommerce_system_check_retire_automatic_checks', 5 );
+    if ( ! $legacy_active && defined( 'DOING_CRON' ) && DOING_CRON ) {
+        add_action( 'wp_loaded', 'taxocommerce_system_check_retire_legacy_cron', PHP_INT_MAX );
+        add_action( 'wp_loaded', 'taxocommerce_system_check_retire_scrappers_cron', PHP_INT_MAX );
+    }
+
+    // Restore the existing signed endpoint when the standalone engine owns it.
+    if ( function_exists( 'seo_server_status_register_external_monitor_route' ) && ! has_action( 'rest_api_init', 'seo_server_status_register_external_monitor_route' ) ) {
+        add_action( 'rest_api_init', 'seo_server_status_register_external_monitor_route' );
+    }
     add_action( 'taxocommerce_core_register_modules', 'taxocommerce_system_check_register_with_core' );
     // Core registers at plugins_loaded:20; this plugin boots at priority 100.
     // Register immediately if Core has already completed its bootstrap.
@@ -140,24 +187,14 @@ function taxocommerce_system_check_register_with_core( $core ) {
         return;
     }
 
-    // Core may request module metadata during plugins_loaded. Translating the
-    // description before init triggers WordPress's just-in-time gettext notice,
-    // which can corrupt WooCommerce AJAX JSON on front-end checkout requests.
-    // Preserve the optional Core registry while deferring only its metadata.
-    if ( ! did_action( 'init' ) ) {
-        add_action( 'init', static function () use ( $core ) {
-            taxocommerce_system_check_register_with_core( $core );
-        }, 11 );
-        return;
-    }
-
+    // Technical module metadata does not need gettext.
     $core->register_module(
         'system_check',
         array(
             'name'        => 'TaxoCommerce System Check',
             'version'     => TAXOCOMMERCE_SYSTEM_CHECK_VERSION,
             'status'      => 'active',
-            'description' => __( 'System diagnostics, plugin checks and reports.', 'taxocommerce-system-check' ),
+            'description' => 'System diagnostics, plugin checks and reports.',
             'admin_url'   => admin_url( 'admin.php?page=taxocommerce-system-check' ),
         )
     );
@@ -201,12 +238,12 @@ function taxocommerce_system_check_active_tab() {
     if ( 'code-check' === $tab ) {
         return 'auto-test';
     }
-    return in_array( $tab, array( 'system', 'plugin', 'http', 'processes', 'auto-test', 'manual' ), true ) ? $tab : 'system';
+    return in_array( $tab, array( 'system', 'plugin', 'http', 'processes', 'checkout', 'coherence', 'storage', 'auto-test', 'manual' ), true ) ? $tab : 'system';
 }
 
 function taxocommerce_system_check_render_tabs( $active ) {
     echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'System Check tabs', 'taxocommerce-system-check' ) . '">';
-    foreach ( array( 'system' => __( 'System', 'taxocommerce-system-check' ), 'plugin' => __( 'Plugin Validation', 'taxocommerce-system-check' ), 'http' => 'HTTP', 'processes' => __( 'Procesos', 'taxocommerce-system-check' ), 'auto-test' => __( 'Autocheck', 'taxocommerce-system-check' ), 'manual' => __( 'Manual', 'taxocommerce-system-check' ) ) as $tab => $label ) {
+    foreach ( array( 'system' => __( 'System', 'taxocommerce-system-check' ), 'plugin' => __( 'Plugin Validation', 'taxocommerce-system-check' ), 'http' => 'HTTP', 'processes' => __( 'Procesos', 'taxocommerce-system-check' ), 'checkout' => __( 'Simulador de compra', 'taxocommerce-system-check' ), 'coherence' => __( 'Coherence', 'taxocommerce-system-check' ), 'storage' => __( 'Almacenamiento', 'taxocommerce-system-check' ), 'auto-test' => __( 'Autocheck', 'taxocommerce-system-check' ), 'manual' => __( 'Manual', 'taxocommerce-system-check' ) ) as $tab => $label ) {
         echo '<a class="nav-tab' . ( $active === $tab ? ' nav-tab-active' : '' ) . '" href="'
             . esc_url( taxocommerce_system_check_tab_url( $tab ) ) . '">'
             . esc_html( $label ) . '</a>';
@@ -259,6 +296,14 @@ function taxocommerce_system_check_enqueue_assets() {
     $page = isset( $_GET['page'] ) && is_scalar( $_GET['page'] )
         ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
     // phpcs:enable WordPress.Security.NonceVerification.Recommended
+    if ( class_exists( 'TaxoCommerce_System_Check_Unused_Code', false ) && function_exists( 'seo_server_status_get_active_tab' )
+        && ( ( 'taxocommerce-system-check' === $page && 'system' === taxocommerce_system_check_active_tab() ) || in_array( $page, array( 'tcs-system-status', 'seo_server_status' ), true ) )
+        && 'unused_code' === seo_server_status_get_active_tab() ) {
+        wp_enqueue_script( 'taxocommerce-system-check-unused-code', TAXOCOMMERCE_SYSTEM_CHECK_URL . 'assets/unused-code.js', array(), TAXOCOMMERCE_SYSTEM_CHECK_VERSION, true );
+    }
+    if ( 'taxocommerce-system-check' === $page && 'coherence' === taxocommerce_system_check_active_tab() && class_exists( 'TaxoCommerce_System_Check_Coherence', false ) ) {
+        TaxoCommerce_System_Check_Coherence::enqueue();
+    }
     if ( 'taxocommerce-system-check' === $page
         && 'auto-test' === taxocommerce_system_check_active_tab() ) {
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only tab selectors; mutations require independent nonce checks.
@@ -350,6 +395,24 @@ function taxocommerce_system_check_home() {
         taxocommerce_system_check_url_audit_screen();
     } elseif ( 'processes' === $tab ) {
         TaxoCommerce_System_Check_Processes::render();
+    } elseif ( 'checkout' === $tab ) {
+        if ( class_exists( 'TaxoCommerce_System_Check_Checkout', false ) ) {
+            TaxoCommerce_System_Check_Checkout::render();
+        } else {
+            echo '<div class="notice notice-warning"><p>' . esc_html__( 'El módulo de diagnóstico de compra no está disponible.', 'taxocommerce-system-check' ) . '</p></div>';
+        }
+    } elseif ( 'coherence' === $tab ) {
+        if ( class_exists( 'TaxoCommerce_System_Check_Coherence', false ) ) {
+            TaxoCommerce_System_Check_Coherence::render();
+        } else {
+            echo '<div class="notice notice-warning"><p>' . esc_html__( 'Coherence module is unavailable.', 'taxocommerce-system-check' ) . '</p></div>';
+        }
+    } elseif ( 'storage' === $tab ) {
+        if ( class_exists( 'TaxoCommerce_System_Check_Storage', false ) ) {
+            TaxoCommerce_System_Check_Storage::render();
+        } else {
+            echo '<div class="notice notice-warning"><p>' . esc_html__( 'Unavailable', 'taxocommerce-system-check' ) . '</p></div>';
+        }
     } elseif ( 'auto-test' === $tab ) {
         TaxoCommerce_System_Check_Auto_Test::render();
     } elseif ( 'manual' === $tab ) {
@@ -495,7 +558,153 @@ function taxocommerce_system_check_url_audit_screen() {
     echo '<div class="wrap">' . '<h1>' . esc_html__( 'Chequeos HTTP', 'taxocommerce-system-check' ) . '</h1>' . '<div class="notice notice-error">' . '<p>' . esc_html__( 'El módulo de auditoría HTTP no se ha cargado.', 'taxocommerce-system-check' ) . '</p>' . '</div>' . '</div>';
 }
 
+/**
+ * One-time, per-site migration of the retired schedules. No saved reports,
+ * manually requested HTTP batches, other plugins' events or log rotation change.
+ */
+function taxocommerce_system_check_retire_automatic_checks() {
+    $key = 'taxocommerce_system_check_manual_checks_migration';
+    $stored = get_option( $key, array() );
+    $state = is_array( $stored ) ? $stored : array();
+    $previous = $state;
+    $groups = array( 'http' => array( 'taxocommerce_system_check_url_watchdog' ) );
+    if ( defined( 'SEO_SYSTEM_FILE' ) && wp_normalize_path( (string) SEO_SYSTEM_FILE ) === wp_normalize_path( TAXOCOMMERCE_SYSTEM_CHECK_FILE ) ) {
+        $groups['diagnostics'] = array(
+            'seo_core_service_health_after_release',
+            'seo_system_diagnostics_scheduled_report',
+            'seo_system_diagnostics_after_update_report',
+        );
+    }
+    foreach ( $groups as $group => $hooks ) {
+        if ( ! empty( $state[ $group ] ) ) {
+            continue;
+        }
+        $complete = true;
+        foreach ( $hooks as $hook ) {
+            // A different active plugin can still own a historical shared hook.
+            if ( has_action( $hook ) ) {
+                $complete = false;
+                continue;
+            }
+            $result = wp_clear_scheduled_hook( $hook, array(), true );
+            if ( false === $result || is_wp_error( $result ) ) {
+                $complete = false;
+            }
+        }
+        if ( $complete ) {
+            $state[ $group ] = true;
+        }
+    }
+    if ( $previous !== $state ) {
+        update_option( $key, $state, true );
+    }
+}
+
+/**
+ * Retire only known orphaned WP-Cron events from the discontinued monolith.
+ *
+ * Run once per site in the actual Cron bootstrap, after plugin callbacks have
+ * registered. Never schedule a migration job, remove other arguments, touch
+ * Action Scheduler or inspect/cancel jobs owned by an active runtime.
+ */
+function taxocommerce_system_check_retire_legacy_cron() {
+    // Exact historic hook/argument pairs; do not infer ownership by prefix.
+    $events = array(
+        array( 'seo_comentarista_source_healthcheck', array() ),
+        array( 'seo_editorial_opportunities_sync_v1', array() ),
+        array( 'seo_editorial_opportunities_sync_v1', array( 'snapshot_update' ) ),
+        array( 'seo_solucionador_auto_refresh', array() ),
+        array( 'seo_solucionador_auto_refresh_step', array() ),
+        array( 'seo_comparador_auto_refresh', array() ),
+        array( 'seo_comparador_auto_refresh_step', array() ),
+        array( 'seo_ie_batch_cleanup_old_files_daily', array() ),
+        array( 'seo_process_supervisor_backup_watchdog', array() ),
+        array( 'seo_process_supervisor_backup_watchdog_old', array() ),
+    );
+    taxocommerce_system_check_retire_cron_events( 'taxocommerce_system_check_legacy_cron_migration_1', $events );
+}
+
+/**
+ * Clean up schedules left by older versions of a disabled research engine.
+ * Keep all research data and never interfere with a loaded or active owner.
+ */
+function taxocommerce_system_check_retire_scrappers_cron() {
+    if ( ! defined( 'DOING_CRON' ) || ! DOING_CRON
+        || ! defined( 'SEO_SYSTEM_FILE' )
+        || wp_normalize_path( (string) SEO_SYSTEM_FILE ) !== wp_normalize_path( TAXOCOMMERCE_SYSTEM_CHECK_FILE ) ) {
+        return;
+    }
+
+    $key = 'taxocommerce_system_check_scrappers_cron_migration_1';
+    $stored = get_option( $key, array() );
+    if ( is_array( $stored ) && isset( $stored['completed_at'] ) ) {
+        return;
+    }
+
+    $owners = array( 'taxocommerce-scrappers/taxocommerce-scrappers.php', 'seo-taxonomy/seo-taxonomy.php' );
+    $active = (array) get_option( 'active_plugins', array() );
+    $network_active = is_multisite() ? array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) : array();
+    $owner_active = (bool) array_intersect( $owners, $active )
+        || (bool) array_intersect( $owners, $network_active )
+        || defined( 'TAXOCOMMERCE_SCRAPPERS_VERSION' )
+        || class_exists( 'SEO_Ingeniero', false )
+        || class_exists( 'SEO_Ingeniero_Process', false )
+        || class_exists( 'SEO_Ingeniero_Radar', false )
+        || class_exists( 'SEO_Ojeador_Admin', false );
+
+    // Same exact empty-argument WP-Cron pairs as Scrappers' deactivation.
+    $events = array(
+        array( 'seo_ojeador_market_tick', array() ),
+        array( 'seo_ingeniero_worker_tick', array() ),
+        array( 'seo_ingeniero_editorial_refresh', array() ),
+        array( 'seo_ingeniero_editorial_refresh_step', array() ),
+        array( 'seo_ingeniero_external_radar_tick', array() ),
+    );
+    taxocommerce_system_check_retire_cron_events( $key, $events, $owner_active );
+}
+
+/** Perform a bounded, one-time migration of explicit WP-Cron pairs only. */
+function taxocommerce_system_check_retire_cron_events( $key, $events, $owner_active = false ) {
+    if ( ! defined( 'DOING_CRON' ) || ! DOING_CRON
+        || ! defined( 'SEO_SYSTEM_FILE' )
+        || wp_normalize_path( (string) SEO_SYSTEM_FILE ) !== wp_normalize_path( TAXOCOMMERCE_SYSTEM_CHECK_FILE ) ) {
+        return;
+    }
+
+    $stored = get_option( $key, array() );
+    if ( is_array( $stored ) && isset( $stored['completed_at'] ) ) {
+        return;
+    }
+
+    $results = array();
+    foreach ( $events as $event ) {
+        list( $hook, $args ) = $event;
+        $entry = array( 'hook' => $hook, 'args' => $args, 'status' => 'absent', 'removed' => 0 );
+        if ( $owner_active || has_action( $hook ) ) {
+            $entry['status'] = 'preserved';
+        } elseif ( wp_get_scheduled_event( $hook, $args ) ) {
+            $removed = wp_clear_scheduled_hook( $hook, $args, true );
+            if ( false === $removed || is_wp_error( $removed ) || wp_get_scheduled_event( $hook, $args ) ) {
+                $entry['status'] = 'failed';
+            } else {
+                $entry['status'] = $removed > 0 ? 'removed' : 'absent';
+                $entry['removed'] = (int) $removed;
+            }
+        }
+        $results[] = $entry;
+    }
+
+    // Store bounded evidence of this attempt, including failures and protected
+    // callbacks. Do not retry failed cancellations indefinitely.
+    update_option( $key, array( 'completed_at' => time(), 'results' => $results ), false );
+}
+
 function taxocommerce_system_check_deactivate() {
+    if ( class_exists( 'TaxoCommerce_System_Check_Log_Rotation', false ) ) {
+        TaxoCommerce_System_Check_Log_Rotation::deactivate();
+    } else {
+        wp_clear_scheduled_hook( 'taxocommerce_system_check_rotate_debug_log' );
+    }
     if ( class_exists( 'TaxoCommerce_System_Check_URL_Audit' ) ) {
         TaxoCommerce_System_Check_URL_Audit::deactivate();
     }
@@ -504,6 +713,7 @@ function taxocommerce_system_check_deactivate() {
     }
     wp_clear_scheduled_hook( 'seo_system_diagnostics_scheduled_report' );
     wp_clear_scheduled_hook( 'seo_system_diagnostics_after_update_report' );
+    wp_clear_scheduled_hook( 'seo_core_service_health_after_release' );
 }
 register_deactivation_hook( __FILE__, 'taxocommerce_system_check_deactivate' );
 

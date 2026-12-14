@@ -1,3 +1,94 @@
+= 0.4.67 (2026-12-13) =
+* Independent body editor pilot from each template design, using shared header/footer editing controls and style model. Up to six rows with four columns each, semantic content blocks, type-specific responsive defaults and structural preview. Drafts are isolated by design, country and device; no frontend publication. Issue #3603.
+
+= 0.4.66 (2026-12-12) =
+* Affiliate-specific product body composition: publish, disable, restore and copy compatible drafts per market/device; existing PHP output is preserved until explicit publication. Keep the product hero, navigation, footer and legal disclosures.
+* Connect existing ES/US product views and international product description/specification blocks; retain direct-sale and category/landing behavior. Clarify routing state and simplify technical links. Five locale catalogs and offline regression coverage. Issue #3559.
+
+= 0.4.65 (2026-12-12) =
+* Prefix the new international affiliate market recovery variable; preserve the existing renderer context and fallback. Issue #3554.
+
+= 0.4.64 (2026-12-12) =
+* Expose the affiliate route and its existing renderer files from the primary routing inventory, even before assignment. Keep explicit activation and legacy fallback.
+* Remove the duplicate Designer inventory; preserve FRONT, existing drafts, country/device layouts and PHP library. Prepare persistent affiliate renderer copies with correct bundled dependency paths. Issue #3554.
+
+= 0.4.63 (2026-12-12) =
+* Share product gallery/specification context and category SEO context across four variants; retain device and market views. Reuse campaign markup and supplier stock-state query; prepare legacy US category table identifiers. Issue #3389.
+* Check discovery links in shared cluster/hub layouts.
+
+= 0.4.62 (2026-12-11) =
+* Share cluster and primary/secondary hub layouts between devices, retaining compatibility entry points and CSS classes. Issue #3389.
+* Independent external-product route and explicit copying of saved desktop/mobile compositions across designs and markets. Preserve legacy fallback, files and activation. Issue #3520.
+
+= 0.4.60 (2026-12-11) =
+* Add the complete routing catalogue to the designer, with existing design links and explicit draft creation. Preserve FRONT and public routing. Issue #3521.
+
+= 0.4.59 (2026-12-11) =
+* Las fichas externas vinculadas a Suppliers leen el precio con IVA del catálogo del proveedor sin recargo, seleccionando mercado y moneda sin confundir enlaces ES/FR/US. Móvil, escritorio e internacionales; precio JSON-LD coherente.
+* Evitar descuentos de WooCommerce ficticios y no presentar precios sin fuente fiable. Venta directa, catálogo y precios WooCommerce no se modifican. Regresiones offline. Prefijos de funciones nuevos correctos y readme Tested up to 7.2. Issue #3513.
+
+= 0.4.58 (2026-12-10) =
+* Retirada de la pestaña Contenido SEO y de su clase de sincronización manual de descripciones. Eliminados el cargador, la ruta de administración y el endpoint de escritura. Sin cambios en descripciones, tablas, relaciones SEO ni plantillas públicas. Issue #3481.
+
+* Completar los manuales de usuario y técnico (estilos por identificador, herencia de valores generales, persistencia, publicación y copias de seguridad); actualizar 337 claves nuevas por idioma en ES/EN/FR/DE/NL, 735 mensajes por catálogo, cinco PO/MO y POT 0.4.58. Localizar etiquetas y paletas del editor visual mediante gettext y preservar las traducciones anteriores. Añadir comprobaciones de cobertura y corregir fixtures de publicación compatibles con PHP 8.5.
+
+= 0.4.57 (2026-12-10) =
+* Nueva pestaña Complementos con el editor compartido de Cabecera/Pie, diseños independientes por tipo, mercado y dispositivo, borradores, estilos, publicación y restauración. Incluye preferencias, categorías generales y relacionadas, clústeres, hubs primarios/secundarios y bloques afiliados Amazon/VEVOR. Inserción explícita por shortcode; sin sustituir el cuerpo existente. Preferencias opcionales en localStorage, sin perfiles SQL, con autorización de política y consentimiento vigente. Issue #3474.
+
+= 0.4.56 (2026-12-10) =
+* Sanitize and unslash the global style form values before dynamic catalog key lookup, resolving the new WordPress Plugin Check InputNotSanitized warning from 0.4.55 without altering styles, publishing or existing block IDs. Issue #3466.
+
+= 0.4.55 (2026-12-10) =
+* Shared v3 style manager with editable property templates for Text/links, Buttons, Images, Forms/shortcode containers and Spacers. Reuse existing block IDs; never change public styles without explicit publication.
+* Always show a gear on every Header/Footer block. A reusable responsive dialog edits only that block's allowed properties, can inherit general values, and offers Cancel or Accept. Accept safely persists the normalized JSON draft via authenticated AJAX with revision protection; it never publishes.
+* Add opt-in semantic H1/H2/H3/P/SPAN, italic and underlining for compatible Text blocks. Validate all style values and render only allowlisted per-block CSS variables. Migrate v1/v2 JSON without discarding existing user settings.
+* Keep all existing layouts, drafts, markets, mobile variants, audits and publication rollback. Tests and version history. Issue #3466.
+
+= 0.4.54 (2026-12-09) =
+* Unslash allowlisted global Text style fields before validation and sanitization; remove a new WordPress Plugin Check warning from 0.4.53. Preserve all styles, behavior and prior drafts. Issue #3462.
+
+= 0.4.53 (2026-12-09) =
+* Reorganize Styles into an atomic Text property catalog shared by Header and Footer: color, size, family, weight, background, line-height and alignment. Style gear for each eligible stable block ID; independent per-ID overrides and opt-in per-property global inheritance.
+* Keep the single installation JSON model in uploads and per-block values in existing versioned drafts/publications, with no silent public changes on upgrades. Preserve legacy v1 area colors and non-Text blocks. Security allowlists, CSS scoping and regression tests. Issue #3462.
+
+= 0.4.52 (2026-12-08) =
+* Add a shared, opt-in Styles tab for Header and Footer. Store one per-installation JSON style-control model under WordPress uploads, outside plugin updates. First optional control: per-block text color.
+* Keep all controls disabled by default; preserve previous drafts, publications and previews. Validate color values before public and audit rendering. Issue #3429.
+
+= 0.4.51 (2026-12-08) =
+* Add a standalone Footer tab using the shared Header block editor with independent market/device drafts, explicit publication, restore/disable and JSON/HTML audit.
+* Use the common safe renderer for responsive footer layouts and existing shortcode blocks, with an additional dynamic copyright block. Integrate with GeneratePress, Storefront and block footer parts; expose [taxocommerce_footer] elsewhere.
+* Keep all header settings unchanged. Update manuals, safety and integration tests. Issue #3415.
+
+= 0.4.50 (2026-12-08) =
+* Use one product pilot market decision in the main router and fallback dispatcher; explicit country takes precedence over category slugs and ambiguous legacy markets cannot select a foreign pilot. Reuse the international structural view for primary and secondary hubs, preserving same-market parent/child/category links, content, locale, menus and external image policy. Spanish variants, published headers, external shortcode blocks and existing designs remain available. Issue #3402.
+
+= 0.4.49 (2026-12-07) =
+* Add a generic header shortcode block that calls only registered WordPress shortcode handlers from independently installed plugins. It supports ordinary attributes, displays editor availability feedback, preserves draft/publication and JSON/HTML audit, and renders nothing when the plugin is missing. No snippet engine or arbitrary PHP execution. Issue #3394.
+
+= 0.4.48 (2026-12-07) =
+* Add explicit per-market header publication, prior-version recovery and deactivation while preserving drafts and the Templates policy switch. Use atomic revision checks to prevent competing publications from losing a saved version. Issue #3387.
+* Share the native escaped renderer across public headers, sandboxed previews and copy/download JSON/HTML audits. Integrate with Templates shells, GeneratePress, Storefront and block header parts; preserve native skip links and third-party callbacks, and provide an explicit shortcode for other classic themes.
+* Native menus/search, contact links, optional WooCommerce links, local SVG icons/flags, responsive variants, focused PHP/browser tests and deployment validation. Update the user and technical manuals and readme.
+
+= 0.4.39 (2026-12-03) =
+* Complete all 70 remaining gettext keys from the user and technical manuals (350 entries across ES, EN, FR, DE and NL). Preserve all 328 existing keys and four plural keys, rebuild the five MO files and extend the catalog regression. 398 keys per locale with no empty entries. No routing, design, public template, configuration or data changes. Issue #3239.
+
+= 0.4.38 (2026-12-03) =
+* Add 39 manual index, headings, table labels, short instructions and troubleshooting symptoms in each of ES, EN, FR, DE and NL (195 translations). Preserve all 289 existing keys and plural forms; rebuild native MO catalogs and extend the five-locale regression. Longer manual paragraphs remain pending. No routing, design, data or public template changes. Issue #3216.
+
+= 0.4.37 (2026-12-03) =
+* Add 88 administrative gettext strings in each of ES, EN, FR, DE and NL (440 translations), including code-check findings, Autocheck, headings and error messages. Preserve existing translations and plural forms, rebuild all five MO catalogs, and extend offline catalog regression. No routing, templates, public content or data changes. Refs #3198.
+
+= 0.4.36 (2026-11-30) =
+* Document the contextual discovery modules introduced in 0.4.35 in the integrated user and technical manuals, including market scope, limits, maintenance and verification. Complete historic entries for 0.4.34 and 0.4.35 and link PR #3109 / issue #3151. Documentation only; no routing, catalog or template changes.
+
+= 0.4.35 (2026-11-29) =
+* Shared bounded contextual links on ten built-in templates, Spanish market only; preserve existing URLs and structured data. Issue #3151, PR #3109.
+
+= 0.4.34 (2026-11-27) =
+* Informational folded notice on campaign price transparency for Spain; no price calculation changes. Issue #2998.
+
 = 0.4.33 (2026-11-13) =
 * Code Check equiparado a Core 0.4.82: reglas autónomas PHP/WordPress/seguridad, clasificación por gravedad, detalles de archivos y recomendaciones, resumen y JSON; sin modificar el Autotest funcional. Issue #2626.
 
@@ -136,3 +227,4 @@ CORTE Y EVOLUCIÓN POSTERIOR
 TaxoCommerce SEO cerró la línea monolítica ordinaria en 2.4.1 (25/10/2026).
 Para versiones del módulo autónomo consultar CHANGELOG.md.
 Para PR y evidencias: docs/PLUGIN-HISTORY-SOURCES.md.
+

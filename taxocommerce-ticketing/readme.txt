@@ -4,7 +4,7 @@ Tags: tickets, support, helpdesk, customer-service, contact
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.2
+Stable tag: 0.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,18 @@ Yes. Its title, text labels, request types, logo attachment ID and blue/green/br
 The email includes a private reply link. This first version does not ingest inbound email replies.
 
 == Changelog ==
+
+= 0.1.6 =
+* Restrict the complete edition admin header to its own page when Ticketing Lite is installed. No changes to ticketing services.
+
+= 0.1.5 =
+* Localize 55 additional fixed administrative labels and diagnostic messages in five locales (275 entries). Display translated functionality-check details, check and status labels, and activity-event descriptions alongside unchanged event identifiers. Preserve stored diagnostics, JSON exports, customer data and all check behavior. Rebuild and verify five MO catalogs, now 311 entries per locale. No production deployment.
+
+= 0.1.4 =
+* Complete all 256 existing gettext keys in five locales (460 additional entries): technical manual, code-check controls and diagnostic guidance. Rebuild and validate five MO catalogs against the POT and preserve prior translations, identifiers, configured content and behavior. Coverage refers to extracted gettext keys only; review hardcoded interface strings separately. No production deployment.
+
+= 0.1.3 =
+* Add a native gettext template with 256 static interface keys and five bundled PO/MO catalogs (es_ES, en_US, fr_FR, de_DE, nl_NL). First batch: 164 translated keys per locale (820 entries) covering ticket inbox, statuses, priorities, form defaults, fixed notifications, form settings, functional-check labels and activity-log controls. Include the user manual; leave 92 technical manual/code-check strings for later review. Prefer official language packs with bundled regional fallback on init; keep configured labels, ticket content, stored categories, access controls, notifications and database behavior unchanged. No production deployment.
 
 = 0.1.2 =
 * Fix false success when anti-spam rejects a request and preserve new message ID before timestamp updates.

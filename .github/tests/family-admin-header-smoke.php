@@ -53,6 +53,7 @@ function determine_locale() { return $GLOBALS['tc_test_locale'] ?? 'es_ES'; }
 function esc_html( $value ) {
     return htmlspecialchars( (string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
 }
+function esc_html__( $value, $domain = '' ) { return esc_html( $value ); }
 function esc_html_e( $value, $domain = '' ) {
     echo esc_html( $value );
 }
@@ -91,10 +92,10 @@ function tc_test_assert( $passed, $message ) {
 }
 
 $slugs = array(
-    'auditor', 'redirects', 'faqs', 'images', 'social', 'database',
+    'auditor', 'redirects', 'faqs', 'images', 'social', 'database', 'database-lite',
     'campaigns', 'suppliers', 'scrappers', 'logistica', 'vocabulary',
     'facturacion', 'dependiente', 'google-bing', 'distribution',
-    'import-export', 'system-check', 'templates', 'tasks', 'customers', 'ticketing', 'mail',
+    'import-export', 'system-check', 'templates', 'tasks', 'customers', 'ticketing', 'ticketing-lite', 'mail-lite',
 );
 $root = dirname( __DIR__, 2 );
 foreach ( $slugs as $slug ) {
@@ -105,7 +106,7 @@ foreach ( $slugs as $slug ) {
 tc_test_assert( count( $tc_test_actions['admin_notices'] ?? array() ) === count( $slugs ), 'One header registration per standalone plugin.' );
 tc_test_assert( count( $tc_test_actions['admin_enqueue_scripts'] ?? array() ) === count( $slugs ), 'One style registration per standalone plugin.' );
 foreach ( $slugs as $slug ) {
-    $_GET['page'] = 'taxocommerce-' . $slug;
+    $_GET['page'] = 'mail-lite' === $slug ? 'taxocommerce-mail' : 'taxocommerce-' . $slug;
     ob_start();
     foreach ( $tc_test_actions['admin_notices'] as $callback ) {
         $callback();

@@ -5,6 +5,13 @@
 defined('ABSPATH') || exit;
 
 require_once __DIR__ . '/template-helpers.php';
+require_once __DIR__ . '/template-cluster-market.php';
+$taxocommerce_templates_structure_market = dht_cluster_country_for_page( absint( get_queried_object_id() ) );
+if ( in_array( $taxocommerce_templates_structure_market, array( 'US', 'DE', 'NL', 'FR' ), true ) ) {
+    $taxocommerce_templates_structure_role = 'hub_secondary';
+    require __DIR__ . '/template-cluster-international.php';
+    return;
+}
 
 global $wpdb;
 
@@ -157,7 +164,7 @@ dht_template_render_header();
 <?php echo wp_json_encode(array('@context' => 'https://schema.org', '@graph' => $json_graph), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>
 </script>
 
-<main class="hub-page hub-secondary-page dht-desktop-template">
+<main class="hub-page hub-secondary-page <?php echo esc_attr( ! empty( $taxocommerce_templates_structure_mobile ) ? 'dht-mobile-template' : 'dht-desktop-template' ); ?>">
 <?php while (have_posts()) : the_post(); ?>
     <header class="hub-hero">
         <div class="hub-container hub-hero-grid<?php echo $hero_image ? '' : ' hub-hero-grid--text-only'; ?>">
@@ -216,7 +223,7 @@ dht_template_render_header();
                     <p>Accede a las familias de producto vinculadas directamente con esta guía.</p>
                 </div>
 
-                <div class="hub-grid hub-category-grid dht-desktop-category-grid">
+                <div class="hub-grid hub-category-grid <?php echo esc_attr( ! empty( $taxocommerce_templates_structure_mobile ) ? 'dht-mobile-category-grid' : 'dht-desktop-category-grid' ); ?>">
                     <?php foreach ($category_ids as $category_id) : ?>
                         <?php
                         $term = get_term($category_id, 'product_cat');
@@ -265,6 +272,11 @@ dht_template_render_header();
             </div>
         </section>
     <?php endif; ?>
+
+    <?php
+    require_once __DIR__ . '/template-discovery-links.php';
+    TCT_Discovery_Links::secondary($current_id, $primary_id);
+    ?>
 
     <section class="dht-service-section dht-service-section--structural" aria-label="Nuestro servicio de acompañamiento">
         <div class="hub-container">

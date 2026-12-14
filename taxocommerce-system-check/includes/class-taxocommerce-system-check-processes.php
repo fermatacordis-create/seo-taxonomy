@@ -353,7 +353,21 @@ final class TaxoCommerce_System_Check_Processes {
 				$details_available = class_exists( 'TaxoCommerce_System_Check_Process_Details', false );
 			}
 		}
+		// Optional during non-atomic incremental FTPS deployments.
+		$owner_available = class_exists( 'TaxoCommerce_System_Check_Process_Owner', false );
+		if ( ! $owner_available ) {
+			$owner_file = __DIR__ . '/class-taxocommerce-system-check-process-owner.php';
+			if ( is_readable( $owner_file ) ) {
+				require_once $owner_file;
+				$owner_available = class_exists( 'TaxoCommerce_System_Check_Process_Owner', false );
+			}
+		}
 		$workers = self::workers();
+		// Active work first; leave paused/waiting jobs visible for recovery.
+		usort( $workers, static function ( $a, $b ) {
+			$priority = array( 'running' => 0, 'processing' => 0, 'waiting' => 1, 'paused' => 2 );
+			return ( $priority[ $a['status'] ?? '' ] ?? 3 ) <=> ( $priority[ $b['status'] ?? '' ] ?? 3 );
+		} );
 		$actions = self::actions();
 		$crons   = self::cron();
 		echo '<div class="wrap"><h2>' . esc_html__( 'Procesos de WordPress y WooCommerce', 'taxocommerce-system-check' ) . '</h2>';
@@ -382,10 +396,45 @@ final class TaxoCommerce_System_Check_Processes {
 			/* translators: %d: Number of jobs whose cancellation was requested or completed. */
 			echo '<p role="status">' . esc_html( sprintf( __( 'Operaciones de detención solicitadas o completadas: %d.', 'taxocommerce-system-check' ), $stopped ) ) . '</p>';
 		}
-		echo '<h3>' . esc_html__( 'Procesos de larga duración', 'taxocommerce-system-check' ) . '</h3>';
-		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Trabajo', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Estado', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Detalle', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Acción', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Diagnóstico', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
+
+		if ( class_exists( 'TaxoCommerce_System_Check_Active_Jobs', false ) ) {
+			echo '<h3>' . esc_html__( 'Ejecuciones PHP observadas ahora', 'taxocommerce-system-check' ) . '</h3>';
+			echo '<p class="description">' . esc_html__( 'Peticiones AJAX, acciones programadas y Cron observadas dentro de WordPress. Una petición aún listada tras una interrupción puede no seguir ejecutándose; estos registros no son procesos Linux ni permiten matar PHP. No se muestran argumentos ni credenciales.', 'taxocommerce-system-check' ) . '</p>';
+			$live = TaxoCommerce_System_Check_Active_Jobs::live();
+			echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Acción', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Responsable', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Origen', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Inicio UTC', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Observación', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
+			foreach ( $live as $entry ) {
+				$hook = (string) $entry['hook'];
+				$kind = (string) $entry['kind'];
+				$callback_hook = 'ajax' === $kind ? 'wp_ajax_' . $hook : ( 'post' === $kind ? 'admin_post_' . $hook : $hook );
+				echo '<tr><td><code>' . esc_html( $hook ) . '</code></td><td>';
+				if ( $owner_available ) {
+					$owner = TaxoCommerce_System_Check_Process_Owner::identify( $callback_hook );
+					if ( 'unknown' === $owner['source'] && $callback_hook !== $hook ) {
+						$owner = TaxoCommerce_System_Check_Process_Owner::identify( $hook );
+					}
+					TaxoCommerce_System_Check_Process_Owner::render( $owner );
+				}
+				echo '</td><td>' . esc_html( $kind ) . '</td><td>' . esc_html( gmdate( 'Y-m-d H:i:s', $entry['started'] ) ) . '</td><td>';
+				echo ! empty( $entry['stale'] )
+					? esc_html__( 'Sin cierre observado: verificar', 'taxocommerce-system-check' )
+					: esc_html__( 'Solicitud iniciada; finalización no confirmada', 'taxocommerce-system-check' );
+				echo '</td></tr>';
+			}
+			if ( ! $live ) {
+				echo '<tr><td colspan="5">' . esc_html__( 'Ninguna ejecución PHP observada en este instante.', 'taxocommerce-system-check' ) . '</td></tr>';
+			}
+			echo '</tbody></table>';
+		}
+		echo '<h3>' . esc_html__( 'Trabajos y escaneos registrados', 'taxocommerce-system-check' ) . '</h3>';
+		echo '<p class="description">' . esc_html__( 'Los estados running o waiting se leen de cada plugin y no confirman por sí solos que PHP esté ejecutándose. Detener solicita la parada compatible del plugin: no interrumpe una petición PHP ya iniciada.', 'taxocommerce-system-check' ) . '</p>';
+
+		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Trabajo', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Estado', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Detalle', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Responsable', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Acción', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Diagnóstico', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
 		foreach ( $workers as $worker ) {
 			echo '<tr><td>' . esc_html( $worker['label'] ) . '</td><td>' . esc_html( $worker['status'] ) . '</td><td>' . esc_html( $worker['detail'] ?? '' ) . '</td><td>';
+			if ( $owner_available ) {
+				TaxoCommerce_System_Check_Process_Owner::render( TaxoCommerce_System_Check_Process_Owner::worker( (string) $worker['id'] ) );
+			}
+			echo '</td><td>';
 			if ( ! empty( $worker['can_stop'] ) ) {
 				self::button( 'stop_worker', __( 'Detener', 'taxocommerce-system-check' ), array( 'worker' => $worker['id'] ) );
 			}
@@ -396,12 +445,16 @@ final class TaxoCommerce_System_Check_Processes {
 			}
 		}
 		if ( ! $workers ) {
-			echo '<tr><td colspan="5">' . esc_html__( 'No hay procesos registrados.', 'taxocommerce-system-check' ) . '</td></tr>';
+			echo '<tr><td colspan="6">' . esc_html__( 'No hay procesos registrados.', 'taxocommerce-system-check' ) . '</td></tr>';
 		}
 		echo '</tbody></table><h3>Action Scheduler</h3>';
-		echo '<table class="widefat striped"><thead><tr><th>ID</th><th>Hook</th><th>Grupo</th><th>Estado</th><th>Acción</th><th>' . esc_html__( 'Diagnóstico', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
+		echo '<table class="widefat striped"><thead><tr><th>ID</th><th>Hook</th><th>Grupo</th><th>' . esc_html__( 'Responsable', 'taxocommerce-system-check' ) . '</th><th>Estado</th><th>Acción</th><th>' . esc_html__( 'Diagnóstico', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
 		foreach ( $actions as $action ) {
-			echo '<tr><td>' . esc_html( (string) $action['id'] ) . '</td><td><code>' . esc_html( $action['hook'] ) . '</code></td><td>' . esc_html( $action['group'] ) . '</td><td>' . esc_html( $action['status'] ) . '</td><td>';
+			echo '<tr><td>' . esc_html( (string) $action['id'] ) . '</td><td><code>' . esc_html( $action['hook'] ) . '</code></td><td>' . esc_html( $action['group'] ) . '</td><td>';
+			if ( $owner_available ) {
+				TaxoCommerce_System_Check_Process_Owner::render( TaxoCommerce_System_Check_Process_Owner::identify( (string) $action['hook'], (string) $action['group'] ), true );
+			}
+			echo '</td><td>' . esc_html( $action['status'] ) . '</td><td>';
 			if ( $action['can_cancel'] ) {
 				self::button( 'cancel_action', __( 'Cancelar pendiente', 'taxocommerce-system-check' ), array( 'id' => $action['id'] ) );
 			}
@@ -412,12 +465,16 @@ final class TaxoCommerce_System_Check_Processes {
 			}
 		}
 		if ( ! $actions ) {
-			echo '<tr><td colspan="6">' . esc_html__( 'Sin acciones pendientes o en curso.', 'taxocommerce-system-check' ) . '</td></tr>';
+			echo '<tr><td colspan="7">' . esc_html__( 'Sin acciones pendientes o en curso.', 'taxocommerce-system-check' ) . '</td></tr>';
 		}
 		echo '</tbody></table><h3>WP-Cron</h3>';
-		echo '<table class="widefat striped"><thead><tr><th>Hook</th><th>Programado (UTC)</th><th>Estado</th><th>Acción</th><th>' . esc_html__( 'Diagnóstico', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
+		echo '<table class="widefat striped"><thead><tr><th>Hook</th><th>' . esc_html__( 'Responsable', 'taxocommerce-system-check' ) . '</th><th>Programado (UTC)</th><th>Estado</th><th>Acción</th><th>' . esc_html__( 'Diagnóstico', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
 		foreach ( $crons as $event ) {
-			echo '<tr><td><code>' . esc_html( $event['hook'] ) . '</code></td><td>' . esc_html( gmdate( 'Y-m-d H:i:s', $event['due'] ) ) . '</td><td>' . esc_html( $event['status'] ) . '</td><td>';
+			echo '<tr><td><code>' . esc_html( $event['hook'] ) . '</code></td><td>';
+			if ( $owner_available ) {
+				TaxoCommerce_System_Check_Process_Owner::render( TaxoCommerce_System_Check_Process_Owner::identify( (string) $event['hook'] ), true );
+			}
+			echo '</td><td>' . esc_html( gmdate( 'Y-m-d H:i:s', $event['due'] ) ) . '</td><td>' . esc_html( $event['status'] ) . '</td><td>';
 			if ( $event['can_cancel'] ) {
 				self::button( 'cancel_cron', __( 'Cancelar programación', 'taxocommerce-system-check' ), array( 'hook' => $event['hook'], 'when' => $event['due'], 'signature' => md5( wp_json_encode( $event['args'] ) ) ) );
 			}
@@ -428,7 +485,7 @@ final class TaxoCommerce_System_Check_Processes {
 			}
 		}
 		if ( ! $crons ) {
-			echo '<tr><td colspan="5">' . esc_html__( 'No hay eventos de WP-Cron.', 'taxocommerce-system-check' ) . '</td></tr>';
+			echo '<tr><td colspan="6">' . esc_html__( 'No hay eventos de WP-Cron.', 'taxocommerce-system-check' ) . '</td></tr>';
 		}
 		echo '</tbody></table></div>';
 	}

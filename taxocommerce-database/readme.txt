@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: woocommerce, mysql, database, backup, seo
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.21
+Stable tag: 0.4.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,6 +34,21 @@ The newer, additional MySQL diagnostics, replacement table explorer, optimizatio
 4. Download an SQL backup before any irreversible cleanup operation.
 
 == Changelog ==
+
+= 0.4.26 =
+* Family table export (#3517): share the actual-site inventory across overview, explorer, individual CSV/SQL, ZIP and family SQL backup. Include standalone TaxoCommerce namespaces and Vocabulary attribute tables, preserve historical seo_ tables, exclude unrelated and nonexistent tables, keep WordPress full backup and cleanup unchanged. Names-only checks avoid repeated metadata scans for export authorization. Add regressions for modern/legacy namespaces and nonstandard site prefixes.
+
+= 0.4.25 =
+* Remove four unreferenced internal legacy helpers while retaining the active menu, individual SEO repair, all 17 cleanup actions, table explorer pagination and export hooks. No data or Database Lite changes. WordPress 7.2 activation verified by the official preflight; run existing Database regressions in the selective STAGING validation. Issue #3458.
+
+= 0.4.24 =
+* Register static Core module metadata without gettext or deferred initialization. Keep administrative translations and existing behavior unchanged. Issue #3433.
+
+= 0.4.23 =
+* Completed 73 administrative gettext keys per locale in five languages, including Code Check diagnostics and controls; preserved all prior translations. No database, cleanup, export or Lite changes. Issue #3125.
+
+= 0.4.22 =
+* Restrict the full edition's administrative header to its own exact page. Prevent duplicate headers when Database Lite is active.
 
 = 0.4.18 =
 * Local Description and Plugin URI replace REST excerpt requests and caches in the header. Issue #2494.

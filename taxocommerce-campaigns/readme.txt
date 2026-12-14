@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: woocommerce, marketing, campaigns, pricing, offers
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.15
+Stable tag: 0.1.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ Two campaign engines must not edit or schedule the same campaign simultaneously;
 4. Enable automated campaign schedules only after checking no other plugin owns these jobs.
 
 == Changelog ==
+
+= 0.1.17 =
+* Second cleanup 5/5 (#3501): Remove one unused multiline image-drawing helper; preserve active creative generation and campaign publication. Verify removed identifiers and run existing functional regressions.
+
+= 0.1.16 =
+* Completed 73 administrative gettext keys per locale in five languages, mainly Code Check diagnostics and controls; preserved all prior translations. No campaign, pricing or data changes. Issue #3104.
 
 = 0.1.12 =
 * Local Description and Plugin URI replace REST excerpt requests and caches in the header. Issue #2494.

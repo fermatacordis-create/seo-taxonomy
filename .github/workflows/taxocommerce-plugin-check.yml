@@ -133,6 +133,11 @@ jobs:
             find "build/$TARGET_SLUG/languages" -maxdepth 1 -type f \
               -name 'taxocommerce-core-catalog-content-management-for-woocommerce-*' -delete
             php "$PLUGIN/tests/slug-compatibility-smoke.php"
+            php .github/tests/taxocommerce-core/menu-editor-smoke.php
+            php .github/tests/taxocommerce-core/block-navigation-smoke.php
+            php .github/tests/taxocommerce-core/block-navigation-editor-ui-smoke.php
+            node --check "$PLUGIN/assets/menu-editor.js"
+            node .github/tests/taxocommerce-core/menu-reorder-browser-smoke.js
             python3 -m unittest discover -s .github/tests -p test_package_core_wordpress_org.py -v
             python3 .github/scripts/package_core_wordpress_org.py "build/$TARGET_SLUG"
           fi
@@ -146,9 +151,27 @@ jobs:
           fi
           find "build/$TARGET_SLUG" -type f -name '*.php' -print0 |
             xargs -0 -r -n1 php -l
+          if [ "$PLUGIN" = 'taxocommerce-vocabulary' ] || [ "$PLUGIN" = 'taxocommerce-vocabulary-pro' ]; then
+            php "$PLUGIN/tests/classifier-bulk-smoke.php"
+            if [ "$PLUGIN" = 'taxocommerce-vocabulary-pro' ]; then
+              node --check "$PLUGIN/modules/vocabulary/assets/classifier-bulk.js"
+            else
+              node --check "$PLUGIN/assets/classifier-bulk.js"
+            fi
+          fi
           # Optional, read-only plugin-specific boot regression (not packed in ZIP).
           if [ -f "$PLUGIN/tests/standalone-bootstrap-smoke.php" ]; then
             php "$PLUGIN/tests/standalone-bootstrap-smoke.php"
+          fi
+          # System Check process ownership must remain read-only and preserve
+          # the existing protected queue cancellation behaviour.
+          if [ "$PLUGIN" = 'taxocommerce-system-check' ]; then
+            php "$PLUGIN/tests/processes-smoke.php"
+            php "$PLUGIN/tests/active-jobs-smoke.php"
+            php "$PLUGIN/tests/unused-code-smoke.php"
+            php "$PLUGIN/tests/process-details-smoke.php"
+            php "$PLUGIN/tests/queue-health-smoke.php"
+            python3 -m unittest discover -s .github/tests -p test_deploy_staging_delta.py -v
           fi
           # Consent configuration JSON is part of Insights' public runtime:
           # test full export/restore and five published-country gates on every PR.
@@ -156,6 +179,9 @@ jobs:
             php "$PLUGIN/tests/consent-json-import-smoke.php"
             php "$PLUGIN/tests/consent-wpoptions-seed-smoke.php"
             php "$PLUGIN/tests/consent-smoke.php"
+            php "$PLUGIN/tests/consent-ledger-smoke.php"
+            php "$PLUGIN/tests/head-tags-smoke.php"
+            node "$PLUGIN/tests/consent-browser-smoke.js"
           fi
           # Images read-only cleanup: no WP-Cron, bounded reference caching,
           # signed server runner and authenticated browser recovery.
@@ -164,9 +190,42 @@ jobs:
             php -l "$PLUGIN/includes/class-taxocommerce-images-maintenance.php"
             php "$PLUGIN/tests/cleanup-window-smoke.php"
             php "$PLUGIN/tests/cleanup-worker-smoke.php"
+            php -l "$PLUGIN/includes/class-taxocommerce-images-delete.php"
+            php "$PLUGIN/tests/cleanup-delete-smoke.php"
+            php "$PLUGIN/tests/supplier-fallback-smoke.php"
+            node "$PLUGIN/tests/cleanup-delete-browser-smoke.js"
             node --check "$PLUGIN/assets/background.js"
             node --check "$PLUGIN/assets/maintenance.js"
             node "$PLUGIN/tests/cleanup-browser-smoke.js"
+          fi
+          # Price preview must never update a product before explicit confirmation.
+          if [ "$PLUGIN" = 'taxocommerce-suppliers' ]; then
+            php "$PLUGIN/tests/price-preview-smoke.php"
+            node --check "$PLUGIN/assets/price-preview.js"
+          fi
+          # Supplier-linked affiliate templates must not expose WooCommerce merchant markups.
+          if [ "$PLUGIN" = 'taxocommerce-templates' ]; then
+            php "$PLUGIN/tests/supplier-price-smoke.php"
+          fi
+          # Portable export must pass its bounded PHP and browser assembly regressions before merge.
+          if [ "$PLUGIN" = 'taxocommerce-dependiente' ]; then
+            php "$PLUGIN/tests/portable-export-smoke.php"
+            php "$PLUGIN/tests/learning-smoke.php"
+            php "$PLUGIN/tests/technical-learning-smoke.php"
+            php "$PLUGIN/tests/l2-lexical-smoke.php"
+            node --check "$PLUGIN/assets/portable-export.js"
+            node "$PLUGIN/tests/portable-export-browser-smoke.js"
+          fi
+          if [ "$PLUGIN" = 'taxocommerce-import-export' ]; then
+            php "$PLUGIN/tests/basic-tabs-smoke.php"
+            php "$PLUGIN/tests/basic-native-woocommerce-smoke.php"
+            php "$PLUGIN/tests/manual-smoke.php"
+            php "$PLUGIN/tests/i18n-empty-mo-smoke.php"
+          fi
+          if [ "$PLUGIN" = 'taxocommerce-database' ]; then
+            php "$PLUGIN/tests/legacy-data-table-smoke.php"
+            php "$PLUGIN/tests/legacy-clean-db-smoke.php"
+            php "$PLUGIN/tests/auto-test-smoke.php"
           fi
           python3 .github/scripts/taxocommerce_family_readme_check.py "$PLUGIN" "build/$TARGET_SLUG"
           ( cd build && zip -qr "../$PLUGIN-plugin-check.zip" "$TARGET_SLUG" )

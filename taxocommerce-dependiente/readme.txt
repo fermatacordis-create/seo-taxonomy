@@ -2,10 +2,10 @@
 Contributors: davidperezmartorell
 Tags: woocommerce, product-search, catalog, search, assistant
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.3.45
+Stable tag: 0.3.76
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,17 +13,21 @@ An auditable catalog assistant for WooCommerce, with independent learning, seman
 
 == Description ==
 
-Version 0.3.45 completes administration translations for learning progress, diagnostics, backups, knowledge import and permission notices in ES/EN/FR/DE/NL. The assistant's generated text and learning logic remain unchanged.
+The administration translations cover learning progress, diagnostics, backups, knowledge import and permission notices in ES/EN/FR/DE/NL. Version 0.3.47 completes all 368 currently extracted gettext keys, including the built-in user and technical manuals. The assistant's generated text and learning logic remain unchanged.
 
 
 TaxoCommerce Assistant builds searchable product knowledge from the site's WooCommerce catalog and available editorial content.
 
 = Key Features =
 
-* L1-L10: bounded, auditable learning steps with source snapshots and quality checks.
+* L1-L10: bounded, auditable learning steps with source snapshots and quality checks. L2 verifies textual recovery against complete native product fields without copying the entire catalogue. Run any lesson individually; M11 can also be started independently. L4 and L9 learn and verify source-backed technical specifications.
 * M11: semantic interpretation and relevance evaluation; uncertain matches can ask for clarification.
-* M12: incremental updates when products or related content change.
+* M12: automatic incremental maintenance and a manual continuous-training control. Re-examine changed products, product categories, pages, posts and available semantic sources with independent progress and audit records.
 * Search shortcode: [taxocommerce_dependiente_moderno].
+* Storefront cards include image, WooCommerce pricing, availability, direct product links and category references; ambiguous queries ask category-backed questions before products are recommended.
+* The public layout places the store's configured Dependiente featured image beside search, query trace and storefront results beneath, and actual product category information plus related navigation at full width below results.
+* Editorial links require matching published article titles; optional cluster/hub, FAQ, VEVOR or Amazon sections must be supplied by an installed integration through the taxocommerce_dependiente_related_sections filter with actual validated URLs. Missing sources produce no empty or invented cards.
+* The customer query trace remains visible and the optional feedback rating appears after recommended cards.
 * Independent administration of learning progress, quality reports, knowledge transfers and local backups.
 * Built-in User Guide with user and technical manuals, with no learning or settings writes.
 * Uses its own tables for snapshots, learning, semantic rules and feedback.
@@ -66,6 +70,64 @@ No. Core provides optional grouped administration.
 A new installation creates the Assistant's learning/lexicon/evidence schemas empty; it does NOT insert example tools, synonyms or knowledge from the developer's store. Only technical configuration, lesson definitions and generic language processing rules are bundled. On a first installation only, if the site's WooCommerce catalogue contains at least one published product, the plugin schedules its bounded L1-L10 learning through WordPress cron; training is not run synchronously during activation. If there are no published products, it stays idle until the administrator starts learning. Reactivation or updates never restart training automatically. After catalog learning, the Interpreter/Linguist builds evidence-backed lexical relationships from local products and taxonomy. Plugin upgrades do not erase existing learning. No sample dataset is installed automatically.
 
 == Changelog ==
+
+= 0.3.76 =
+* L2 native textual recovery (#3532): read full title, excerpt, product description, SKU, native tags, attributes, categories and brands before preview truncation. Keep the original WooCommerce catalogue as the lexical corpus, with compact source-field fingerprints and a single portable receipt per learned product revision, not duplicated descriptions. Retrieve original customer words independently of semantic rewriting, verify terms across native fields and preserve L4/L9 technical constraints. L2 samples up to three independent source-field probes per product; report receipt failures, changed sources, bounded candidate retrieval and source rank separately. M12 and individual product refresh use the same material. Only previous L2 reports are invalidated; no other lesson is reset or automatically launched. Native query pools and candidate checks are bounded; production-scale latency and coverage require validation on staging.
+
+= 0.3.75 =
+* Technical learning and individual lessons (#3525): freeze source-backed typed specifications from title, excerpt, complete product description, native attributes and labelled tags before the legacy preview truncation; normalize units and report contradictions. L4 stores and examines product feature signals rather than title identity, reports coverage and missing evidence; L9 reserves typed signals and evaluates family plus verified conditions without forcing the original SKU. Explicit exact technical requests exclude incompatible or unverified live candidates; broad requests retain prior ranking. Individual L1-L10 and M11 runs preserve the original course, use existing CPU limits and new snapshots, stop at the selected lesson and retain other lessons, active identical memory and audit history. M12 uses the same extractor; no automatic full reset or catalog writes. Re-run L4 and L9, and optionally L8/L10 for fresh regression reports.
+
+= 0.3.74 =
+* Portable knowledge export (#3511): replace the single long PHP download with authenticated cursor-based requests bounded by rows, encoded bytes and processing time; independent CPU priority 1–5 with adaptive delays, progress, pause/resume and same-page retry. Browser assembles compatible complete v1 JSON and smaller standalone import parts. Preserve all original fields and inactive rows, detect count changes and SQL failures, no public temporary files. Requires the export page to remain open; stop learning during export for consistency. Import and full backup formats are unchanged.
+
+= 0.3.73 =
+* Second cleanup 3/5 (#3497): physically remove seven unused methods (314 definition lines), including the obsolete unreferenced host-wide CPU controller, two replaced interpreter administration views and a redundant log path helper. Retain the inert old CPU file only to overwrite installed copies; active load regulation, original interpretation, integrated M11/M12, current log, course, API/FAQ contracts and data remain unchanged. Preserve historical build_interpreter and audit contracts pending independent compatibility review. Extend independent-worker and family reference regressions; align the old parity assertion with the current integrated UI.
+
+= 0.3.72 =
+* L9/M12 (#3487): correct the collision between queue status and internal exam verdict that corrupted M12 #22 status records and could exceed the varchar(20) column; validate canonical queue status and capture bounded database failure categories. Preserve the affected historical snapshot and start a fresh run when resuming an interrupted v1 exam. Improve family recognition with brand aliases, leading descriptors, and corroborated title/category phrases; use explicit title-backed technical tags, and record simplified exams separately from full exams. Retain tri-state grading and preserve public search, M11, catalog and source signatures.
+
+= 0.3.71 =
+* L9 evidence-backed exam (#3476): distinguish explicit model identity, family and verifiable requirements; classify each candidate as matches, does not match or unknown using native WooCommerce evidence. Retain complete ranges and avoid ambiguous source measurements. Report confirmed Top1/3/8, precision and coverage; M12 defers unverifiable units, preserving previous knowledge and original snapshots. Public search/ranking and historical M11 unchanged. Conservative first release: no inferred compatibility, cross-unit conversions or unsupported measurement roles.
+
+= 0.3.70 =
+* Cleanup 3/6 (#3391): retire the old central-supervisor registrations, callbacks, no-op compatibility branches and repeated manager-unavailable log warnings from Academy, M12 and Linguist. Keep native Cron, authenticated browser fallback, current worker locks, cooldowns, learning and checkpoints. Preserve the active Linguist worker and monitoring payload. Add independent-worker, functional Autocheck and Code Check regressions; update the administration guide in five languages.
+
+= 0.3.69 =
+* Add an administrator-only resource usage warning beside the learning priority control, translated into ES/EN/FR/DE/NL. Recommend priorities 1–2 and avoiding concurrent intensive jobs on shared hosting. No workload, scheduling or public storefront changes. Issue #3421.
+
+= 0.3.63 =
+* Integrate M12 with the optional process supervisor used by Academy and a native authenticated browser batch driver. All cron, supervisor and browser requests use the same connection-owned lock, snapshot identity, persisted next-eligible time, regulated batch and transaction checkpoint. Recover missing/overdue cron on ordinary visits; a failed cron schedule no longer prevents an eligible batch. The browser requests one batch at a time until completion, stop or error, with backoff; background operation still needs WordPress requests, cron or a supervisor. The browser renews its batch nonce after authenticated replies, allowing long sessions to continue; an expired login still requires authentication. No change to learning content, thresholds, previous snapshots or L1–L10. Issue #3281.
+
+= 0.3.62 =
+* Show live M12 progress from committed checkpoints. During detection show scanned records and completed source groups; during learning show exact resolved/total, successful, failed, deferred and pending units. Display last committed progress and scheduled execution (including overdue or missing schedule); refresh only the progress and quality tables through a read-only authenticated AJAX request while visible, with backoff on errors. Existing learning, scheduling, priority, data and diagnostics stay unchanged. Issue #3274.
+
+= 0.3.54 =
+* Recover dedicated Dependiente pages using the older taxocommerce_dependiente_productos shortcode when no other plugin handles it. They display the same independent full-width template, with query log and feedback, without changing page data. Existing shortcode handlers keep priority. Issue #3214.
+
+= 0.3.53 =
+* Recover a dedicated Dependiente page shell: minimal header and footer, full-width consultation, preserved left query log and right feedback/results, wp_head/wp_footer. Other shortcode embeds preserve their theme. Issue #3214.
+
+= 0.3.52 =
+* Rebuild L9 exam wording from frozen title and corroborated source facts: retain product identity, complete measurements, explicit constraints and model tokens; select relevant attributes and context instead of concatenating generic classifications. Preserve legacy snapshot signatures and existing grading scope, thresholds, memory and frontend. Mark older L9/L10 reports stale; no automatic restart or re-examination. Add report-derived regression fixtures and independent-catalog tests. Issue #3208.
+
+= 0.3.51 =
+* Restore classic public Dependiente layout: left query/interpretation log and compact portrait, right answer and explicit yes/no feedback, optional product results below the response. Hide duplicate featured-image header only on shortcode pages; mobile-friendly. No changes to the learning engine. Issue #3204.
+
+= 0.3.50 =
+* Add read-only per-source M12 diagnostics from already stored failed/deferred items, with exact failed exam queries, ranking evidence, thresholds, actionable source observations, and separate editor CSV and technical JSON exports. Paginate in the admin, stream exports with authenticated run scope, protect CSV formulas, and keep source observations distinct from proven causes. Preserve original audit JSON, all checkpoints, learning, thresholds, content, M11 and automatic maintenance. Issue #3182.
+* Use uniquely prefixed internal PHP classes after strict Plugin Check identified the legacy three-letter class prefix. Preserve the two optional compatibility aliases used by System Check and Auditor; no changes to tables, options, cron hooks, source data or learning state.
+
+= 0.3.49 =
+* Add manual, resumable M12 continuous training of changed published products, product categories, pages, posts and available FAQ/Vocabulary/cross sources. Compare immutable course signatures and successful M12 units, traverse by ID, preserve original snapshots and M11, evaluate applicable L1–L10 phases per source, commit passing units transactionally and retain failures/deferred changes for another run. Add per-source progress, Top 1/3/8 audit JSON, backup/restore and restart guards, shared CPU regulation, translated controls and manuals. Restore L2 identity during existing automatic product refresh. Issue #3172.
+
+= 0.3.48 =
+* Completed 82 administrative gettext keys per locale in five languages (410 entries), covering Code Check, Autocheck actions, permissions and JSON messages. Preserve existing translations and functional behavior. Issue #3135.
+
+= 0.3.47 =
+* Complete the remaining 34 technical manual passages in ES/EN/FR/DE/NL (170 newly filled entries). All five catalogs now cover 368 of 368 extracted gettext keys (1,840 translated entries). Preserve technical identifiers, existing translations, learning data, generated text, permissions and search behavior. Rebuild and verify five independent PO/MO pairs; require complete POT/PO/MO coverage in the catalog regression.
+
+= 0.3.46 =
+* Translate 62 manual labels, section headings, table descriptions and introductory texts in ES/EN/FR/DE/NL (307 newly filled entries, including the English and French Content label). All five catalogs now cover 334 of 368 extracted gettext keys. Rebuild and verify PO/MO pairs, preserve previous translations, technical identifiers, generated content, learning data and search behavior. Leave 34 longer technical manual passages per locale for the next review.
 
 = 0.3.39 =
 * Local Description and Plugin URI replace REST excerpt requests and caches in the header. Issue #2494.

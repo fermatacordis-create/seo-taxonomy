@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.33
+Stable tag: 0.4.67
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,13 +12,41 @@ Register WordPress and WooCommerce request templates, maintain SEO role assignme
 
 == Description ==
 
+The affiliate route accepts explicit external-product template assignments independently of the direct-sale route. Existing unassigned affiliate requests retain their previous rendering. Saved desktop and mobile layouts can be copied between designs and markets without changing routing or activation. Shared product and category contexts reduce duplicate code while preserving the existing market and device presentations.
+
+The routing screen is the single inventory, including WooCommerce fragments and the affiliate route even before assignment. Open existing designs or create independent drafts directly from a route. The Designer retains the FRONT composer and PHP library. Visual module drafts do not replace public PHP rendering automatically. For affiliate designs using template-affiliate.php, administrators may explicitly publish the order and visibility of the supported product body blocks for the selected market and device. The product hero, navigation, footer and legal disclosures remain intact. Disable or restore a publication without deleting the draft. Existing international pilot views currently support description and technical specifications. Other visual routes remain drafts. Open Edit body from any saved template design to prepare an independent country/device body layout. The pilot reuses the row/column and style editor with type-specific semantic blocks and a structural preview. Saving these body drafts does not replace the live PHP renderer, global header/footer or existing affiliate publication.
+
 TaxoCommerce Templates is a standalone request-template routing and management plugin for WordPress and WooCommerce. It supports three areas:
+
+External products associated with the optional TaxoCommerce Suppliers catalogue display the supplier's stored tax-inclusive price without a merchant margin, and their template-generated structured offer uses the same price and currency. No WooCommerce product data is changed; supplier pricing is read only when rendering a product. Non-supplier products retain their native WooCommerce prices.
+
+= Atomic Style Manager (0.4.55) =
+
+Templates > Styles defines editable properties and optional global defaults for the following atomic style types: Text (including links and menus), Buttons (including cart/account links), Images (including the site logo), Forms (native search and the wrapper of shortcode integrations), and Spacers. Each type may enable only the properties that its administrators need, with strict bounded colors, numeric ranges and predefined select choices. The heading tag H1/H2/H3/P/SPAN is an optional semantic HTML element choice on title, tagline and free-text blocks only; it is never inherited globally. Multiple headings in a header can adversely affect page semantics, so editors must choose appropriate tags.
+
+Each Header or Footer block retains a stable individual ID, regardless of type or market/device variant. A visible gear button on every block opens a shared mobile-friendly style dialog. Only the enabled controls for that specific type are editable; when no property is enabled, the dialog links to the Styles master settings. Each property can keep the original theme value, inherit its explicit general default, or use an individual override. Cancel leaves the draft unchanged; Accept validates the values and writes the current market's normalized draft JSON via authenticated AJAX with nonce, capability checks, size limits and optimistic draft revision. Accept never publishes the header or footer; use the existing Publish action separately.
+
+A single per-installation JSON style model is stored outside the plugin at wp-content/uploads/taxocommerce-templates/styles/style-model.json (or the configured uploads directory). Style values for individual IDs are contained in the existing WordPress Header/Footer draft and publication JSON structures. This preserves published snapshots, per-market/device isolation and rollback. Updating the plugin does not overwrite styles, change public layouts or install dependencies. Legacy v1/v2 settings are upgraded on read, with previous individual values preserved. Shortcode styling is scoped to its surrounding element; the shortcode plugin retains ownership of its own form markup.
+
+= Reusable complements (0.4.57) =
+
+Use Complements to prepare separate responsive designs for visitor preferences, categories, related categories, clusters, primary/secondary hubs, Amazon and VEVOR. Reuse the Header/Footer editor, styles, publication and JSON/HTML audit. Insert a published design explicitly with [taxocommerce_complement type="hub_secondary"]. No existing template body is replaced automatically. Visitor interests stay in the browser, require an approved purpose and valid optional consent, and are not saved as individual records in WordPress. Affiliate fragments are initially ES/US only, with contextual Amazon affiliate links and market-filtered VEVOR data. Existing category affiliate blocks are unchanged by default.
 
 = Key Features =
 
 * Request types: WordPress front page, posts, pages, archives, taxonomies, search, 404, custom post types and registered public taxonomies, as well as classic WooCommerce shop/cart/checkout/account/order pages and selected native WooCommerce PHP template hooks.
 * Editorial roles: retain cluster, primary and secondary hub, landing and mail-template assignments using compatible `seo_nodes`, `seo_templates` and `seo_mail_templates` records. Mobile and desktop variants belong to one primary assignment.
 * Template library: inspect built-in source code read-only; create, duplicate, download and edit custom PHP templates; upload PHP files subject to syntax checking and a 1 MiB limit; back up custom files before replacement.
+* Header designer: keep desktop/mobile drafts per market, explicitly publish a separate snapshot, restore the previous publication or return to the original header. Preview and export readable JSON/HTML for external review using the same public renderer.
+* Footer designer: build a responsive footer from the same blocks, including dynamic copyright and registered WordPress shortcodes, with independent drafts/publications and full JSON/HTML export. GeneratePress, Storefront and block footer template parts are supported, plus [taxocommerce_footer] for explicit theme integration.
+
+= Publishing a header and exporting an audit =
+
+Open the header designer, select a market and review both desktop and mobile layouts. Save Draft keeps your work without changing the active header. Publish Header applies the current validated composition to this installation while Templates policies are enabled; updating the plugin never publishes a draft automatically. Restore Previous Header and Disable Published Header preserve the saved draft. A first publication can be reverted to the original theme/template header.
+
+The audit panel below the editor updates automatically and offers Copy/Download JSON and HTML. JSON contains the normalized composition and local media/menu identifiers; HTML contains the current rendered output and a link to the plugin stylesheet. These exports describe the draft, are not executable PHP, and are not an import or cross-site deployment mechanism. No external audit service receives data automatically.
+
+Automatic header integration covers Templates page shells, GeneratePress, Storefront and header template parts in block themes. Storefront retains its masthead, wrappers, skip links and third-party callbacks; only native header content is replaced while a publication is active. Other classic themes can place `[taxocommerce_header]` in their header region through an explicit theme integration; inserting it into page content does not remove the theme header. Menu, search, contact and account links use native APIs; cart/product search require WooCommerce. Page-cache integrations may use `taxocommerce_templates_header_publication_changed` to purge affected pages after explicit publication.
 
 Custom templates are stored in a separate WordPress content library rather than the plugin folder. Built-in source files are never overwritten from the editor.
 
@@ -58,6 +86,84 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.67 =
+* Independent body editor pilot per design, country and device, with shared row/column and style controls, semantic block presets and draft-only structural preview. Issue #3603.
+
+= 0.4.66 =
+* Publish affiliate product body layouts by market/device with original rendering fallback, independent drafts and restoration. Issue #3559.
+
+= 0.4.65 =
+* Prefix the new affiliate market recovery variable without changing routing. Issue #3554.
+
+= 0.4.64 =
+* Direct affiliate routing and editing links, persistent PHP copies with preserved dependencies, no automatic activation. Issue #3554.
+
+= 0.4.63 =
+* Shared product, category, campaign and supplier stock contexts; retain market/device behavior and prepared SQL. Issue #3389.
+
+= 0.4.58 =
+* Remove the obsolete SEO content reconciliation tab and its write handler. Preserve existing descriptions, SEO relations and public template readers. Issue #3481.
+
+* Complete user and developer style documentation, localize editor controls and palettes, and synchronize 735 messages in each of the five PO/MO catalogs and the POT. Add coverage regression checks.
+
+= 0.4.57 =
+* Reusable complement editor and scoped catalogue collections; optional local visitor preferences, no new visitor database. Issue #3474.
+
+= 0.4.51 =
+* Add an independent visual Footer tab with reusable blocks, public theme integrations, preview, publication/recovery and JSON/HTML audit. Issue #3415.
+
+
+= 0.4.50 =
+* Use one product pilot market decision in the main router and fallback dispatcher; explicit country takes precedence over category slugs and ambiguous legacy markets cannot select a foreign pilot. Reuse the international structural view for primary and secondary hubs, preserving same-market parent/child/category links, content, locale, menus and external image policy. Spanish variants, published headers, external shortcode blocks and existing designs remain available. Issue #3402.
+
+= 0.4.49 =
+* Add a generic header block for an existing registered WordPress shortcode. It supports a single shortcode with attributes, does not create snippets or execute arbitrary PHP, and gracefully hides missing plugins. The basic search block stays available. Issue #3394.
+
+
+= 0.4.48 =
+* Publish, restore and disable independent per-market header snapshots with an atomic revision check. Preserve drafts and the Templates policy switch. Issue #3387.
+* Share the escaped server renderer across live headers, sandboxed previews and downloadable JSON/HTML audits. Add native menu/search/contact/WooCommerce links, local SVG icons/flags and responsive device variants.
+* Add GeneratePress, Storefront and block-template integrations and preserve existing template shells, native skip links and third-party callbacks. Extend lifecycle, concurrency, security, responsive and browser tests and the deployment validation gate. Update both manuals and changelogs.
+
+= 0.4.47 =
+* Add image/icon buttons including flag and contact presets, free text, phone and email blocks, and an accessible white palette with automatic foreground contrast in header draft previews. Issue #3336.
+
+
+= 0.4.46 =
+* Allow removing header blocks directly in each row with a confirmation and an immediate draft preview update. Issue #3336.
+
+
+= 0.4.45 =
+* Add a configurable second header row with independent columns and movable blocks, plus an optional full-width horizontal divider with customizable color. Existing drafts remain compatible. Issue #3336.
+
+
+= 0.4.44 =
+* Move header blocks between columns by drag and drop, retaining keyboard-friendly column selector. Saved Media Library logo and image attachments appear in the preview after reload. Issue #3336.
+
+
+= 0.4.43 =
+* Add a dedicated header block editor for isolated per-market, per-device drafts with layout, media picker, color palettes and preview. Public headers remain unchanged. Issue #3336.
+
+
+= 0.4.39 =
+* Complete all 70 remaining gettext keys from the user and technical manuals (350 entries across ES, EN, FR, DE and NL). Preserve all 328 existing keys and four plural keys, rebuild the five MO files and extend the catalog regression. 398 keys per locale with no empty entries. No routing, design, public template, configuration or data changes. Issue #3239.
+
+= 0.4.38 =
+* Add 39 manual index, headings, table labels, short instructions and troubleshooting symptoms in each of ES, EN, FR, DE and NL (195 translations). Preserve all 289 existing keys and plural forms; rebuild native MO catalogs and extend the five-locale regression. Longer manual paragraphs remain pending. No routing, design, data or public template changes. Issue #3216.
+
+= 0.4.37 =
+* Add 88 administrative gettext strings in each of ES, EN, FR, DE and NL (440 translations), including code-check findings, Autocheck, headings and error messages. Preserve existing translations and plural forms, rebuild all five MO catalogs, and extend offline catalog regression. No routing, templates, public content or data changes. Refs #3198.
+
+= 0.4.36 =
+* Document the contextual discovery modules introduced in 0.4.35 in the integrated user and technical manuals, including market scope, limits, maintenance and verification. Complete historic entries for 0.4.34 and 0.4.35 and link PR #3109 / issue #3151. Documentation only; no routing, catalog or template changes.
+
+= 0.4.35 =
+* Add bounded, optional public navigation blocks to cluster, hub, category and product templates; preserve existing relationships and URLs.
+
+
+= 0.4.34 =
+* Add a collapsed promotional-price transparency notice for Spanish stores; no price calculations changed.
 
 = 0.4.30 =
 * Local Description and Plugin URI replace REST excerpt requests and caches in the header. Issue #2494.
@@ -134,3 +240,4 @@ Both guides are read-only, administrator-only, and ship inside the standalone pl
 == Local plugin information ==
 
 The developer information panel shows only bundled `Description` metadata and an outbound `Plugin URI` link. No external request is made.
+

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.28\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.53\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2076,3 +2076,991 @@ msgstr "Beim Löschen eines Datensatzes werden nur private Kontaktdaten entfernt
 
 msgid "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. Incluye los proveedores importados y los creados manualmente, incluso con cero productos. Rellena las columnas y vuelve a importarlo: los nombres deben existir ya en el listado; el CSV no da de alta proveedores nuevos. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y puede detenerse."
 msgstr "Um viele Datensätze zu bearbeiten, laden Sie die CSV aus der Lieferantenverwaltung herunter. Sie enthält importierte und manuell angelegte Lieferanten, auch ohne Produkte. Füllen Sie die Spalten aus und importieren Sie sie erneut: Namen müssen bereits vorhanden sein; die CSV legt keine neuen Lieferanten an. Leere Zellen überschreiben alte Werte. Der Import erfolgt in abbrechbaren Blöcken."
+
+msgid "Export inventory CSV"
+msgstr "Bestand als CSV exportieren"
+
+msgid "Only linked products"
+msgstr "Nur verknüpfte Produkte"
+
+msgid "Inventory export cancelled."
+msgstr "Bestandsexport abgebrochen."
+
+msgid "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
+msgstr "Exportiert alle Bestandszeilen entsprechend den angewendeten Filtern, nicht nur die aktuelle Seite. Produktdaten werden nicht geändert."
+
+msgid "Download CSV"
+msgstr "CSV herunterladen"
+
+msgid "Inventory export running in the background. Rows: "
+msgstr "Bestandsexport läuft im Hintergrund. Zeilen: "
+
+msgid "Export has not advanced recently. Check the scheduler or resume."
+msgstr "Der Export wurde zuletzt nicht fortgesetzt. Prüfen Sie den Aufgabenplaner oder setzen Sie den Export fort."
+
+msgid "Inventory export interrupted. Resume to continue."
+msgstr "Bestandsexport unterbrochen. Setzen Sie den Export fort."
+
+msgid "You can leave this screen while the server exports. Return to Inventory to download the CSV."
+msgstr "Sie können diese Ansicht während des Serverexports verlassen. Kehren Sie zum Bestand zurück, um die CSV-Datei herunterzuladen."
+
+msgid "The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB."
+msgstr "Der Export erfordert einen funktionsfähigen Aufgabenplaner. Private Dateien laufen nach 48 Stunden Inaktivität ab; das Dateilimit beträgt 512 MiB."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "The check failed but returned no source location."
+msgstr "Die Prüfung ist fehlgeschlagen, hat aber keine Quellcodeposition zurückgegeben."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect this check and rerun the analysis."
+msgstr "Prüfen Sie diese Kontrolle und führen Sie die Analyse erneut aus."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in the checks implemented for this file."
+msgstr "Keine Befunde in den für diese Datei implementierten Prüfungen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "Die Installation oder Aktualisierung des Plugins muss überprüft werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin activation must require an explicit user action."
+msgstr "Die Plugin-Aktivierung muss eine ausdrückliche Benutzeraktion erfordern."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "Die Plugin-Deaktivierung muss eine ausdrückliche Benutzeraktion erfordern."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs a verified nonce in its execution path."
+msgstr "Eingabedaten einer Anfrage erfordern eine Nonce-Prüfung im Ausführungspfad."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request handler needs an appropriate user permission check."
+msgstr "Der Request-Handler muss die erforderlichen Benutzerberechtigungen prüfen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs contextual sanitization and validation."
+msgstr "Eingabedaten einer Anfrage erfordern kontextgerechte Bereinigung und Validierung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "File upload requires validation and safe handling."
+msgstr "Dateiuploads erfordern Validierung und sichere Verarbeitung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "Der temporäre Pfad einer hochgeladenen Datei muss sicher validiert werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "Dynamisches CSS erfordert eine kontextspezifische Validierung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output variable needs context-appropriate escaping."
+msgstr "Die Ausgabevariable muss kontextgerecht maskiert werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "Dem benutzerdefinierten WordPress-Hook fehlt das Plugin-spezifische Präfix."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "Der Ausgabepuffer wird möglicherweise nicht im selben Ausführungsablauf geschlossen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "An early exit may bypass output buffer closure."
+msgstr "Ein vorzeitiger Abbruch kann das Schließen des Ausgabepuffers umgehen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "Eine dynamische SQL-Abfrage erfordert die Validierung von Bezeichnern und Parametern."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "SQL construction and prepared statements need review."
+msgstr "Die SQL-Konstruktion und vorbereitete Anweisungen müssen überprüft werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "AJAX handler may be missing nonce verification."
+msgstr "Im AJAX-Handler fehlt möglicherweise die Nonce-Prüfung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Direct-file access protection needs review."
+msgstr "Der Schutz vor direktem Dateizugriff muss überprüft werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "PHP syntax error."
+msgstr "PHP-Syntaxfehler."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Prüfen Sie den markierten Code auf Einhaltung der WordPress-Anforderungen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr "Bestätigen Sie eine ausdrückliche Administratoraktion und die WordPress-Berechtigungen. Andernfalls verwenden Sie die native WordPress-Plugin-Verwaltung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr "Prüfen Sie Nonce und Benutzerberechtigung im tatsächlichen Pfad der Eingabeverarbeitung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr "Validieren Sie den Eingabetyp, bereinigen Sie Werte und prüfen Sie Uploads mit den WordPress-APIs."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr "Prüfen Sie die SQL-Parameter und verwenden Sie $wpdb->prepare() für nicht vertrauenswürdige Werte."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr "Prüfen Sie den Ausführungskontext und maskieren Sie die Ausgabe an der Ausgabestelle."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr "Verwenden Sie ein eindeutiges Plugin-spezifisches Präfix und erhalten Sie die Kompatibilität durch eine geprüfte Migration."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr "Stellen Sie sicher, dass jeder Aufruf von ob_start() im selben logischen Ablauf geschlossen wird, auch in Fehlerpfaden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "Korrigieren Sie die PHP-Syntax und führen Sie die Prüfung erneut aus."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr "Prüfen Sie die Quellcodezeile und stellen Sie fest, ob diese Warnung eine Codeänderung erfordert."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors to fix"
+msgstr "Zu behebende Fehler"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No confirmed errors in the implemented checks."
+msgstr "Keine bestätigten Fehler in den implementierten Prüfungen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Warnings to review"
+msgstr "Zu prüfende Warnungen"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No warnings detected."
+msgstr "Keine Warnungen erkannt."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files without findings"
+msgstr "Dateien ohne Befunde"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No fully checked clean files yet."
+msgstr "Noch keine vollständig geprüften Dateien ohne Befunde."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Unchecked or incomplete"
+msgstr "Nicht geprüft oder unvollständig"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All inventoried files have been checked."
+msgstr "Alle inventarisierten Dateien wurden geprüft."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Line"
+msgstr "Zeile"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Not checked."
+msgstr "Nicht geprüft."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Recommended action:"
+msgstr "Empfohlene Maßnahme:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors detected"
+msgstr "Fehler erkannt"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review required: warnings found"
+msgstr "Überprüfung erforderlich: Warnungen gefunden"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr "Keine Befunde in den implementierten Prüfungen (keine WordPress.org-Zertifizierung)"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Incomplete: not all files were checked"
+msgstr "Unvollständig: Nicht alle Dateien wurden geprüft"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files analysed:"
+msgstr "Analysierte Dateien:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Findings:"
+msgstr "Befunde:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Distinct rules:"
+msgstr "Unterschiedliche Regeln:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Security:"
+msgstr "Sicherheit:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All rules with findings"
+msgstr "Alle Regeln mit Befunden"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr "Nur eigene statische Indikatoren. Offizieller Plugin Check, Sicherheitstests im laufenden Betrieb und Tests mit älteren PHP-Versionen wurden hier nicht durchgeführt."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Detailed results by file (technical view)"
+msgstr "Detaillierte Ergebnisse je Datei (technische Ansicht)"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Select supplier"
+msgstr "Lieferanten auswählen"
+
+#: includes/class-tcsup-url-sync.php
+msgid "All"
+msgstr "Alle"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Sincronización"
+msgstr "Synchronisierung"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Consulta de solo lectura: no modifica precios, stock ni contenidos."
+msgstr "Schreibgeschützte Abfrage: Preise, Lagerbestände und Inhalte bleiben unverändert."
+
+#: includes/class-tcsup-url-sync.php
+msgid "ID de inventario (opcional)"
+msgstr "Inventar-ID (optional)"
+
+#: includes/class-tcsup-url-sync.php
+msgid "WooCommerce product ID"
+msgstr "WooCommerce-Produkt-ID"
+
+#: includes/class-tcsup-url-sync.php
+msgid "SKU"
+msgstr "SKU"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Clúster"
+msgstr "Cluster"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Hub primario"
+msgstr "Primärer Hub"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Hub secundario"
+msgstr "Sekundärer Hub"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Category"
+msgstr "Kategorie"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Comprobar enlaces"
+msgstr "Links prüfen"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Price"
+msgstr "Preis"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Vincular producto manual"
+msgstr "Produkt manuell verknüpfen"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Supplier URL"
+msgstr "Lieferanten-URL"
+
+#: includes/class-tcsup-admin.php
+msgid "Stopped"
+msgstr "Gestoppt"
+
+#: includes/class-tcsup-admin.php
+msgid "Completed"
+msgstr "Abgeschlossen"
+
+#: includes/class-tcsup-admin.php
+msgid "Possible published WooCommerce product without a verified supplier link. Review before selling."
+msgstr "Möglicherweise veröffentlichtes WooCommerce-Produkt ohne verifizierte Lieferantenverknüpfung. Prüfe es vor dem Verkauf."
+
+#: includes/class-tcsup-autotest.php
+msgid "Supplier availability protection"
+msgstr "Schutz der Lieferantenverfügbarkeit"
+
+#: includes/class-tcsup-autotest.php
+msgid "Supplier discard guards are registered for WooCommerce visibility and purchasing."
+msgstr "Die Schutzmechanismen für verworfene Lieferantenquellen sind für die Sichtbarkeit und Kaufbarkeit in WooCommerce registriert."
+
+#: includes/class-tcsup-autotest.php
+msgid "Missing purchase or visibility filter for discarded supplier sources."
+msgstr "Kauf- oder Sichtbarkeitsfilter für verworfene Lieferantenquellen fehlt."
+
+msgid "Running"
+msgstr "Läuft"
+
+msgid "Waiting for next cycle"
+msgstr "Warten auf den nächsten Zyklus"
+
+msgid "Paused"
+msgstr "Pausiert"
+
+msgid "Confirmed available"
+msgstr "Verfügbarkeit bestätigt"
+
+msgid "Confirmed unavailable"
+msgstr "Nichtverfügbarkeit bestätigt"
+
+msgid "Backorder"
+msgstr "Nachbestellung"
+
+msgid "Preorder"
+msgstr "Vorbestellung"
+
+msgid "Discontinued"
+msgstr "Eingestellt"
+
+msgid "Ambiguous identity or availability"
+msgstr "Identität oder Verfügbarkeit unklar"
+
+msgid "Not verified"
+msgstr "Nicht verifiziert"
+
+msgid "Changed during the check"
+msgstr "Während der Prüfung geändert"
+
+msgid "Stale availability"
+msgstr "Veraltete Verfügbarkeit"
+
+msgid "Job settings saved."
+msgstr "Aufgabeneinstellungen gespeichert."
+
+msgid "Another availability operation is active. Try again after the current request."
+msgstr "Eine andere Verfügbarkeitsprüfung läuft. Versuchen Sie es nach der aktuellen Anfrage erneut."
+
+msgid "The background scheduler is unavailable."
+msgstr "Der Hintergrundplaner ist nicht verfügbar."
+
+msgid "Invalid availability job request."
+msgstr "Ungültige Anfrage für eine Verfügbarkeitsaufgabe."
+
+msgid "Availability job interrupted. Review the scheduler and resume."
+msgstr "Verfügbarkeitsaufgabe unterbrochen. Prüfen Sie den Planer und setzen Sie die Aufgabe fort."
+
+msgid "Update supplier availability"
+msgstr "Lieferantenverfügbarkeit aktualisieren"
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. Does not update WooCommerce products or prices."
+msgstr "Aktualisiert nur den akzeptierten Lieferantenbestand bei bestätigter exakter Referenz. Ändert keine WooCommerce-Produkte oder Preise."
+
+msgid "Next scheduled step"
+msgstr "Nächster geplanter Schritt"
+
+msgid "The background scheduler is delayed. Check scheduled tasks."
+msgstr "Der Hintergrundplaner ist im Verzug. Prüfen Sie die geplanten Aufgaben."
+
+msgid "Rows"
+msgstr "Zeilen"
+
+msgid "Last check"
+msgstr "Letzte Prüfung"
+
+msgid "Supplier deferred until"
+msgstr "Lieferant zurückgestellt bis"
+
+msgid "Repeat 24 hours after each completed cycle"
+msgstr "24 Stunden nach Abschluss jedes Zyklus wiederholen"
+
+msgid "Pause"
+msgstr "Pausieren"
+
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgid "Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability."
+msgstr "Beginnen Sie mit einer Referenz. Sie können diese Seite während der Ausführung verlassen. Fehlende oder mehrdeutige Nachweise überschreiben die Verfügbarkeit nicht."
+
+msgid "Every five minutes"
+msgstr "Alle fünf Minuten"
+
+msgid "An availability confirmation older than 72 hours is flagged as stale. A complete cycle may take longer on large catalogues."
+msgstr "Eine Verfügbarkeitsbestätigung, die älter als 72 Stunden ist, wird als veraltet markiert. Bei großen Katalogen kann ein vollständiger Zyklus länger dauern."
+
+msgid "No borra el producto WooCommerce; si es su última fuente vinculada y verificable, lo despublica y bloquea nuevas compras. Las coincidencias sin vínculo requieren revisión."
+msgstr "Löscht das WooCommerce-Produkt nicht. Bei der letzten verknüpften und überprüfbaren Bezugsquelle wird es unveröffentlicht und für neue Käufe gesperrt. Treffer ohne Verknüpfung müssen geprüft werden."
+
+msgid "Unable to read availability diagnostics."
+msgstr "Verfügbarkeitsdiagnose konnte nicht gelesen werden."
+
+msgid "Availability diagnostics"
+msgstr "Verfügbarkeitsdiagnose"
+
+msgid "Latest observation per reference, including earlier scans. This is not a complete scan history."
+msgstr "Letzte Beobachtung je Referenz, einschließlich früherer Prüfungen. Dies ist kein vollständiger Prüfverlauf."
+
+msgid "HTTP 202 does not confirm availability. Requests to that supplier are deferred; its previous stock is preserved."
+msgstr "HTTP 202 bestätigt keine Verfügbarkeit. Anfragen an diesen Lieferanten werden verschoben und der bisherige Bestand bleibt erhalten."
+
+msgid "Up to 100 references per page and the last 100 matching recent events."
+msgstr "Bis zu 100 Referenzen pro Seite und passende Ereignisse aus den letzten 100."
+
+msgid "Consecutive failures"
+msgstr "Aufeinanderfolgende Fehler"
+
+msgid "No scan results match these filters."
+msgstr "Keine Prüfergebnisse entsprechen diesen Filtern."
+
+msgid "First page"
+msgstr "Erste Seite"
+
+msgid "Next page"
+msgstr "Nächste Seite"
+
+msgid "Recent scan events (last 100)"
+msgstr "Letzte Prüfereignisse (100)"
+
+msgid "Duration"
+msgstr "Dauer"
+
+msgid "Response"
+msgstr "Antwort"
+
+msgid "A filtered acceptance job is already active."
+msgstr "Ein gefilterter Übernahmeauftrag ist bereits aktiv."
+
+msgid "Apply at least one filter before accepting all matching products."
+msgstr "Wende mindestens einen Filter an, bevor du alle passenden Produkte übernimmst."
+
+msgid "The filter matches more than 100,000 references. Narrow it before starting; no products have been accepted."
+msgstr "Der Filter umfasst mehr als 100.000 Referenzen. Grenze ihn vor dem Start ein; es wurden keine Produkte übernommen."
+
+msgid "The filter results changed. Reload the inventory and confirm again."
+msgstr "Die Filterergebnisse haben sich geändert. Lade den Bestand neu und bestätige erneut."
+
+msgid "Interrupted reference: review its WooCommerce link before retrying. It will be recorded as an error when you resume."
+msgstr "Unterbrochene Referenz: Prüfe ihre WooCommerce-Verknüpfung vor einem erneuten Versuch. Beim Fortsetzen wird sie als Fehler erfasst."
+
+msgid "The acceptance job is unavailable or has changed."
+msgstr "Der Übernahmeauftrag ist nicht verfügbar oder wurde geändert."
+
+msgid "Paused due to memory pressure."
+msgstr "Wegen hoher Speicherauslastung pausiert."
+
+msgid "Another administrator owns this acceptance job."
+msgstr "Dieser Übernahmeauftrag gehört einem anderen Administrator."
+
+msgid "This operation can link and update existing WooCommerce products (including prices and stock). New products are created as drafts. Continue with all filtered references?"
+msgstr "Dieser Vorgang kann bestehende WooCommerce-Produkte verknüpfen und aktualisieren (einschließlich Preise und Lagerbestände). Neue Produkte werden als Entwürfe erstellt. Mit allen gefilterten Referenzen fortfahren?"
+
+msgid "Matching references"
+msgstr "Passende Referenzen"
+
+msgid "Accept all filtered products"
+msgstr "Massenübernahme: alle gefilterten Ergebnisse"
+
+msgid "Refresh inventory results"
+msgstr "Bestandsergebnisse aktualisieren"
+
+msgid "Applied job filters"
+msgstr "Angewandte Auftragsfilter"
+
+msgid "New drafts"
+msgstr "Neue Entwürfe"
+
+msgid "Existing products linked or updated"
+msgstr "Verknüpfte oder aktualisierte bestehende Produkte"
+
+msgid "Skipped"
+msgstr "Übersprungen"
+
+msgid "Recent errors or skipped references (up to 100)"
+msgstr "Letzte Fehler oder übersprungene Referenzen (bis zu 100)"
+
+msgid "Accept selected products"
+msgstr "Ausgewählte Produkte übernehmen"
+
+msgid "The supplier reference changed after confirmation; review it before accepting."
+msgstr "Die Lieferantenreferenz hat sich nach der Bestätigung geändert; prüfe sie vor der Übernahme."
+
+msgid "Acceptance scheduler recovery"
+msgstr "Wiederherstellung des Übernahmeplaners"
+
+msgid "Acceptance runs on the server through scheduled tasks. You can close this tab; return to check progress or change speed. A working Action Scheduler or WP-Cron runner is required."
+msgstr "Die Übernahme läuft serverseitig über geplante Aufgaben. Du kannst diesen Tab schließen und später den Fortschritt prüfen oder die Geschwindigkeit ändern. Action Scheduler oder WP-Cron muss funktionieren."
+
+msgid "Last batch"
+msgstr "Letzter Stapel"
+
+msgid "Next batch limit"
+msgstr "Grenze des nächsten Stapels"
+
+msgid "PHP CPU"
+msgstr "PHP-CPU"
+
+msgid "PHP memory"
+msgstr "PHP-Speicher"
+
+msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The server continues after closing the tab. Choose a speed from 1 to 5; batch size adapts to measured time, PHP CPU and memory. Pause, resume or stop; completed changes are retained. Up to 100,000 references per job, with no partial start above that limit. Scheduled tasks must be working."
+msgstr "Ausgewählte Produkte übernehmen verarbeitet nur markierte Zeilen. Die Massenübernahme umfasst alle Ergebnisse des angewandten Filters unabhängig von der Seitennummerierung. Bestätige die Anzahl und die Auswirkungen auf bestehende Produkte. Der Server arbeitet nach dem Schließen des Tabs weiter. Wähle eine Geschwindigkeit von 1 bis 5: Die Stapelgröße passt sich an gemessene Zeit, PHP-CPU und Speicher an. Du kannst pausieren, fortsetzen oder stoppen; abgeschlossene Änderungen bleiben erhalten. Bis zu 100.000 Referenzen pro Auftrag, kein Teilstart oberhalb der Grenze. Geplante Aufgaben müssen funktionieren."
+
+msgid "The filtered acceptance job keeps its existing snapshot, token, position and counters. Action Scheduler or WP-Cron dispatches a single generation at a time; a watchdog recovers lost dispatches. The worker revalidates the initiating user and uses site-wide and per-row locks. Changed rows are skipped; uncertain writes require review. The load controller measures local PHP CPU time, wall time and memory, not host-wide CPU. Browser requests only control the job or read its progress."
+msgstr "Der gefilterte Übernahmeauftrag behält seine Momentaufnahme, sein Token, seine Position und seine Zähler. Action Scheduler oder WP-Cron startet jeweils eine Generation; ein Überwachungsmechanismus stellt verlorene Starts wieder her. Der Worker prüft den initiierenden Benutzer erneut und verwendet Website- und Zeilensperren. Geänderte Zeilen werden übersprungen; unsichere Schreibvorgänge erfordern eine Prüfung. Die Lastregelung misst lokale PHP-CPU-Zeit, reale Zeit und Speicher, nicht die CPU-Auslastung des gesamten Servers. Browseranfragen steuern nur den Auftrag oder lesen seinen Fortschritt."
+
+msgid "Enter a valid inventory ID and search market."
+msgstr "Geben Sie eine gültige Inventar-ID und einen gültigen Suchmarkt ein."
+
+msgid "SerpApi is not configured."
+msgstr "SerpApi ist nicht konfiguriert."
+
+msgid "Reference not found or market does not match."
+msgstr "Referenz nicht gefunden oder Markt stimmt nicht überein."
+
+msgid "Invalid supplier URL."
+msgstr "Ungültige Lieferanten-URL."
+
+msgid "Indexed availability: available"
+msgstr "Indexierte Verfügbarkeit: verfügbar"
+
+msgid "Indexed availability: unavailable"
+msgstr "Indexierte Verfügbarkeit: nicht verfügbar"
+
+msgid "Conflicting indexed availability"
+msgstr "Widersprüchliche indexierte Verfügbarkeit"
+
+msgid "No exact product URL found."
+msgstr "Keine exakte Produkt-URL gefunden."
+
+msgid "Check indexed availability"
+msgstr "Indexierte Verfügbarkeit prüfen"
+
+msgid "One SerpApi search per click; quota may be consumed. Sends the public product URL path and search market only. No inventory changes."
+msgstr "Eine SerpApi-Suche pro Klick; Kontingent kann verbraucht werden. Nur der öffentliche Produkt-URL-Pfad und der Suchmarkt werden übertragen. Keine Inventaränderungen."
+
+msgid "Search results are provisional. The actual stock observation date is unknown."
+msgstr "Suchergebnisse sind vorläufig. Das tatsächliche Datum der Bestandsbeobachtung ist unbekannt."
+
+msgid "Search market (language-country)"
+msgstr "Suchmarkt (Sprache-Land)"
+
+msgid "In Synchronization, enter one inventory ID and a search market, then choose Google or Bing. Each explicit click can consume SerpApi quota. Configure TCSUP_SERPAPI_KEY in wp-config.php or reuse the existing optional site connection. Results are provisional and never modify inventory. No prices are retrieved by this pilot."
+msgstr "Geben Sie in der Synchronisierung eine Inventar-ID und einen Suchmarkt ein und wählen Sie Google oder Bing. Jeder ausdrückliche Klick kann SerpApi-Kontingent verbrauchen. Konfigurieren Sie TCSUP_SERPAPI_KEY in wp-config.php oder verwenden Sie die optionale vorhandene Website-Verbindung. Ergebnisse sind vorläufig und ändern niemals das Inventar. Dieser Pilot ruft keine Preise ab."
+
+msgid "Search service is not configured."
+msgstr "Der Suchdienst ist nicht konfiguriert."
+
+msgid "All configured sources"
+msgstr "Alle konfigurierten Quellen"
+
+msgid "Searches may consume API credits. Google Shopping uses up to two requests; each other source uses one. Only the public product title, URL path and market are sent. No inventory changes."
+msgstr "Suchanfragen können API-Guthaben verbrauchen. Google Shopping nutzt bis zu zwei Anfragen, jede andere Quelle eine. Nur öffentlicher Produkttitel, URL-Pfad und Markt werden gesendet. Keine Bestandsänderungen."
+
+msgid "In Synchronization, enter one inventory ID and a search market, then choose a source or All configured sources. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "Geben Sie unter Synchronisierung eine Bestands-ID und einen Suchmarkt ein und wählen Sie eine Quelle oder Alle konfigurierten Quellen. SerpApi unterstützt Google, Bing und Google Shopping; ScraperAPI liefert unabhängige Google-Ergebnisse. Konfigurieren Sie TCSUP_SERPAPI_KEY und/oder TCSUP_SCRAPERAPI_KEY in wp-config.php oder verwenden Sie die optionale Website-Verbindung. Ergebnisse sind vorläufig und ändern den Bestand nie. Es werden keine Preise abgerufen."
+
+msgid "Affiliate markets use a separate commercial context such as ES-AF. Filter by Market and accept the existing inventory rows as usual. New affiliate products are external WooCommerce drafts, hidden from the catalog, in the configured default product category. No direct-sale prices or managed stock are applied. Review the destination, images, content and final category before publication. Conflicting existing products are not converted."
+msgstr "Affiliate-Märkte verwenden einen separaten Geschäftskontext wie ES-AF. Filtern Sie nach Markt und akzeptieren Sie die vorhandenen Bestandszeilen wie gewohnt. Neue Affiliate-Produkte werden als externe WooCommerce-Produktentwürfe in der konfigurierten Standardproduktkategorie angelegt und im Katalog ausgeblendet. Direktverkaufspreise und Bestandsverwaltung werden nicht angewendet. Prüfen Sie vor der Veröffentlichung das Ziel, die Bilder, den Inhalt und die endgültige Kategorie. Bestehende Produkte mit Konflikten werden nicht umgewandelt."
+
+msgid "The commercial context is stored separately from the supplier country. Empty context preserves the direct-sale workflow. CSV imports do not assign affiliate contexts. The legacy image registry is not rewritten during affiliate acceptance; source images remain in inventory for review."
+msgstr "Der Geschäftskontext wird getrennt vom Lieferantenland gespeichert. Ein leerer Kontext behält den Direktverkaufsablauf bei. CSV-Importe weisen keine Affiliate-Kontexte zu. Das bisherige Bildregister wird bei der Annahme von Affiliate-Produkten nicht überschrieben; die Quellbilder verbleiben zur Prüfung im Bestand."
+
+msgid "Indexed searches use the filters above. Up to five references per run and up to five API requests per reference. Narrow the filters before starting."
+msgstr "Indexierte Suchen verwenden die obigen Filter. Bis zu fünf Referenzen pro Durchlauf und bis zu fünf API-Anfragen pro Referenz. Grenzen Sie die Filter vor dem Start ein."
+
+msgid "In Synchronization, use the supplier, SKU, inventory ID or other filters, then choose a source or All configured sources above the direct HTTP log. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "Verwenden Sie unter Synchronisierung die Filter für Lieferant, SKU, Bestands-ID oder andere Kriterien und wählen Sie dann eine Quelle oder Alle konfigurierten Quellen oberhalb des direkten HTTP-Protokolls. Das Herkunftsland jeder Referenz bestimmt den Suchmarkt. SerpApi unterstützt Google, Bing und Google Shopping; ScraperAPI liefert unabhängige Google-Ergebnisse. Konfigurieren Sie TCSUP_SERPAPI_KEY und/oder TCSUP_SCRAPERAPI_KEY in wp-config.php oder verwenden Sie die optionale Website-Verbindung. Ergebnisse sind vorläufig und ändern niemals den Bestand. Es werden keine Preise abgerufen."
+
+msgid "Update WooCommerce stock for the selected supplier"
+msgstr "WooCommerce-Bestand des ausgewählten Lieferanten aktualisieren"
+
+msgid "Only HTTP 200 with a verified product and explicit availability can change linked WooCommerce stock. Errors preserve stock. Simple published products with status-only stock are supported; quantity-managed products, unverified links and uncertain alternative suppliers are logged without changes."
+msgstr "Nur HTTP 200 mit verifiziertem Produkt und ausdrücklicher Verfügbarkeit kann den verknüpften WooCommerce-Bestand ändern. Fehler lassen den Bestand unverändert. Unterstützt werden veröffentlichte einfache Produkte mit reiner Statusverwaltung; mengenverwaltete Produkte, nicht verifizierte Verknüpfungen und unklare Alternativlieferanten werden ohne Änderungen protokolliert."
+
+msgid "WooCommerce stock result"
+msgstr "WooCommerce-Bestandsergebnis"
+
+msgid "Select a supplier before enabling WooCommerce stock updates."
+msgstr "Wählen Sie einen Lieferanten aus, bevor Sie WooCommerce-Bestandsaktualisierungen aktivieren."
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. WooCommerce stock is optional. Prices are never updated."
+msgstr "Aktualisiert den akzeptierten Lieferantenbestand nur bei verifizierter exakter Referenz. WooCommerce-Bestand ist optional. Preise werden nie aktualisiert."
+
+msgid "Filters apply to new scans and indexed checks; they never change a running scan."
+msgstr "Die Filter gelten für neue Prüfungen und indexierte Abfragen; sie ändern niemals eine laufende Prüfung."
+
+msgid "Previous link checks (read-only)"
+msgstr "Frühere Linkprüfungen (nur lesend)"
+
+msgid "Refresh status"
+msgstr "Status aktualisieren"
+
+msgid "Repetition and WooCommerce updates apply only to availability updates, never to read-only checks."
+msgstr "Wiederholungen und WooCommerce-Aktualisierungen gelten nur für Verfügbarkeitsaktualisierungen, niemals für reine Leseprüfungen."
+
+msgid "Completed scan cycles (last 30)"
+msgstr "Abgeschlossene Prüfzyklen (letzte 30)"
+
+msgid "In Synchronization, use the common filters, then expand Check indexed availability and choose a source or All configured sources. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "Verwenden Sie unter Synchronisierung die gemeinsamen Filter, öffnen Sie Indexierte Verfügbarkeit prüfen und wählen Sie eine Quelle oder Alle konfigurierten Quellen. Das Land jeder Referenz bestimmt ihren Suchmarkt. SerpApi unterstützt Google, Bing und Google Shopping; ScraperAPI liefert unabhängige Google-Ergebnisse. Konfigurieren Sie TCSUP_SERPAPI_KEY und/oder TCSUP_SCRAPERAPI_KEY in wp-config.php oder verwenden Sie die optionale Website-Verbindung. Die Ergebnisse sind vorläufig und ändern niemals den Bestand. Es werden keine Preise abgerufen."
+
+msgid "Supplier domain"
+msgstr "Anbieterdomain"
+
+msgid "Schedule time (site timezone)"
+msgstr "Zeitplan (Zeitzone der Website)"
+
+msgid "Interval (days)"
+msgstr "Intervall (Tage)"
+
+msgid "Discovery source"
+msgstr "Quelle zur Produktsuche"
+
+msgid "Direct HTTP only (existing inventory)"
+msgstr "Nur direktes HTTP (vorhandener Bestand)"
+
+msgid "Optional search keywords"
+msgstr "Optionale Suchbegriffe"
+
+msgid "Supplier price basis"
+msgstr "Grundlage des Lieferantenpreises"
+
+msgid "Do not update prices"
+msgstr "Preise nicht aktualisieren"
+
+msgid "Enable schedule"
+msgstr "Zeitplan aktivieren"
+
+msgid "Run now"
+msgstr "Jetzt ausführen"
+
+msgid "2. Automatic supplier updates"
+msgstr "2. Automatische Lieferantenaktualisierungen"
+
+msgid "One worker for all suppliers. Existing inventory uses direct HTTP; optional Google and Bing discovery uses up to one paid search per source and verifies up to 20 candidate URLs. New products are pending, never published. Selling prices are never changed."
+msgstr "Ein Prozess für alle Lieferanten. Vorhandene Bestände werden direkt per HTTP abgefragt; die optionale Produktsuche über Google und Bing nutzt höchstens eine kostenpflichtige Suche pro Quelle und prüft bis zu 20 mögliche URLs. Neue Produkte bleiben ausstehend und werden niemals automatisch veröffentlicht. Verkaufspreise werden niemals geändert."
+
+msgid "Schedules use the WordPress timezone and queue behind running or paused jobs. A legacy repeating job must be stopped before the queue can advance."
+msgstr "Zeitpläne verwenden die WordPress-Zeitzone und warten hinter laufenden oder pausierten Aufgaben. Ein älterer wiederkehrender Auftrag muss beendet werden, damit die Warteschlange fortgesetzt werden kann."
+
+msgid "Price updates require a verified offer, matching currency and known tax basis; otherwise existing prices are preserved."
+msgstr "Preisaktualisierungen erfordern ein verifiziertes Angebot, übereinstimmende Währung und eine bekannte Steuerbasis; andernfalls bleiben die vorhandenen Preise erhalten."
+
+msgid "Indexed searches are a limited discovery pilot, not a complete catalogue. Configure a public supplier domain and use only public search keywords. A SerpApi key is required; no search runs unless explicitly selected."
+msgstr "Indexierte Suchen sind ein begrenztes Pilotprojekt zur Produktsuche und kein vollständiger Katalog. Konfigurieren Sie eine öffentliche Lieferantendomain und verwenden Sie ausschließlich öffentliche Suchbegriffe. Ein SerpApi-Schlüssel ist erforderlich; ohne ausdrückliche Auswahl erfolgt keine Suche."
+
+msgid "Configuration saved."
+msgstr "Konfiguration gespeichert."
+
+msgid "Queued"
+msgstr "In Warteschlange"
+
+msgid "Enabled"
+msgstr "Aktiviert"
+
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+msgid "Supplier price results"
+msgstr "Ergebnisse der Lieferantenpreise"
+
+msgid "Discovery results"
+msgstr "Ergebnisse der Produktsuche"
+
+msgid "Add supplier schedule"
+msgstr "Lieferantenzeitplan hinzufügen"
+
+msgid "A supplier update is using the inventory. Pause it or retry the CSV import; the analyzed file is preserved."
+msgstr "Eine Lieferantenaktualisierung verwendet den Bestand. Pausieren Sie diese oder wiederholen Sie den CSV-Import; die analysierte Datei bleibt erhalten."
+
+msgid "Import supplier CSV files manually using the selected template."
+msgstr "Importieren Sie Lieferanten-CSV-Dateien manuell mit der ausgewählten Vorlage."
+
+msgid "Haz una copia de seguridad de las tablas de proveedores y de la base de datos antes de una importación importante. Importar un CSV <strong>no publica productos de inmediato</strong>, pero aceptar una fila sí puede crear un producto o modificar otro ya vinculado. Trabaja primero con pocas referencias y comprueba país, proveedor, SKU, precios e IVA."
+msgstr "Sichern Sie vor einem größeren Import die Lieferantentabellen und die Datenbank. Das Importieren einer CSV-Datei <strong>veröffentlicht Produkte nicht sofort</strong>, aber das Akzeptieren einer Zeile kann ein Produkt erstellen oder ein bereits verknüpftes Produkt ändern. Beginnen Sie mit wenigen Referenzen und prüfen Sie Land, Lieferant, SKU, Preise und Mehrwertsteuer."
+
+msgid "WooCommerce es obligatorio para aceptación de productos y consultas de compras; TaxoCommerce Core es opcional para agrupar el menú. El módulo no gestiona pesos y transportes (Logistics) ni publica automáticamente productos. No modificar el plugin monolítico ni asumir que sus clases antiguas siguen disponibles."
+msgstr "WooCommerce ist für die Produktannahme und Einkaufsabfragen erforderlich; TaxoCommerce Core ist zur Menügruppierung optional. Das Modul verwaltet weder Gewichte und Versand (Logistics) noch veröffentlicht es Produkte automatisch. Ändern Sie das monolithische Plugin nicht und setzen Sie nicht voraus, dass dessen alte Klassen noch verfügbar sind."
+
+msgid "For automatic supplier updates and schedules, open Synchronization."
+msgstr "Öffnen Sie Synchronisierung für automatische Lieferantenaktualisierungen und Zeitpläne."
+
+msgid "Use supplier preferences"
+msgstr "Lieferanteneinstellungen verwenden"
+
+msgid "Supplier synchronization and schedules"
+msgstr "Lieferantensynchronisierung und Zeitpläne"
+
+msgid "Run or schedule a complete supplier synchronization here. Use the separate stock-only and read-only checks for targeted diagnostics."
+msgstr "Führen Sie hier eine vollständige Lieferantensynchronisierung aus oder planen Sie diese. Verwenden Sie für gezielte Diagnosen die separaten Bestandsaktualisierungen oder reinen Leseprüfungen."
+
+msgid "Enter a public domain or full HTTP(S) URL. Only the domain is used for discovery; existing products use their own URLs. These preferences prefill new schedules without changing saved schedules or active scans."
+msgstr "Geben Sie eine öffentliche Domain oder eine vollständige HTTP(S)-URL ein. Nur die Domain wird zur Produktsuche verwendet; vorhandene Produkte nutzen ihre eigenen URLs. Diese Einstellungen füllen neue Zeitpläne vor, ohne gespeicherte Zeitpläne oder laufende Prüfungen zu ändern."
+
+msgid "Current or last synchronization"
+msgstr "Aktuelle oder letzte Synchronisierung"
+
+msgid "Download synchronization report (JSON)"
+msgstr "Synchronisierungsbericht herunterladen (JSON)"
+
+msgid "Download filtered availability diagnostics (JSON)"
+msgstr "Gefilterte Verfügbarkeitsdiagnose herunterladen (JSON)"
+
+msgid "Targeted checks and stock-only updates"
+msgstr "Gezielte Prüfungen und reine Bestandsaktualisierungen"
+
+msgid "Scan URL"
+msgstr "Prüf-URL"
+
+msgid "Preferred scanning method"
+msgstr "Bevorzugte Prüfmethode"
+
+msgid "Not configured"
+msgstr "Nicht konfiguriert"
+
+msgid "Invalid scan URL or preferred scanning method."
+msgstr "Ungültige Prüf-URL oder bevorzugte Prüfmethode."
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "Default market country"
+msgstr "Standard-Marktland"
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "Used only when the CSV has no market country. New references without a country are skipped."
+msgstr "Wird nur verwendet, wenn die CSV-Datei kein Marktland enthält. Neue Referenzen ohne Land werden übersprungen."
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "Invalid market country."
+msgstr "Ungültiges Marktland."
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "The supplier market conflicts with the WooCommerce product country."
+msgstr "Der Lieferantenmarkt stimmt nicht mit dem Land des WooCommerce-Produkts überein."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "How synchronization works"
+msgstr "So funktioniert die Synchronisierung"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Speed levels and safety pauses"
+msgstr "Geschwindigkeitsstufen und Sicherheitspausen"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Requests per block (maximum)"
+msgstr "Anfragen pro Block (Maximum)"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Minimum spacing (seconds)"
+msgstr "Mindestabstand (Sekunden)"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Block rest (seconds)"
+msgstr "Blockpause (Sekunden)"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Choose level 3 initially. The selected level is a ceiling, not a guaranteed rate. New scans start at level 2 or lower; after 15 consecutive verified HTTP 200 responses within 3 seconds from the same host, speed may increase one level at the end of a block. Slow or blocked responses reduce speed. Unverified results reset the success streak."
+msgstr "Beginnen Sie mit Stufe 3. Die gewählte Stufe ist eine Obergrenze, keine garantierte Rate. Neue Prüfungen starten auf Stufe 2 oder niedriger. Nach 15 aufeinanderfolgenden verifizierten HTTP-200-Antworten innerhalb von 3 Sekunden vom selben Host kann die Geschwindigkeit am Blockende um eine Stufe steigen. Langsame oder blockierte Antworten senken die Geschwindigkeit. Nicht verifizierte Ergebnisse setzen die Erfolgsserie zurück."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "HTTP 202 and 429 defer the affected host for at least 5 minutes; HTTP 401 and 403 for at least 6 hours. Repeated restrictions or a longer Retry-After can extend the wait. HTTP 404 does not change stock. No access restriction is bypassed."
+msgstr "HTTP 202 und 429 verschieben Anfragen an den betroffenen Host um mindestens 5 Minuten, HTTP 401 und 403 um mindestens 6 Stunden. Wiederholte Einschränkungen oder ein längerer Retry-After-Wert können die Wartezeit verlängern. HTTP 404 ändert den Bestand nicht. Zugriffsbeschränkungen werden nicht umgangen."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Only one synchronization runs at a time. Other schedules wait. These are minimum waits for direct HTTP checks, not completion-time estimates; scheduler delays, memory pressure and provider restrictions can extend them. Google and Bing discovery has separate search limits and direct verification still follows this pacing."
+msgstr "Es läuft jeweils nur eine Synchronisierung. Andere Zeitpläne warten. Dies sind Mindestwartezeiten für direkte HTTP-Prüfungen, keine Schätzungen der Gesamtdauer; Zeitplanung, Speicherdruck und Anbieterbeschränkungen können sie verlängern. Die Suche über Google und Bing hat eigene Suchlimits; die direkte Verifizierung folgt weiterhin diesem Tempo."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Adaptive pacing and persistent worker"
+msgstr "Adaptive Taktung und persistenter Worker"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "The worker uses TCSUP_Stock_Job::limits() for request ceilings, spacing, HTTP time budget, block rests and repeated-error cooldowns. Each invocation makes at most one network request. The persisted level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due and hosts fields preserve adaptive state and deferrals. The installation lock, token and step protect checkpoints; Action Scheduler or WP-Cron dispatches the next step without sleeping in PHP. The same limits table is rendered in the configuration help; the global JSON exposes the requested/effective level and recent pacing diagnostics."
+msgstr "Der Worker verwendet TCSUP_Stock_Job::limits() für Anfrageobergrenzen, Abstände, HTTP-Zeitbudget, Blockpausen und Wartezeiten bei wiederholten Fehlern. Jeder Aufruf führt höchstens eine Netzwerkanfrage aus. Die persistenten Felder level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due und hosts erhalten den adaptiven Zustand und Verschiebungen. Installationssperre, token und step schützen die Checkpoints; Action Scheduler oder WP-Cron plant den nächsten Schritt ohne PHP-Schlafpause. Dieselbe Grenzwerttabelle erscheint in der Konfigurationshilfe; das globale JSON enthält die angeforderte und effektive Stufe sowie aktuelle Taktungsdiagnosen."
+
+msgid "Calculating proposed prices..."
+msgstr "Vorgeschlagene Preise werden berechnet…"
+
+msgid "Prices ready for confirmation:"
+msgstr "Preise zur Bestätigung bereit:"
+
+msgid "Apply all proposed price changes to the selected supplier? No supplier costs will be changed."
+msgstr "Alle vorgeschlagenen Preisänderungen für den ausgewählten Lieferanten anwenden? Die Lieferantenkosten bleiben unverändert."
+
+msgid "Prices include tax"
+msgstr "Preise inklusive Steuer"
+
+msgid "Prices exclude tax"
+msgstr "Preise ohne Steuer"
+
+msgid "Ready"
+msgstr "Bereit"
+
+msgid "Applied"
+msgstr "Angewendet"
+
+msgid "Changed since preview; skipped"
+msgstr "Seit der Vorschau geändert; übersprungen"
+
+msgid "Error; review the product"
+msgstr "Fehler; Produkt prüfen"
+
+msgid "Applied:"
+msgstr "Angewendet:"
+
+msgid "Skipped:"
+msgstr "Übersprungen:"
+
+msgid "Errors:"
+msgstr "Fehler:"
+
+msgid "Preview cancelled. No prices changed."
+msgstr "Vorschau abgebrochen. Keine Preise geändert."
+
+msgid "Stopped. Completed price changes are retained."
+msgstr "Angehalten. Abgeschlossene Preisänderungen bleiben erhalten."
+
+msgid "Recalculate to review any remaining changes."
+msgstr "Neu berechnen, um verbleibende Änderungen zu prüfen."
+
+msgid "Recalculate prices"
+msgstr "Preise neu berechnen"
+
+msgid "Save margins changes the defaults only. Recalculate previews prices for the selected supplier and applied filters, including other pages. It does not save margins or change products. Confirm the preview to change WooCommerce prices only. Review applicable prior-price requirements before advertising a reduction."
+msgstr "Margen speichern ändert nur die Standardwerte. Die Neuberechnung zeigt Preise für den ausgewählten Lieferanten und die angewendeten Filter einschließlich weiterer Seiten an. Sie speichert keine Margen und ändert keine Produkte. Erst die Bestätigung ändert ausschließlich WooCommerce-Preise. Prüfen Sie vor der Werbung mit einer Preisreduzierung die geltenden Anforderungen an den vorherigen Preis."
+
+msgid "Proposed WooCommerce prices"
+msgstr "Vorgeschlagene WooCommerce-Preise"
+
+msgid "Accept all price changes"
+msgstr "Alle Preisänderungen übernehmen"
+
+msgid "Cancel / stop"
+msgstr "Abbrechen / anhalten"
+
+msgid "Keep this screen open while processing. Cancellation after confirmation stops future batches; completed changes are retained. External products, ambiguous links and invalid costs are excluded."
+msgstr "Lassen Sie diesen Bildschirm während der Verarbeitung geöffnet. Abbrechen nach der Bestätigung stoppt weitere Blöcke; abgeschlossene Änderungen bleiben erhalten. Externe Produkte, mehrdeutige Zuordnungen und ungültige Kosten sind ausgeschlossen."
+
+msgid "Proposed regular price"
+msgstr "Vorgeschlagener regulärer Preis"
+
+msgid "Proposed sale price"
+msgstr "Vorgeschlagener Angebotspreis"
+
+msgid "Select one supplier and enter valid margins."
+msgstr "Wählen Sie einen Lieferanten und geben Sie gültige Margen ein."
+
+msgid "No matching references, or more than 2,000 references. Narrow the filters and try again."
+msgstr "Keine passenden Referenzen oder mehr als 2.000 Referenzen. Grenzen Sie die Filter ein und versuchen Sie es erneut."
+
+msgid "Not eligible for direct-sale repricing."
+msgstr "Nicht für die Neuberechnung von Direktverkaufspreisen geeignet."
+
+msgid "Ambiguous supplier link."
+msgstr "Mehrdeutige Lieferantenzuordnung."
+
+msgid "Scheduled sale; review manually."
+msgstr "Geplantes Angebot; manuell prüfen."
+
+msgid "Missing or invalid supplier cost."
+msgstr "Fehlende oder ungültige Lieferantenkosten."
+
+msgid "Preview expired. Recalculate before applying prices."
+msgstr "Vorschau abgelaufen. Vor dem Anwenden neu berechnen."
+
+msgid "Store price settings changed. Recalculate before applying prices."
+msgstr "Die Preiseinstellungen des Shops wurden geändert. Vor dem Anwenden neu berechnen."
+
+msgid "Invalid operation"
+msgstr "Ungültiger Vorgang"
+
+msgid "Another price request is active. Try again."
+msgstr "Eine andere Preisanfrage läuft. Versuchen Sie es erneut."
+
+msgid "Select a supplier, apply the filters, enter the margins and click Recalculate prices. Review the current and proposed WooCommerce prices, then confirm or cancel. The price-only operation uses the store tax-entry basis; it does not save global margins, accept inventory, or change supplier costs or stock. Keep the screen open during batches. Stopping after confirmation retains completed changes."
+msgstr "Wählen Sie einen Lieferanten, wenden Sie die Filter an, geben Sie die Margen ein und klicken Sie auf Preise neu berechnen. Prüfen Sie aktuelle und vorgeschlagene WooCommerce-Preise, dann bestätigen oder abbrechen. Die Preisänderung verwendet die Steuereinstellung des Shops; sie speichert keine globalen Margen, übernimmt keinen Bestand und ändert keine Lieferantenkosten oder Lagerbestände. Lassen Sie den Bildschirm geöffnet. Beim Anhalten nach der Bestätigung bleiben abgeschlossene Änderungen erhalten."
+
+msgid "A price update is already active. Stop or complete it first."
+msgstr "Eine Preisaktualisierung ist bereits aktiv. Beenden oder stoppen Sie sie zuerst."
+
+msgid "Select one or more suppliers and enter valid margins."
+msgstr "Wählen Sie einen oder mehrere Lieferanten und geben Sie gültige Aufschläge ein."
+
+msgid "More than 100,000 references. Narrow the filters and try again."
+msgstr "Mehr als 100.000 Referenzen. Schränken Sie die Filter ein und versuchen Sie es erneut."
+
+msgid "No linked WooCommerce product."
+msgstr "Kein gültiges verknüpftes WooCommerce-Produkt."
+
+msgid "Price update scheduler recovery"
+msgstr "Wiederherstellung der Preisplanung"
+
+msgid "Interrupted price write; review actual WooCommerce prices."
+msgstr "Preisänderung unterbrochen; prüfen Sie die tatsächlichen WooCommerce-Preise."
+
+msgid "The price update is unavailable or has changed."
+msgstr "Die Preisaktualisierung ist nicht verfügbar oder wurde geändert."
+
+msgid "Updating WooCommerce selling prices..."
+msgstr "WooCommerce-Verkaufspreise werden aktualisiert…"
+
+msgid "No price update has been started."
+msgstr "Es wurde keine Preisaktualisierung gestartet."
+
+msgid "Stop this price update? Completed changes are retained."
+msgstr "Diese Preisaktualisierung stoppen? Abgeschlossene Änderungen bleiben erhalten."
+
+msgid "Excluded from preview"
+msgstr "Von der Vorschau ausgeschlossen"
+
+msgid "Apply all proposed price changes to the selected suppliers? No supplier costs will be changed."
+msgstr "Alle vorgeschlagenen Preisänderungen für die ausgewählten Lieferanten anwenden? Lieferantenkosten werden nicht geändert."
+
+msgid "Bulk WooCommerce selling price update"
+msgstr "Massenaktualisierung der WooCommerce-Verkaufspreise"
+
+msgid "Select the suppliers to update. Other applied filters are retained. Preview first; no product changes until you confirm. Review applicable prior-price requirements before advertising a reduction."
+msgstr "Wählen Sie die zu aktualisierenden Lieferanten. Andere angewandte Filter bleiben erhalten. Prüfen Sie zuerst die Vorschau; Produkte werden erst nach Bestätigung geändert. Beachten Sie die Vorschriften zum vorherigen Preis vor Ankündigung einer Ermäßigung."
+
+msgid "Saving margins only changes the defaults, not existing selling prices."
+msgstr "Das Speichern der Aufschläge ändert nur die Standardwerte, nicht bestehende Verkaufspreise."
+
+msgid "Suppliers to update"
+msgstr "Zu aktualisierende Lieferanten"
+
+msgid "Select all suppliers"
+msgstr "Alle Lieferanten auswählen"
+
+msgid "Clear selection"
+msgstr "Auswahl aufheben"
+
+msgid "Price updates use the server scheduler and can continue after closing this screen. The preview excludes external products, ambiguous links and invalid costs. Stopping retains completed changes. Download the latest detailed report before starting another run."
+msgstr "Die Preisaktualisierung verwendet den Serverplaner und kann nach Schließen dieser Ansicht weiterlaufen. Die Vorschau schließt externe Produkte, mehrdeutige Verknüpfungen und ungültige Kosten aus. Beim Stoppen bleiben abgeschlossene Änderungen erhalten. Laden Sie den letzten Detailbericht vor einem neuen Lauf herunter."
+
+msgid "Download price update report (CSV)"
+msgstr "Preisaktualisierungsbericht herunterladen (CSV)"
+
+msgid "Price preview sample (up to 20 references)"
+msgstr "Preisvorschau (bis zu 20 Referenzen)"
+
+msgid "Recent price update runs (last 20)"
+msgstr "Letzte Preisaktualisierungen (bis zu 20)"
+
+msgid "Read-only price CSV export"
+msgstr "Preis-CSV-Export (schreibgeschützt)"
+
+msgid "Individual price editing"
+msgstr "Einzelne Preise bearbeiten"
+
+msgid "Affiliate or external product; selling price unchanged."
+msgstr "Affiliate- oder externes Produkt; Verkaufspreis unverändert."
+
+msgid "Supplier reference is not eligible under the applied filters."
+msgstr "Lieferantenreferenz gemäß den angewandten Filtern nicht zulässig."
+
+msgid "Supplier and store currencies do not match."
+msgstr "Lieferanten- und Shopwährung stimmen nicht überein."

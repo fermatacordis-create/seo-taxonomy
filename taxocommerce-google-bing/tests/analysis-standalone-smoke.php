@@ -65,7 +65,8 @@ foreach ( $reports as $report ) {
     );
 }
 tci_analysis_check(
-    false !== strpos( $bridge, "unset( \$reports['trabajo'] )" ) &&
+    false === strpos( $bridge, 'seo_analista_lazy_reports()' ) &&
+    false === strpos( $bridge, "'trabajo' => array(" ) &&
     false !== strpos( $bridge, "'wp_ajax_taxocommerce_insights_analysis'" ),
     'Insights merged dashboard or AJAX dispatcher is missing'
 );
@@ -94,12 +95,13 @@ $ga4_source = tci_analysis_source( $root, 'includes/analysis/analista-fuentes.ph
 tci_analysis_check(
     false !== strpos( $ga4_analysis, 'seo_analista_ga4_snapshot($days);' ) &&
     false !== strpos( $ga4_strategy, 'seo_analista_ga4_snapshot($days) : array();' ) &&
-    false !== strpos( $ga4_competitive, 'seo_analista_ga4_snapshot($days) : array();' ),
+    false === strpos( $ga4_competitive, 'seo_analista_ga4_snapshot(' ) &&
+    false !== strpos( $ga4_competitive, "taxocommerce_insights_competitive_capture_status( 'ga4_'" ),
     'GA4 Analysis callers must not be anchored to local GSC dates'
 );
 tci_analysis_check(
     false !== strpos( $ga4_source, "new DateTimeImmutable('yesterday', wp_timezone())" ) &&
-    false !== strpos( $ga4_source, "'seo_analista_ga4_v4_'" ),
+    false !== strpos( $ga4_source, "'seo_analista_ga4_v6_'" ),
     'GA4 default range/cache regression'
 );
 

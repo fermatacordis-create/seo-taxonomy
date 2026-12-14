@@ -1,3 +1,27 @@
+= 0.2.38 (2026-12-13) =
+* Visualización y selección explícita de imágenes del proveedor, importación local autorizada y diagnóstico HTTP/transporte. Conserva las galerías externas y las destacadas. Issue #3609.
+
+= 0.2.37 (2026-12-13) =
+* Recuperación por relaciones exactas de catálogo, galerías JSON anidadas y continuación de alternativas en lotes de tres. Conserva destacadas y galerías externas. Issue #3491.
+
+= 0.2.36 (2026-12-11) =
+* Asignación de productos: URLs alternativas de registro activo y catálogo aceptado (JSON o listas), tres intentos HTTP acotados, fallos registrados por código e intentos. No altera imágenes existentes ni galerías remotas; nueva política de pasada. Pruebas de recuperación sin red. Issue #3491.
+
+= 0.2.35 (2026-12-11) =
+* La verificación exhaustiva de candidatos se realiza durante el escaneo. Borrado de los IDs aprobados sin analizar referencias otra vez; evita candidatos duplicados en uso, separa errores de permisos y exige nuevo escaneo tras actualizar. Incluye adecuaciones de Plugin Check (SQL, i18n y compatibilidad WordPress 7.2). Issue #3484.
+
+= 0.2.34 (2026-12-10) =
+* Mejoras de interfaz para distinguir productos sin destacada local de galerías remotas, y resumen de asignaciones exitosas por origen Media/proveedor. Sin alterar archivos existentes ni lógica de selección; Issue #3472.
+
+= 0.2.33 (2026-12-09) =
+* Borrado explícito y definitivo de candidatos sin uso y duplicados del último informe completo. Revalida referencias, huellas y archivos compartidos; protege originales y contenidos activos. Confirmación de copia de seguridad, permisos, lotes regulados, pausa/reanudación y registro de eliminadas, protegidas, errores y tamaño retirado. No elimina durante el análisis ni al abrir la pestaña. Issue #3457.
+
+= 0.2.32 (2026-12-09) =
+* Imagen destacada local de productos: conservar la existente, reutilizar la galería propia o importar una única imagen activa del proveedor (principal/primera). Si no hay imagen válida, mantener pendiente para asignación manual. No cambiar las demás imágenes externas. Asignación por lotes adaptativos y worker firmado sin WP-Cron, con recuperación autenticada desde el navegador. Issues #3448 y #3444.
+
+= 0.2.31 (2026-11-30) =
+* Completed 73 administrative gettext keys per locale (365 entries) for Code Check and header. Preserved 257 previous keys, rebuilt five MO catalogues and strengthened POT/PO/MO regression. No image, audit, optimization or cleanup changes. Issue #3123.
+
 = 0.2.30 (2026-11-13) =
 * Unificar Code Check con Core 0.4.82: reglas nativas adicionales, resumen real de incidencias, grupos por gravedad y JSON clasificado. La pestaña de funcionalidades permanece intacta. Issue #2626.
 

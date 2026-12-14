@@ -1,3 +1,25 @@
+## [0.4.26] — 2026-12-11 — Inventario y exportación de tablas de familia (#3517)
+
+- Family table export (#3517): share the actual-site inventory across overview, explorer, individual CSV/SQL, ZIP and family SQL backup. Include standalone TaxoCommerce namespaces and Vocabulary attribute tables, preserve historical seo_ tables, exclude unrelated and nonexistent tables, keep WordPress full backup and cleanup unchanged. Names-only checks avoid repeated metadata scans for export authorization. Add regressions for modern/legacy namespaces and nonstandard site prefixes.
+
+## [0.4.25] — 2026-12-09 — Limpieza de código 5/6 (#3458)
+
+- Se eliminan cuatro funciones internas heredadas sin consumidores: pestañas duplicadas, reparación múltiple no utilizada, verificación de existencia de tabla y paginación duplicada. Se conservan las 17 acciones manuales, reparación individual, paginación activa, exportaciones y pruebas. Sin cambios en datos ni Database Lite. Activación en WordPress 7.2 comprobada en preflight; pruebas de Database incorporadas al CI selectivo.
+
+## [0.4.24] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
+
+- El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks de traducción diferidos a init. Se conservan las traducciones administrativas y los procesos existentes.
+
+## [0.4.23] — 2026-11-30 — Traducciones administrativas del chequeo de código (#3125)
+
+- Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 305 anteriores; 378 claves de interfaz por idioma.
+- Completa avisos, etiquetas, botones y recomendaciones del Code Check y cabecera mediante catálogos autónomos. Regenera los cinco MO y refuerza la regresión POT/PO/MO.
+- Sin cambios en Database Lite, tablas, limpieza, exportaciones, datos ni otros plugins.
+
+## [0.4.22] — 2026-11-29 — Cabecera aislada de Database Lite (#3059)
+
+- Restringe la cabecera y sus estilos a la página administrativa exacta del plugin completo. Database Lite conserva únicamente su propia cabecera, versión e historial incluso con ambas ediciones activas. Sin cambios en las funciones ni en los datos.
+
 ## [0.4.21] — 2026-11-13 — Code Check equiparado a Core 0.4.82 (#2626)
 
 - Code Check equiparado a Core 0.4.82: reglas autónomas PHP/WordPress/seguridad, clasificación por gravedad, detalles de archivos y recomendaciones, resumen y JSON; sin modificar el Autotest funcional. Issue #2626.

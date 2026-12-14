@@ -1,3 +1,209 @@
+## [0.4.67] — 2026-12-13 — Piloto de editor de cuerpos independiente por plantilla (#3603)
+
+- Acceso «Editar cuerpo» desde cada diseño del enrutador y desde la configuración de su módulo de contenido, sin modificar la asignación PHP ni la composición anterior.
+- Reutilizar la interfaz visual de cabecera/pie: hasta seis filas y cuatro columnas por fila, anchuras porcentuales, paleta, arrastre, orden, visibilidad y configuración de cada elemento mediante el gestor común de estilos. Vista previa estructural local sin ejecutar PHP, shortcodes o consultas de catálogo.
+- Catálogos y valores iniciales según el tipo de contenido: producto/afiliado, categoría/tienda, página, entrada, archivos y roles de estructura. Los bloques dinámicos representan fuentes de datos, no copias de un producto concreto. Guardado de borradores por ID de diseño, país y dispositivo en opciones no autoload, validación de JSON, límites, nonce, capacidad y comprobación de revisión.
+- Sin publicación del cuerpo ni cambios en el frontend, cabecera, pie, datos, rutas o composiciones de afiliación ya publicadas. El piloto conserva dos variantes independientes. Traducciones ES/EN/FR/DE/NL y pruebas de normalización y aislamiento. Issue #3603.
+
+## [0.4.66] — 2026-12-12 — Composición pública de fichas de afiliación (#3559)
+
+- Catálogo específico de afiliación: asistente, descripción, especificaciones, categorías/etiquetas, información complementaria/FAQ, opiniones, relacionados y ofertas externas. Los bloques disponibles dependen del renderizador y los datos. Mantener cabecera, navegación, bloque principal con imagen/título/extracto/precio/compra, pie y avisos legales.
+- Publicación explícita de orden, visibilidad y títulos compatibles por país y dispositivo; borrador, publicación y recuperación independientes. Mantener las configuraciones FRONT anteriores en almacenamiento sin aplicarlas automáticamente. Copiar borradores entre diseños de afiliación compatibles, sin sustituir la publicación activa.
+- Integrar las cuatro vistas producto ES/US y la rama de producto internacional, conservando el renderizado original cuando no se ha publicado una composición, si las políticas están suspendidas o si no se utiliza la ruta/diseño de afiliación compatible. No se modifican venta directa, categorías, landings ni datos del catálogo. Los módulos del piloto internacional actuales se limitan a descripción y especificaciones.
+- Diferenciar la regla activa de la composición publicada; retirar la lista técnica duplicada del enrutador, conservar los enlaces PHP dentro del editor y biblioteca. 20 cadenas nuevas en ES/EN/FR/DE/NL, POT/PO/MO y pruebas de publicación, aislamiento y orden. Issue #3559; incluye la corrección 0.4.65 del aviso nuevo del piloto (#3554). Sin PRO.
+
+## [0.4.65] — 2026-12-12 — Corrección de nomenclatura en afiliación (#3554)
+
+- Usar una variable con prefijo del plugin para recuperar el mercado de la plantilla internacional cuando se selecciona una copia explícita. Conservar la variable de contexto heredada y el respaldo de producto; sin cambios de comportamiento, asignaciones ni activaciones. Corrige el aviso nuevo introducido en 0.4.64; los avisos heredados siguen en #3389.
+
+## [0.4.64] — 2026-12-12 — Edición de plantillas de afiliación desde Enrutamiento (#3554)
+
+- Mostrar `affiliate` en Mis plantillas aunque no exista asignación activa, con estado pendiente, archivo común `template-affiliate.php` y acceso a los renderizadores de respaldo ES/US/DE/NL/FR. La búsqueda reconoce el archivo común. Sin activaciones ni migraciones automáticas.
+- Centralizar el catálogo en Enrutamiento; eliminar su tabla duplicada del Diseñador y conservar FRONT, instancias, copia de composición y biblioteca PHP. Los nuevos diseños de afiliación son borradores y permiten seleccionar los cinco mercados.
+- Abrir y guardar copias persistentes de los renderizadores afiliados sin asignación automática desde sus enlaces; conservar las dependencias del plugin al trasladar código a la biblioteca mediante sustitución del token PHP `__DIR__`. Los renderizadores integrados siguen siendo de solo lectura. El piloto recupera su contexto de mercado si se selecciona una copia explícita en una ficha.
+- Pruebas de visibilidad, sintaxis de las copias y ausencia de la tabla duplicada. La composición visual sigue siendo un borrador, no un renderizador público. Sin cambios en PRO.
+
+## [0.4.63] — 2026-12-12 — Optimización de contextos y renderizado compartido (#3389)
+
+- Compartir el contexto de imágenes, atributos y especificaciones de las cuatro fichas de producto ES/US; compartir consultas SEO, datos estructurados y descripciones de las cuatro fichas de categoría. Conservar diseño, etiquetas, precio, stock y consultas; preparar tres identificadores SQL heredados de categoría US. Compartir la franja de campañas y la consulta de disponibilidad del proveedor entre variantes. Eliminar más de 2.000 líneas duplicadas adicionales; actualizar pruebas de integración. Issue #3389.
+- Actualizar las pruebas de navegación contextual de los clústeres y hubs para comprobar el código común de 0.4.62.
+
+## [0.4.62] — 2026-12-11 — Ruta de afiliación y copia de composición (#3520)
+
+- Registrar `affiliate` como ruta independiente para productos externos WooCommerce, con prioridad de asignación explícita sobre el piloto legado. Si no está configurada, conservar la presentación anterior. Entrada única de afiliación con adaptadores existentes para evitar regresiones; todavía no se retiran los renderizadores antiguos.
+- Compartir las implementaciones de clúster, hub primario y secundario entre escritorio y móvil; conservar archivos de entrada y clases CSS, consultas y comportamiento por mercado. Eliminar aproximadamente 900 líneas duplicadas. Revalidar los filtros administrativos de solo lectura y las pruebas SQL. Issue #3389.
+- Copiar módulos guardados de otro diseño y mercado a un país de destino, en ordenador y móvil, sin modificar archivo PHP, países, rol ni activación. Sin cambios automáticos del escaparate.
+
+## [0.4.60] — 2026-12-11 — Selector general del diseñador (#3521)
+
+- Mostrar todas las rutas del registro de Enrutamiento en el diseñador y reutilizar el editor de diseños por mercado y dispositivo. Acceso directo a diseños existentes; conservar el compositor FRONT y los archivos PHP. Sin activaciones automáticas ni cambios en el renderizado público.
+
+## [0.4.59] — 2026-12-11 — Precio del catálogo del proveedor en fichas externas (#3513)
+
+- Las fichas de productos externos vinculados al catálogo de Suppliers muestran `precio_con_iva` del proveedor, sin margen comercial ni falso precio anterior/descuento. Se comprueba el identificador de producto, proveedor, mercado, dominio de destino y moneda, sin consultar VEVOR en cada visita.
+- Escritorio y móvil ES y US, y plantilla piloto internacional US/FR/DE/NL. La oferta JSON-LD de las fichas personalizadas utiliza el mismo precio y omite políticas de nuestra tienda y precio tachado para la oferta externa. Si el catálogo es ambiguo o no aporta un precio válido, no se presenta el PVP incrementado.
+- Los productos de venta directa y los afiliados ajenos a Suppliers mantienen su precio WooCommerce. No se modifican precios guardados, existencias, productos ni tablas. Catálogo Suppliers opcional y consultas acotadas por índice; regresiones aisladas en `tests/supplier-price-smoke.php`. Se ajustan los prefijos de las funciones y variables nuevas y se actualiza `Tested up to` a WordPress 7.2 conforme al Plugin Check. Issue #3513.
+
+## [0.4.58] — 2026-12-10 — Retirada de Contenido SEO (#3481)
+
+- Retirada de la pestaña Contenido SEO y de su clase de sincronización manual de descripciones. Eliminados el cargador, la ruta de administración y el endpoint de escritura. Sin cambios en descripciones, tablas, relaciones SEO ni plantillas públicas. Issue #3481.
+- Se mantiene la lectura de las descripciones existentes y el fallback nativo de WooCommerce. Regresión de ausencia del sincronizador y actualización de ambos manuales.
+
+- Completar los manuales de usuario y técnico (estilos por identificador, herencia de valores generales, persistencia, publicación y copias de seguridad); actualizar 337 claves nuevas por idioma en ES/EN/FR/DE/NL, 735 mensajes por catálogo, cinco PO/MO y POT 0.4.58. Localizar etiquetas y paletas del editor visual mediante gettext y preservar las traducciones anteriores. Añadir comprobaciones de cobertura y corregir fixtures de publicación compatibles con PHP 8.5.
+
+## [0.4.57] — 2026-12-10 — Complementos comerciales reutilizables (#3474)
+
+- Nueva pestaña Complementos con el editor compartido de Cabecera/Pie, diseños independientes por tipo, mercado y dispositivo, borradores, estilos, publicación y restauración. Incluye preferencias, categorías generales y relacionadas, clústeres, hubs primarios/secundarios y bloques afiliados Amazon/VEVOR. Inserción explícita por shortcode; sin sustituir el cuerpo existente. Preferencias opcionales en localStorage, sin perfiles SQL, con autorización de política y consentimiento vigente. Issue #3474.
+- Listados por relaciones reales del catálogo con título, alcance, número de tarjetas, columnas e imagen/descripción; se reutilizan las fuentes de Front y los fragmentos afiliados existentes. Amazon usa enlaces de afiliación contextual sin nuevas llamadas a Creators API en el complemento; VEVOR filtra por mercado. Primera versión de afiliados ES/US; el resto no muestra contenido.
+- Vista previa contextual o de ejemplo identificada; estilos del contenedor, JSON/HTML y publicación por separado. Sin migración automática de las plantillas públicas.
+
+## [0.4.56] — 2026-12-10 — Saneamiento de estilos generales para Plugin Check (#3466)
+
+- Los valores de formulario del catálogo de estilos se procesan con `wp_unslash()` y `map_deep(..., 'sanitize_text_field')` antes de consultar claves dinámicas. Se mantiene la validación específica y acotada de cada propiedad.
+- Elimina una advertencia nueva del Plugin Check introducida en 0.4.55 sin modificar valores, IDs, herencia, publicaciones ni vistas previas. Mantener aparte las incidencias heredadas de nomenclatura y de versión WordPress indicada en readme.
+
+## [0.4.55] — 2026-12-10 — Gestor de estilos por tipo y configuración por ID (#3466)
+
+- Catálogo común de estilos v3 para Texto/enlaces/menús, Botones (incluye carrito/cuenta), Imágenes, Formularios e integraciones (buscador y contenedor de shortcodes) y Espaciadores. Las propiedades habilitables y los valores generales permanecen en un único JSON de la instalación, con migración no destructiva de los modelos v1/v2.
+- Botón de tuerca visible **en cada elemento** de los editores de Cabecera y Pie, incluso sin controles activos. Formulario compartido según el tipo, valores propios de cada ID, herencia global opcional por propiedad, restaurar, Aceptar y Cancelar. Aceptar guarda mediante AJAX el JSON normalizado del borrador, sin publicar ni recargar; incluye permisos, nonce, límite de tamaño y control de revisiones de borrador.
+- Texto incorpora cursiva, subrayado y etiqueta HTML semántica (H1/H2/H3/P/SPAN) optativa por título, subtítulo o texto libre, nunca heredada globalmente. Botones, imágenes, formularios y espaciadores incluyen parámetros seguros y acotados, sin CSS arbitrario ni estilos entre bloques.
+- Se preservan IDs, diseños, borradores, variantes mercado/dispositivo, previsualización, auditoría y restauración de publicaciones. Un shortcode solo permite estilizar el contenedor (no sus controles internos).
+- Se conserva el bloqueo de despliegue a PRO. Validación con pruebas de migración, renderizado seguro, permisos y borradores; despliegue solo a STAGING y Asociación Focazul donde corresponda.
+
+## [0.4.54] — 2026-12-09 — Ajuste Plugin Check de entrada global (#3462)
+
+- Normalizar con `wp_unslash()` el campo dinámico de valor general antes de sanearlo; elimina una advertencia introducida por el Gestor de Estilos en 0.4.53.
+- Sin cambios funcionales, en el catálogo, en los valores existentes o en la publicación. Quedan aparte las advertencias heredadas de nomenclatura y el indicador de versión WordPress del readme.
+
+## [0.4.53] — 2026-12-09 — Motor de estilos atómicos de Texto (#3462)
+
+- El Gestor de Estilos define por **tipo de elemento** qué propiedades se pueden editar (primera fase: Texto, para título, subtítulo, texto libre, teléfono, correo y copyright), sin duplicar configuraciones por Cabecera/Pie.
+- Siete propiedades de Texto: color, tamaño, fuente, grosor, fondo, interlineado y alineación. Los ajustes generales se guardan en el modelo JSON único de la instalación; la herencia se selecciona propiedad por propiedad.
+- Cada bloque conserva su ID existente y sus valores individuales dentro del borrador y publicación correspondiente. El botón de tuerca abre el mismo formulario de estilo desde Cabecera y Pie; los cambios individuales siguen el flujo explícito de publicación con recuperación de la versión anterior.
+- Se migran los ajustes 0.4.52 de color sin borrar diseños previos. Los estilos guardados siguen renderizándose aunque el administrador desactive una propiedad del formulario. No se modifican Cuerpo ni otros plugins.
+- Validación de valores y CSS con lista permitida, estilos acotados al bloque, misma vista previa/auditoría HTML/JSON; pruebas de herencia, compatibilidad y regresiones.
+
+## [0.4.52] — 2026-12-08 — Modelo de estilos JSON compartido en Cabecera y Pie (#3429)
+
+- Nueva pestaña **Estilos** para activar por separado los controles visuales de Cabecera y Pie. Primera propiedad: color de texto, desactivada por defecto.
+- Modelo de controles en un único archivo `uploads/taxocommerce-templates/styles/style-model.json` por instalación, fuera de los archivos actualizables del plugin; escritura mediante WP_Filesystem y protección de directorio.
+- Ambos editores reutilizan un panel «Estilo» del bloque, visible solo si el control está habilitado. El valor CSS se valida como color hexadecimal y se limita al bloque correspondiente.
+- Borradores y publicaciones existentes no cambian al actualizar; el guardado del modelo no publica diseños. Se conserva la auditoría HTML/JSON, el flujo de publicación y las políticas de Templates.
+- Pruebas de validación, conservación de borradores y renderizado seguro. Solo STAGING; sin cambios en producción.
+
+## [0.4.51] — 2026-12-08 — Diseñador del pie de página reutilizando Cabecera (#3415)
+
+- Nueva pestaña **Pie de página**: composición con el mismo editor de bloques, filas y columnas, paletas, shortcodes registrados, menús, imágenes, contacto y enlaces de la cabecera; incorpora bloque de derechos de autor dinámicos.
+- Borradores y publicaciones independientes por mercado y dispositivos, con publicación explícita, recuperación del pie anterior, desactivación y protección de revisiones concurrentes; ningún borrador se activa al actualizar el plugin.
+- Vista previa aislada, auditoría JSON y HTML copiable/descargable mediante el renderizador HTML compartido. El pie conserva la semántica HTML `<footer>` y utiliza una presentación responsive propia sin duplicar la lógica de bloques.
+- Integración automática con Storefront, GeneratePress y partes footer de temas de bloques; `[taxocommerce_footer]` como integración explícita de otros temas. Preserva callbacks de terceros, el tema original si se desactiva y todas las opciones de cabecera.
+- Manuales de usuario/técnico y pruebas de publicación, mercados, permisos, render, recuperación y adaptadores; solo STAGING/Focazul, nunca producción.
+
+## [0.4.50] — 2026-12-08 — Market routing consistency (#3402)
+
+- Use one product pilot market decision in the main router and fallback dispatcher; explicit country takes precedence over category slugs and ambiguous legacy markets cannot select a foreign pilot. Reuse the international structural view for primary and secondary hubs, preserving same-market parent/child/category links, content, locale, menus and external image policy. Spanish variants, published headers, external shortcode blocks and existing designs remain available. Issue #3402.
+
+## [0.4.49] — 2026-12-07 — Bloque de shortcodes de plugins registrados en cabeceras (#3394)
+
+- Nuevo bloque «Shortcode externo» en el editor de Cabecera. Permite indicar una etiqueta WordPress registrada por otro plugin, por ejemplo `[taxocommerce_dependiente_moderno]`, con parámetros. Conserva las funciones de filas, columnas, orden, borradores y publicación.
+- No se crea ni administra código fuente o snippets: WordPress ejecuta el callback de `add_shortcode()` que haya registrado un plugin disponible. Si no está registrado, se muestra un aviso en administración y no se imprime código literal en la web.
+- La validación limita la entrada a un único shortcode simple (sin PHP, HTML, anidamientos ni múltiples etiquetas), y la auditoría JSON/HTML conserva la definición y el resultado del renderizador compartido.
+- Buscador básico sin cambios, Dependiente independiente, sin instalaciones adicionales ni modificaciones en Producción.
+- Nuevas pruebas de registro, parámetros, rechazo de entradas no permitidas y conservación de datos en borradores.
+
+## [0.4.48] — 2026-12-07 — Publicación de cabeceras y auditoría JSON/HTML (#3387)
+
+- Botón «Publicar cabecera», recuperación de la publicación anterior y desactivación por mercado. Borrador y publicación se conservan por separado; publicación atómica con revisión para evitar sobrescrituras simultáneas. Se respeta el interruptor de políticas de Templates y ninguna actualización activa borradores.
+- Un renderizador PHP compartido genera la cabecera pública, la vista previa aislada y el HTML exportado. Menús y buscador nativos, enlaces de contacto, imágenes de Medios, carrito/cuenta con WooCommerce opcional, iconos SVG locales y variantes responsive de ordenador/móvil.
+- Panel inferior de auditoría con JSON normalizado y HTML descargables/copiables, actualización automática, identificación de borrador y protección frente a respuestas antiguas. El HTML referencia la hoja de estilos del plugin; no se envían datos a terceros.
+- Integración con cabeceras de las plantillas existentes, GeneratePress, Storefront y partes de cabecera de temas de bloques. Storefront conserva su masthead, contenedores, enlaces de salto y callbacks de terceros. Shortcode para integración explícita con otros temas clásicos; documento, contenido y pie se conservan.
+- Aumento acotado del JSON a 512 KiB para composiciones completas, validación de URLs, IDs únicos y comprobación de contenido visible antes de publicar. Se corrige el descarte de cambios al cambiar de mercado.
+- Pruebas de ciclo de publicación, revisión concurrente, permisos/nonce, aislamiento, seguridad, responsive y navegador; gate específico de cabeceras en deploy-staging.yml. Manuales de usuario/técnico, readme y ambos changelogs actualizados.
+
+## [0.4.47] — 2026-12-07 — Botones con imágenes e iconos, textos libres y contraste de colores (#3336)
+
+- Se añaden presentaciones configurables para el bloque Botón: texto, solo icono, icono y texto, solo imagen, imagen y texto. Biblioteca de medios WordPress para las imágenes y ajustes persistentes por borrador.
+- Iconos predeterminados de teléfono, correo, WhatsApp y globo; banderas de España, Francia, Alemania, Países Bajos y Estados Unidos, sin dependencia externa.
+- Nuevos bloques independientes de Texto libre (admite varias líneas), Teléfono y Correo electrónico; los datos los define cada tienda, sin valores heredados.
+- Paleta de fondo blanco y elección automática de primer plano blanco/negro por contraste de luminancia para todas las paletas en la vista previa.
+- No se cambia el motor de búsqueda ni se publica la cabecera; el frontend sigue intacto.
+
+## [0.4.46] — 2026-12-06 — Eliminar bloques directamente desde las filas de cabecera (#3336)
+
+- Cada bloque de la composición incorpora un botón «×» para retirarlo directamente sin abrir el inspector.
+- Se solicita confirmación, se actualizan composición y vista previa del borrador y se conserva la opción de eliminación desde «Editar bloque».
+- Los cambios solo se guardan al pulsar «Guardar borrador de cabecera». Sin cambios en la cabecera pública ni Producción.
+
+## [0.4.45] — 2026-12-06 — Segunda fila y separador opcional en el editor de cabecera (#3336)
+
+- Se permite activar una segunda fila bajo la primera, con una a cuatro columnas y anchos independientes; de forma predeterminada la segunda fila ocupa todo el ancho para ubicar el menú.
+- Los bloques existentes pueden moverse entre filas y columnas mediante arrastre o selectores. Al desactivar la segunda fila, sus bloques se trasladan a la primera con confirmación.
+- Se incorpora un separador horizontal opcional entre las dos filas, con color configurable y vista previa.
+- Los borradores anteriores siguen en la primera fila sin cambios, y los ajustes se guardan por mercado y dispositivo con validación de color y dimensiones.
+- Solo afecta al editor de borradores; no altera las cabeceras públicas ni Producción.
+
+## [0.4.44] — 2026-12-06 — Movimiento entre columnas y logotipos en cabecera (#3336)
+
+- Se permite arrastrar bloques entre columnas o cambiar de columna desde el inspector, conservando el orden, la configuración y los bloques existentes.
+- Se corrige la selección de imágenes con la biblioteca de medios y se recupera la vista previa de logotipos e imágenes mediante sus identificadores de adjunto tras guardar y recargar.
+- La imagen predeterminada del logotipo toma la identidad visual de WordPress si está definida. Los controles no modifican el frontend público; continúan siendo borradores.
+- Sin cambios en los motores de búsqueda, en el pie ni en PRODUCCIÓN.
+
+## [0.4.43] — 2026-12-06 — Editor de cabeceras por bloques en pestaña independiente (#3336)
+
+- Nueva pestaña administrativa «Cabecera», independiente del compositor FRONT y del editor PHP existente.
+- Editor de borradores por mercado y dispositivo con 1–4 columnas ajustables, bloques de logotipo, título, descripción, menú, buscador, imagen, enlace, botón, carrito, cuenta y espaciador.
+- Se incorporan seis paletas coordinadas, inspector por bloque, selección de imágenes con la biblioteca de medios, ordenación y vista previa sin ejecución de HTML de usuarios.
+- Configuración aislada en `tct_header_drafts_v1`, con capacidades de administrador, nonce, validación de esquema, saneamiento y `autoload=false`.
+- **No se modifica el frontend ni se activan automáticamente las cabeceras guardadas.** La publicación requerirá una etapa separada de renderizado y regresión visual.
+- Prueba de esquema en `tests/header-editor-smoke.php`. Issue #3336.
+
+## [0.4.42] — 2026-12-06 — Facetas laterales compartidas para búsqueda y Dependiente (#3333)
+
+- Se añaden filtros accesibles y adaptables en la búsqueda de productos por marca, etiquetas, atributos y rango de precios.
+- El componente compartido obtiene datos mediante APIs nativas de WooCommerce, no almacena estado ni altera consultas, inventario o precios.
+- Los filtros afectan a los productos cargados en la página, indicado expresamente al comprador; no se presentan como filtros globales de todos los resultados paginados.
+- Dependiente puede reutilizar la interfaz sin dependencia obligatoria entre módulos. Se mantiene la comparación existente.
+
+## [0.4.41] — 2026-12-06 — Inicialización del comparador compartido tras resultados REST (#3319)
+
+- Se expone `window.dhtInitCategoryCompare()` para permitir que otros consumidores inicialicen el comparador existente después de insertar resultados dinámicos.
+- Se conserva sin cambios el comportamiento de comparación en categorías y buscador tradicional, la selección y la tabla de atributos canónicos.
+- No hay dependencia de Dependiente ni alteración de plantillas comerciales o datos del catálogo.
+
+## [0.4.40] — 2026-12-05 — Restaurar Amazon Afiliados en Templates y Dependiente (#3286)
+
+- Prioriza el Partner Tag de la conexión moderna de Amazon antes de funciones/opciones heredadas, manteniendo compatibilidad con tiendas no migradas.
+- El nuevo parámetro opcional `affiliate_only` renderiza búsquedas afiliadas por categoría sin llamadas OAuth ni permiso Creators API.
+- Regresión CLI: precedencia del Partner Tag moderno, enlace etiquetado, falta de identificador y generación de tarjetas de búsqueda con la API no disponible. Sin cambios en el catálogo, credenciales, Suppliers ni maquetación.
+
+## [0.4.39] — 2026-12-03 — Traducciones completas del manual (#3239)
+
+- Incorpora las 70 claves restantes de los manuales de usuario, técnico y diagnóstico (350 entradas ES/EN/FR/DE/NL). Conserva las 328 claves anteriores y cuatro plurales, recompila los cinco MO y amplía la regresión POT/PO/MO. 398 claves por idioma, sin entradas vacías. Sin cambios en rutas, diseño, plantillas públicas, configuración ni datos.
+
+## [0.4.38] — 2026-12-03 — Traducciones de los manuales (#3216)
+
+- 39 cadenas nuevas por idioma (195 traducciones ES/EN/FR/DE/NL): índices, encabezados, etiquetas de tablas, instrucciones breves y síntomas del diagnóstico. Conserva las 289 claves anteriores y sus plurales; recompila los cinco MO y amplía la regresión. Quedan pendientes los párrafos extensos. Sin cambios de rutas, diseños, plantillas públicas ni datos.
+
+## [0.4.37] — 2026-12-03 — Traducciones administrativas (#3198)
+
+- 88 nuevas cadenas por idioma (440 traducciones en ES/EN/FR/DE/NL): chequeo de código, Autocheck, cabeceras y errores. Se conservan las 201 cadenas anteriores y las formas plurales; se recompilan cinco MO y se amplía la regresión. Sin cambios de rutas, diseños, plantillas públicas ni datos. Manuales extensos pendientes.
+
+## [0.4.36] — 2026-11-30 — Manual and traceability (#3151)
+
+- Document the contextual discovery modules introduced in 0.4.35 in the integrated user and technical manuals, including market scope, limits, maintenance and verification. Complete historic entries for 0.4.34 and 0.4.35 and link PR #3109 / issue #3151. Documentation only; no routing, catalog or template changes.
+
+## [0.4.35] — 2026-11-29 — Enlazado interno contextual (#3151, PR #3109)
+
+- Clúster: especializaciones de hubs primarios; hub primario: familias hermanas y categorías de sus especializaciones; hub secundario: especializaciones hermanas.
+- Categoría: navegación a páginas temáticas que la enlazan explícitamente; producto: otras categorías de la misma familia WooCommerce, sin repetir categorías asignadas ni ancestros.
+- Bloques HTML compartidos en móvil y escritorio; máximo seis enlaces por bloque, consultas acotadas, sin imágenes, procesos, escrituras de catálogo ni nuevos requisitos. Pilotos internacionales no afectados. Mantener migas de pan, canonicals y JSON-LD existentes.
+- Validar en STAGING antes de producción; los datos incompletos omiten los bloques.
+
+## [0.4.34] — 2026-11-27 — Transparencia de ofertas (#2998)
+
+- Aviso legal informativo plegado en la franja pública de campañas, móvil y escritorio, para tiendas con país base España. Sin cambios en precios ni cálculos; no certifica la comprobación histórica.
+
 ## [0.4.33] — 2026-11-13 — Code Check equiparado a Core 0.4.82 (#2626)
 
 - Code Check equiparado a Core 0.4.82: reglas autónomas PHP/WordPress/seguridad, clasificación por gravedad, detalles de archivos y recomendaciones, resumen y JSON; sin modificar el Autotest funcional. Issue #2626.
@@ -261,3 +467,4 @@
 - Se incluyen pruebas de validación de composiciones e invariantes del FRONT original.
 
 > Este fichero documenta únicamente cambios verificables desde la versión 0.4.1. No reconstruye ni atribuye versiones históricas sin evidencia.
+

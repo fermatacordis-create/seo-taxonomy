@@ -16,7 +16,15 @@ function absint( $v ) { return abs( (int) $v ); }
 function sanitize_key( $v ) { return strtolower( preg_replace( '/[^a-z0-9_-]/i', '', (string) $v ) ); }
 function sanitize_title( $v ) { return strtolower( str_replace( ' ', '-', (string) $v ) ); }
 function is_wp_error( $v ) { return false; }
-function apply_filters( $name, $value ) { return 'taxocommerce_auditor_enable_deep_product_signals' === $name ? ! empty( $GLOBALS['tc_deep_product_signals'] ) : $value; }
+function apply_filters( $name, $value, ...$args ) {
+    if ( 'taxocommerce_auditor_enable_deep_product_signals' === $name ) {
+        return ! empty( $GLOBALS['tc_deep_product_signals'] );
+    }
+    foreach ( $GLOBALS['tca_filters'][ $name ] ?? array() as $callback ) {
+        $value = call_user_func( $callback, $value, ...$args );
+    }
+    return $value;
+}
 function taxonomy_exists( $name ) { return in_array( $name, array( 'tc_semantic_tag', 'tc_tipo', 'product_cat', 'product_tag' ), true ); }
 function get_post_meta( $id, $key, $single = true ) {
     if ( '_taxocommerce_core_seo_role' === $key ) {
@@ -180,6 +188,9 @@ verify( strlen( Rules::template_signature(
 ) ) > 10, 'Template fingerprint' );
 
 $product = Rules::inspect( 'products', get_post( 4 ) );
+$combined_inspection = Rules::inspect_for_enrichment( null, 4 );
+verify( 'auditor' === $combined_inspection['provider'] && 'per_product' === $combined_inspection['scope'] && $product['findings'] === $combined_inspection['findings'] && $product['quality'] === $combined_inspection['quality'], 'Optional enrichment uses the same Auditor rules' );
+verify( null === Rules::inspect_for_enrichment( null, 9 ), 'Combined service cannot inspect a non-product as a product' );
 $codes = array_column( $product['findings'], 'code' );
 verify( in_array( 'product_missing_excerpt', $codes, true ), 'Missing product excerpt' );
 verify( ! in_array( 'product_without_category', $codes, true ), 'No false missing category' );
@@ -276,6 +287,10 @@ verify( empty( array_intersect( array( 'faq_invalid_owner_type', 'faq_orphan_own
 
 $must_check = Priority::decorate( array( 'code' => 'product_attribute_title_conflict', 'severity' => 'high', 'entity_type' => 'product', 'entity_id' => 4 ) );
 verify( $must_check['priority'] === 'P1' && $must_check['requires_source_check'] && ! $must_check['ready_now'], 'P1 requires evidence and review' );
+$local = Priority::decorate( array( 'code'=>'product_linguistic_relations_missing', 'severity'=>'low', 'entity_type'=>'product', 'entity_id'=>4, 'local_enrichment'=>array( 'provider'=>'vocabulary','state'=>'local_available','action'=>'relations','proposals'=>array( array( 'kind'=>'verb','term'=>'taladrar' ) ) ) ) );
+verify( 'LOCAL_ACTION_AVAILABLE' === $local['status'] && $local['ready_now'] && 'ENRIQUECIMIENTO_LOCAL' === $local['action_class'], 'Local proposal is actionable without authorizing edits' );
+$unknown = Priority::decorate( array( 'code'=>'product_linguistic_coverage_unknown','severity'=>'info','entity_type'=>'product','entity_id'=>4,'local_enrichment'=>array( 'provider'=>'vocabulary','state'=>'needs_evidence' ) ) );
+verify( 'NEEDS_ADDITIONAL_EVIDENCE' === $unknown['status'] && ! $unknown['ready_now'], 'Unknown vocabulary remains pending evidence' );
 $enrich = Priority::decorate( array( 'code' => 'product_missing_excerpt', 'severity' => 'medium', 'entity_type' => 'product', 'entity_id' => 4 ) );
 verify( $enrich['priority'] === 'P2', 'P2 enrichment' );
 

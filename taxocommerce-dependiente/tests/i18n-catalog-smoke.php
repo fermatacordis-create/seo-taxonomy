@@ -101,8 +101,39 @@ function tcd_i18n_parse_mo( $path ) {
 }
 
 $pot = tcd_i18n_parse_po( $root . '/languages/taxocommerce-dependiente.pot' );
-if ( 369 !== count( $pot ) ) {
-	tcd_i18n_fail( 'Unexpected POT size: ' . count( $pot ) );
+// New administrative messages may be added while translations are maintained.
+// The tests below still require every POT key in every PO and compiled MO.
+if ( count( $pot ) < 527 ) {
+	tcd_i18n_fail( 'Unexpectedly incomplete POT size: ' . count( $pot ) );
+}
+$required_check_ids = array(
+    'El aprendizaje y el mantenimiento continuo pueden consumir bastante CPU y memoria, especialmente en catálogos grandes. En alojamientos compartidos, usa prioridad 1 o 2 y evita ejecutar otros trabajos intensivos al mismo tiempo. La autorregulación local no garantiza respetar el límite global del alojamiento.',
+    'Code Check', 'Errors to fix', 'Recommended action:',
+    'No tienes permisos para ejecutar Autocheck.',
+    'Sin permisos para descargar el autocheck.',
+    'Ejecuta el autocheck antes de descargar el JSON.',
+    'No se pudo generar el informe JSON.',
+    'No tienes permisos para abrir Autocheck.',
+    'Descargar resultados (JSON)',
+    'Autocheck',
+    'Ejecutar Autocheck completo',
+    'Fecha de ejecución:',
+    'Start / resume continuous training M12',
+    'Stop M12 training',
+    'Download M12 audit (JSON)',
+    'M12 learning diagnostics',
+    'Download editor review (CSV)',
+    'Download technical incidents (JSON)',
+    'Completed with pending corrections',
+    'Source groups completed', 'Changes detected', 'Last saved progress',
+    'Next eligible batch', 'While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron.',
+    'Next scheduled execution', 'No scheduled execution recorded',
+    'Scheduled execution overdue', 'Detailed diagnostics are refreshed when the page is reloaded.',
+);
+foreach ( $required_check_ids as $id ) {
+    if ( ! array_key_exists( $id, $pot ) ) {
+        tcd_i18n_fail( 'Missing administrative check key: ' . $id );
+    }
 }
 $examples = array(
 	'es_ES' => 'Guardar prioridad',
@@ -154,6 +185,13 @@ if ( count( $required_admin_ids ) < 170 ) {
 	tcd_i18n_fail( 'Administration source inventory unexpectedly incomplete.' );
 }
 
+$required_manual_labels = array(
+	'es_ES' => array( 'Contenido', 'Responsabilidad', 'Versión cargada:', '10. Seguridad, permisos y privacidad' ),
+	'en_US' => array( 'Content', 'Responsibility', 'Loaded version:', '10. Security, permissions and privacy' ),
+	'fr_FR' => array( 'Contenu', 'Responsabilité', 'Version chargée :', '10. Sécurité, autorisations et confidentialité' ),
+	'de_DE' => array( 'Inhalt', 'Verantwortungsbereich', 'Geladene Version:', '10. Sicherheit, Berechtigungen und Datenschutz' ),
+	'nl_NL' => array( 'Inhoud', 'Verantwoordelijkheid', 'Geladen versie:', '10. Beveiliging, machtigingen en privacy' ),
+);
 foreach ( $examples as $locale => $expected_label ) {
 	$base = $root . '/languages/taxocommerce-dependiente-' . $locale;
 	$po   = tcd_i18n_parse_po( $base . '.po' );
@@ -167,9 +205,10 @@ foreach ( $examples as $locale => $expected_label ) {
 	}
 	$translated = array();
 	foreach ( $po as $id => $value ) {
-		if ( '' === $id || '' !== $value ) {
-			$translated[$id] = $value;
+		if ( '' === $value ) {
+			tcd_i18n_fail( 'Empty gettext entry in ' . $locale . ': ' . $id );
 		}
+		$translated[$id] = $value;
 	}
 	if ( $translated !== $mo ) {
 		ksort( $translated, SORT_STRING );
@@ -178,12 +217,22 @@ foreach ( $examples as $locale => $expected_label ) {
 			tcd_i18n_fail( 'PO/MO mismatch: ' . $locale );
 		}
 	}
-	if ( ! isset( $mo['Guardar prioridad'] ) || $expected_label !== $mo['Guardar prioridad'] || count( $translated ) < 220 ) {
+	if ( ! isset( $mo['Guardar prioridad'] ) || $expected_label !== $mo['Guardar prioridad'] || count( $translated ) !== count( $pot ) ) {
 		tcd_i18n_fail( 'Admin label missing or insufficient coverage: ' . $locale );
 	}
 	if ( ( $mo['7. Utilizar el buscador en la tienda'] ?? '' ) !== $required_user_guide[ $locale ] ) {
         tcd_i18n_fail( 'Search guide translation missing: ' . $locale );
     }
+	foreach ( array( 'Contenido', 'Responsabilidad', 'Versión cargada:', '10. Seguridad, permisos y privacidad' ) as $index => $manual_id ) {
+		if ( ( $mo[ $manual_id ] ?? '' ) !== $required_manual_labels[ $locale ][ $index ] ) {
+			tcd_i18n_fail( 'Manual label missing or incorrect: ' . $locale . ': ' . $manual_id );
+		}
+	}
+	foreach ( array_keys( $pot ) as $message_id ) {
+		if ( ! isset( $mo[ $message_id ] ) || '' === $mo[ $message_id ] ) {
+			tcd_i18n_fail( 'Missing compiled gettext entry in ' . $locale . ': ' . $message_id );
+		}
+	}
 	foreach ( array_keys( $required_admin_ids ) as $admin_id ) {
 		if ( ! isset( $po[ $admin_id ] ) || '' === $po[ $admin_id ] || ! isset( $mo[ $admin_id ] ) || $mo[ $admin_id ] !== $po[ $admin_id ] ) {
 			tcd_i18n_fail( 'Missing or mismatched administration message in ' . $locale . ': ' . $admin_id );

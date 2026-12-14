@@ -13,8 +13,8 @@ final class TCT_Unified_Manager {
     public static function sections() {
         return array(
             'composer' => array(
-                'label' => 'Diseñar plantilla por módulos',
-                'help'  => 'Compositor FRONT: nombre, mercado, móvil y ordenador; las composiciones se guardan como borradores.',
+                'label' => 'Compositor FRONT',
+                'help'  => 'FRONT · Enrutamiento',
             ),
             'editor' => array(
                 'label' => 'Biblioteca y archivos PHP',
@@ -31,9 +31,14 @@ final class TCT_Unified_Manager {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only design selection, no state change.
         $design_id = isset( $_GET['tct_design'] ) && is_string( $_GET['tct_design'] )
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter parameter; writes use separate nonce-protected handlers.
-            ? sanitize_text_field( wp_unslash( $_GET['tct_design'] ) ) : '';
+            ? sanitize_text_field( wp_unslash( $_GET['tct_design'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only sanitized navigation, no state changes.
         if ( '' !== $design_id ) {
-            TCT_Designs::render( $design_id );
+            $body_design = TaxoCommerce_Templates_Body_Editor::selected_design();
+            if ($body_design) {
+                TCT_Header_Editor::render('body', $body_design);
+            } else {
+                TCT_Designs::render( $design_id );
+            }
             return;
         }
         $sections = self::sections();
@@ -52,7 +57,7 @@ final class TCT_Unified_Manager {
             }
         }
         echo '<div class="wrap tct-unified-manager">';
-        echo '<p class="description">Diseña una composición FRONT o trabaja con sus archivos PHP. Para decidir qué rol o petición utiliza cada plantilla, utiliza <a href="' . esc_url( TCT_Request_Admin::admin_url( 'routing' ) ) . '">Enrutamiento</a>.</p>';
+        echo '<p class="description">Selecciona una plantilla del catálogo de Enrutamiento o trabaja con sus archivos PHP. Para decidir qué rol o petición utiliza cada plantilla, utiliza <a href="' . esc_url( TCT_Request_Admin::admin_url( 'routing' ) ) . '">Enrutamiento</a>.</p>';
 
         if ( '' !== $front_file ) {
             echo '<div class="tct-manager-current">';
@@ -78,6 +83,7 @@ final class TCT_Unified_Manager {
             echo '<div class="tct-manager-section-content">';
             switch ( $key ) {
                 case 'composer':
+                    echo '<p><a class="button button-primary" href="' . esc_url( TCT_Request_Admin::admin_url( 'routing' ) ) . '">' . esc_html__( 'Enrutamiento', 'taxocommerce-templates' ) . '</a></p>';
                     TCT_Front_Composer::render( true );
                     break;
                 case 'editor':

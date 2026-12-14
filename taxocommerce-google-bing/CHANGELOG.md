@@ -1,3 +1,197 @@
+## [1.1.110] — 2026-12-11 — Second cleanup 2/5 (#3495)
+
+- Second cleanup 2/5 (#3495): remove nine unused legacy report functions and private Trends helpers (333 definition lines), including the exclusive market-report helper chain. Stop loading the former market module and retain an inert file to overwrite installed historical copies through selective delivery. Keep all current report builders and stored JSON, active Trends RSS/explore, connections and stable legacy provider aliases. Verify the family source references, current Insights AJAX/JSON contracts and Trends rendering/parser. No external requests, scheduling, credentials, data or business-rule changes.
+- Resolve the official Plugin Check placeholder-count warning by binding the same 27 consent-ledger values explicitly in the existing atomic three-row insert; retain duplicate protection and all consent semantics. Run the ledger regression in selective CI.
+
+## [1.1.109] — 2026-12-08 — Consentimiento no bloqueante (#3409)
+
+- Cierre inmediato al aceptar, rechazar o guardar preferencias. Decisión pendiente propia durante 24 horas, sin permisos opcionales hasta verificar evidencia. Timeout AJAX de 6 segundos y hasta tres intentos por página (2/8 segundos de espera), reanudación al navegar, sin alertas ni recarga inicial.
+- Migración no destructiva del registro: identificador aleatorio por decisión, índice único por finalidad, inserción agrupada y verificación de las tres filas; reintentos idempotentes, sin modificar pruebas anteriores. Se conserva la cookie confirmada de 180 días y la revisión legal vigente.
+- GA4 y Clarity canónicos pueden comenzar en la misma página tras confirmación; GTM, etiquetas personalizadas y eventos PHP de ecommerce mantienen el ciclo de navegación existente. Retirada de seguimiento ya ejecutado: bloqueo inmediato de las integraciones conocidas y recarga de seguridad sin esperar al servidor. Mejora de contraste y tamaño móvil. Nuevas regresiones PHP/JS; requiere validación SQL real y prueba móvil antes de PRO.
+
+## [1.1.108] — 2026-12-03 — Completar catálogos y manuales (#3053)
+
+- Completa las 212 entradas PO vacías e incorpora 54 claves administrativas y de manual por idioma (270 entradas adicionales). Total: 482 entradas resueltas; 895 claves por idioma ES/EN/FR/DE/NL, sin entradas vacías. Conserva los valores anteriores, recompila los cinco MO y amplía la regresión. Sin cambios en lógica, conexiones, configuración ni datos. La revisión de otros archivos PHP y JavaScript se mantiene pendiente.
+
+## [1.1.107] — 2026-12-03 — Traducciones administrativas (#3053)
+
+- 21 cadenas previamente vacías por idioma (105 traducciones ES/EN/FR/DE/NL): diagnósticos, conexiones, competencia, tendencias e instrucciones de informes. Conserva los valores anteriores, recompila los cinco MO y amplía la regresión administrativa. Quedan 44/42/42/42/42 entradas vacías de 841 claves por idioma; las cadenas ausentes del POT se revisarán por separado. Sin cambios en informes, conexiones, configuración ni datos.
+
+## [1.1.106] — 2026-12-01 — Navigation and outbound clicks (#3158)
+
+- Add an on-demand GA4 report with host-scoped outbound domains, source and destination paths, previous-period comparison, internal referrals and page interaction. Preserve unavailable/partial states; reuse saved evidence only without new consolidation queries.
+
+## [1.1.105] — 2026-11-30 — Manual and traceability (#3152, #3153)
+
+- Document individual Indicators calendar history, saved ChatGPT JSON and compatible historical windows in the integrated user and technical manuals and README. Clarify dates, comparison bases, unknown values, coverage and tests. Link issues #3152, #3153 and evaluation #3155 to PRs #3133 and #3138. Documentation only; no report calculation, provider request or schema changes.
+
+## [1.1.104] — 2026-11-30 — Historical block evaluation (#3153, PR #3138)
+
+- Reuse existing complete calendar weeks and months in Indicators for chronological comparisons against each prior block and the historical mean, with coverage and monthly per-day normalization. ChatGPT Search uses only exact 28-day saved same-connection windows. Missing data remains unavailable; no additional provider requests or storage. Integrate PR #3138 without replacing specialist context consolidation in 1.1.103.
+
+## [1.1.103] — 2026-11-30 — Specialist context consolidation (#3134)
+
+- Executive Indicators can reuse recent structured observations from Suppliers, Trends, Catalog and Competition without regenerating the specialist reports. Validate site identity, report schema, source scope, exact dates, coverage and observation age; a report older than 15 minutes or without the new context identity is ineligible. Merchant evidence additionally checks account/configuration and provider observation date. Rolling context never substitutes calendar totals. Keep general whole-report reuse disabled.
+- Suppliers preserve unknown counts, measured zeros and linked-row semantics; Trends uses the existing bounded unfiltered projection instead of commercial scoring and catalog enrichment. When compatible evidence is absent, only bounded local supplier/Trends collectors run. Catalog and Merchant stay unavailable as context until a compatible report is generated separately. Existing external positions adapter, internal searches, historical exports, legacy functions and explicit refresh paths remain unchanged.
+- Add source provenance and independent observation windows to the executive JSON/presentation, label partial data, and distinguish Merchant visibility from organic positions, stored stock from live inventory and discovery from measured growth. No new API, tables or background jobs. Offline tests exercise reuse, rejection, coverage, dates, source identity and no report regeneration. Real site performance and authenticated validation remain pending.
+
+## [1.1.102] — 2026-11-30 — ChatGPT Search saved JSON export (#3152, PR #3133)
+
+- Add a protected JSON download to ChatGPT Search for the existing saved GA4 referral report. Export exact saved comparison periods and download timestamp, attribution, current/previous metrics and bounded landing pages; omit connection signatures and URL parameters. Unavailable organic and ecommerce attribution metrics stay null. No new API calls or storage writes on export. Extend the offline ChatGPT regression.
+
+## [1.1.101] — 2026-11-30 — Isolated GA4 ecommerce event contract (#3092)
+
+- Verify actual PHP ecommerce event construction and emitted JavaScript in an offline fixture with a local intercepted gtag receiver. Route events only to the configured GA4 measurement ID; capture hidden single-rate and multiple-package shipping fields in classic checkout. Preserve consent/admin gating and distinguish session-scoped duplicate prevention from actual delivery. No live orders, payment, network calls or commercial analytics in the fixture. Checkout Blocks, real browser and Google receipt remain unverified. Issue #3092, refs #3070.
+- Integrate PR #3094 on top of 1.1.100 without replacing the already released 1.1.93–1.1.100 report changes.
+
+## [1.1.100] — 2026-11-30 — Consolidation and compatible GA4 evidence reuse (#3119)
+
+- Summary uses the existing evidence-only GSC collector and descriptive aggregates; no unused Google opportunity engine, intent or opportunity rankings. Retain the established renderer, normalized query counts, distribution, visibility, movement, historical trends, GA4, Bing, internal search and catalog structure.
+- Share validated summary/event GA4 responses only for identical unfiltered request arguments, current connection identity and closed property-timezone windows, with 15-minute observation expiry. Reject malformed, thresholded or truncated evidence; no credentials in exports. Scope executive breakdown caches by connection, type and exact dates, retaining explicitly bounded rankings. Calendar Indicators reuse the already-read GSC candidate within the same build; no persisted GSC snapshot is treated as current or calendar-compatible by requested length alone.
+- Preserve calendar and historical JSON schemas, existing refresh paths, legacy functions and zero vs unavailable semantics; add collection provenance. Tests cover repeat calls, connection/period changes, expiry, partial and malformed data, one GSC read per window and summary isolation. No new tables, API calls on cache hits, or background jobs. General cross-report reuse and measured site performance remain pending.
+
+## [1.1.99] — 2026-11-29 — Structured source and quality diagnostics (#3114)
+
+- Add `sources_data` and per-source period metadata. Use saved connection-scoped captures, local Search Console coverage, a bounded Trends sample, optional table probes and the previously saved competition report. No full GA4/Bing/opportunity report generation, inventory/search-log scans or editorial self-tests in the new specialist source route. Preserve historical functions, exports, settings and Autotest.
+- Share capture metadata with `data_quality`; distinguish capture success, freshness, unknown coverage, invalid/future dates and historical windows. Check saved manual reports against the current connection and period. Preserve measured zeros and reject unavailable or limited GA4 attribution. Keep bounded Action Scheduler and WooCommerce checks; no new API, tables, refreshes or automatic reuse.
+- Regression fixtures cover evidence dates, local source probes, partial GSC coverage, no remote calls, specialist routing and report contract.
+
+## [1.1.98] — 2026-11-29 — Structured supplier inventory evidence (#3110)
+
+- Share a read-only optional supplier inventory collector between the individual report and the legacy snapshot adapter. Combine three global counts into one SQL aggregate; retain bounded detail, existing warnings and legacy export keys. No provider refresh, schema installation or inventory writes.
+- Add `suppliers_data` and a snapshot period contract. Missing source, failed/partial reads and measured zero are distinct. Linked IDs are not verified published products; stock is the recorded indication, and maximum import/sync timestamps do not prove complete feed execution. Interpret valid DATETIME values using WordPress local timezone; disclose unresolved, invalid and future timestamps, sample limits and heuristic warning thresholds.
+- Keep historic report downloads, settings and other consumers. Add collector, optional source, error, date, sample and legacy regression fixtures. No new API, tables or background jobs.
+
+## [1.1.97] — 2026-11-29 — Consolidate Competition evidence (#3106)
+
+- Reuse the existing local Merchant snapshot for Best Sellers and visibility categories; select requested sources before processing. Share the bounded Trends market projection and query-only GSC acceleration without commercial ranking or catalog enrichment. No full Bing/GA4 report requests merely to show status: use connection-scoped stored capture evidence with its own period and freshness assessment.
+- Keep the existing competition schema, settings, snapshot/history and explicit authenticated refresh endpoints. New evidence metadata records actual source windows, selection, incomplete and cached states. Preserve the legacy opportunities list as neutral evidence records; older reports retain historical presentation. Partial visibility cannot imply complete evidence; unresolved selected category IDs do not silently broaden scope. No new tables, APIs or background work.
+- Extend regression fixtures for source selection, read counts, shared projections, partial/cached data, scope and period identity. Automatic cross-report reuse stays disabled pending compatibility validation.
+
+## [1.1.96] — 2026-11-29 — Independent Trends evidence (#3101)
+
+- Export `trends_data` from a bounded local read of stored market signals, preserving provider, seed, geography, observation/import dates, original timeframe and distinct metric units. Autocomplete is discovery only, breakout qualitative and relative interest requires a valid anchor. Do not merge heterogeneous provider evidence or attribute the requested GSC period to Trends. No refresh, installation or remote request in the report reader.
+- Own-search acceleration uses equivalent complete property windows and observed positive previous impressions; reads only queries and totals, without page scans, scoring, catalog enrichment or directive building. Preserve legacy selectors and routes by default. Missing previous positions remain null; neither external nor own signals are commercial instructions.
+- Common structured contract, shared renderer and regression fixtures for independent sources, bounds, unavailable sources and observed values. Retain histories and complete export. No new tables, API or background work.
+
+## [1.1.95] — 2026-11-29 — Structured Catalog demand evidence (#3098)
+
+- Replace the individual Catalog report's mismatched legacy guidance adapter with a structured evidence snapshot. Reuse the existing local query/URL sample once per period for category and unmapped-query aggregation; keep the legacy demand UI, scoring functions, public signatures/default behavior and exports available.
+- Evidence mode skips hardware-specific query scoring, commercial decisions, priority and inferred trends; groups bounded unmapped queries by lexical similarity, with optional category candidates explicitly heuristic. Record actual sample thresholds, limits, property identity, coverage, missing observations, local URL mapping, and distinct current published product counts in category branches. Parent/child totals overlap; samples do not measure total market demand, stock or missing assortment.
+- Add catalog_data under the common JSON contract, render the same snapshot, and keep reuse disabled pending compatibility checks. No new remote calls, SQL statements, storage tables or background work. Use existing property coverage reads and avoid unused legacy diagnostics/scoring. Regression fixtures cover source failure, empty and zero values, mapping, one sample read per period, neutral display and historical paths.
+
+## [1.1.94] — 2026-11-29 — Structured Search Console evidence (#3090)
+
+- Search Console uses the existing local collector in evidence-only mode, without computing commercial opportunities, whole-sample intent, unused historical trend series or health reads. Preserve legacy collector, dispatcher and complete report contracts.
+- Export `search_console_data` under the common contract: exact property fingerprint, actual windows and property coverage, measured totals/comparisons, bounded samples, position distributions, movement of matched observed queries and heuristic page groupings. Never infer real query births/losses from missing sample rows. Keep normalized query identity and page path classification limitations explicit.
+- Display the same structured result; preserve HTML/text downloads and stored histories. No new provider calls, SQL tables or background jobs. Reuse remains blocked pending full compatibility checks. Extend regressions for scope, zero, incomplete coverage, mismatched windows and observed movement.
+
+## [1.1.93] — 2026-11-29 — Specialized Structure evidence (#3088)
+
+- Scope the shared collector to WooCommerce categories and optional published structural pages, without scanning unrelated posts or products in the specialist entity collector. Share URL evidence, historical coverage, query samples and presentation with Content.
+- Export `structure_data` (140 entities, 70 displayed), category parent/child and product counts, optional Vocabulary/relations, and bounded heuristic architecture findings (80/60). Optional category metadata is not a required field. Preserve the legacy architecture checks and consumers without presenting execution orders or attributed market demand as measured URL traffic.
+- Register the new snapshot under the common JSON contract; preserve historic downloads and complete export. Automatic reuse remains blocked. No new provider calls or tables. Extend regression fixtures for scope, optional data and architecture findings.
+
+## [1.1.92] — 2026-11-29 — Administrative guidance and diagnostics localization (#3053)
+
+- Complete 37 administrator-facing gettext keys in ES/EN/FR/DE/NL (185 entries since 1.1.88): catalog demand, OAuth authorization, recovery instructions, technical manuals, Search Console synchronization and diagnostic messages, and Trends radar guidance. Preserve all previous translations and concurrent report improvements (#3075, #3077, #3080, #3084). Rebuild PO/MO and extend catalog regression. Coverage: 776/841 es_ES and 778/841 in each of en_US, fr_FR, de_DE and nl_NL; hardcoded UI is not included in this metric.
+
+## [1.1.91] — 2026-11-29 — Unified report execution and evidence contract (#3084)
+
+- Use the eleven-report registry as the source of builder, renderer, dependencies, evidence field, period kind and architectural layer. Seven presentation-only reports call their existing renderer directly; four structured reports build once and render the same snapshot. Preserve the historical public registry/dispatcher and existing routes, storage keys, permissions and downloads.
+- Add versioned `report_contract` metadata to newly generated individual and calendar reports, referencing existing payloads, requested and known effective periods, source states/coverage and blocking automatic reuse until identity and freshness are verified. Preserve current JSON schemas, old snapshots and complete export.
+- Competition renders the computed snapshot, preserves its dedicated history/manual path and distinguishes the effective 28/90-day horizon from the requested horizon. No new external calls, SQL tables or source processing.
+- Extend execution and compatibility regressions for direct rendering, missing callbacks and evidence metadata.
+
+## [1.1.90] — 2026-11-29 — Shared metric comparison semantics (#3080)
+
+- Centralize finite numeric observations and comparisons in the existing data quality component. Preserve measured zeros, distinguish absent/not-observed/incomplete/stale/failed evidence, retain absolute changes for a zero baseline without an undefined percentage, and require comparable periods/sources. No automatic claim of a new entity from missing data.
+- Summary and Search Console render unavailable GSC metrics and comparisons explicitly, preserve inverse position colors, and avoid fictitious visibility, ranking and movement statements. Content uses the shared contract and exports additive `impressions_comparison` evidence; Indicators preserves its JSON shape while using the same arithmetic and not defaulting absent prior impression values to zero.
+- Add isolated regression coverage of the shared contract, display, zero/missing baselines, partial/unequal coverage, stale/failed/not-observed status and position/CTR without impressions. No new queries, tables, provider calls, or stored history migrations. Calendar report periods and legacy download contracts remain unchanged.
+
+## [1.1.89] — 2026-11-29 — Analysis report dependency isolation (#3077)
+
+- The eleven Insights report definitions, screen and historical snapshot reader no longer depend on the legacy lazy registry. Native Content, Competition, Data Quality and Indicators can execute without the generic historical dispatcher. Only the seven legacy reports require their own dispatcher/render callback.
+- Validate the requested report and its callable dependencies before execution: unknown report returns HTTP 400; missing callback returns a specific HTTP 503. Preserve existing capabilities, nonce, periods, stored report keys and schema, complete export, legacy APIs, historical data and source connections.
+- Add offline regression cases for the native routes without either legacy function, legacy routes with missing dependencies, missing native builder, saved snapshots, malformed report identifiers, and clean error responses. No new SQL, API calls, tables or background processing.
+
+## [1.1.88] — 2026-11-29 — Provider reporting and diagnostic localization (#3053)
+
+- Complete 30 additional administrator-facing gettext keys in ES/EN/FR/DE/NL (150 entries) for Trends charts and manual searches, Merchant benchmarks, Search Console coverage and partial-data warnings, and the market-opportunity radar. Preserve all previous translations, provider requests, calculations and data. Rebuild the five MO catalogs and extend catalog regression tests. Coverage: 739/841 es_ES, 741/841 in each of en_US, fr_FR, de_DE and nl_NL.
+## [1.1.88] — 2026-11-29 — Content evidence report (#3075)
+
+- El informe individual Contenido presenta mediciones y señales editoriales, no prioridades estratégicas, tareas ni estados de ejecución. El JSON conserva HTML/texto compatibles y añade `content_data` con hasta 120 entidades, fechas, cobertura, histórico observado, consultas de la URL y límites; pantalla hasta 60. Una fila ausente no equivale a cero.
+- Lecturas locales de páginas GSC e indicadores de literatura sin rankings globales, análisis de categorías ni similitud prescriptiva. Selección por impresiones, URL local exacta y base de permalink configurable; Vocabulary opcional. Se conservan los consumidores heredados y la exportación completa.
+- Pruebas de medidas ausentes, cobertura incompleta, coincidencia de URL, consultas observadas y renderizado sin acciones.
+
+## [1.1.87] — 2026-11-29 — Technical manual localization (#3053)
+
+- Complete 20 additional technical manual gettext keys in ES/EN/FR/DE/NL (100 entries), covering connections, credentials, security, data storage, report snapshots, permissions and troubleshooting. Preserve previous translations and code behavior; regenerate the five MO catalogs and extend the catalog regression. Coverage: 709/841 es_ES, 711/841 in each of en_US, fr_FR, de_DE and nl_NL.
+
+## [1.1.86] — 2026-11-29 — Localize manual navigation and report names (#3053)
+
+- Make the 23 user/technical manual index labels and 11 report names translatable through gettext, keeping their anchor IDs, order and read-only rendering unchanged. Add 24 keys and fill the existing Google Trends label in five locales (125 entries), preserve previous translations and rebuild PO/MO/POT. Coverage: 689/841 es_ES, 691/841 in each of en_US, fr_FR, de_DE and nl_NL. Extend offline rendering and catalog regressions. Older pre/post Auto Test instructions remain unchanged pending separate accuracy review.
+
+## [1.1.85] — 2026-11-29 — User guide localization (#3053)
+
+- Complete 24 additional user-guide gettext keys in ES/EN/FR/DE/NL (120 entries): connection setup, metric interpretation, date ranges, downloads and JSON exports. Preserve all previous translations, stored data and behavior; rebuild the five MO catalogs and extend the i18n smoke test. Catalog coverage: 664/817 in es_ES and 666/817 in each of en_US, fr_FR, de_DE and nl_NL.
+
+## [1.1.84] — 2026-11-29 — Administrative reporting and connection guidance (#3053)
+
+- Complete 48 additional gettext keys in ES/EN/FR/DE/NL (240 entries), covering Analyst report descriptions, evidence and conversion notices, provider connection guidance and the self-check legend. Preserve existing translations, report calculations, stored data and configuration. Rebuild and verify the five PO/MO pairs and extend the i18n regression. The current catalog covers 640/817 keys in es_ES and 642/817 in each of the other four locales.
+
+## [1.1.83] — 2026-11-29 — Evidencia editorial y prioridad real (#3045)
+
+- Contenido y Estructura solo comparan filas GSC observadas de dos periodos completos equivalentes. La ausencia de fila histórica no genera un cero ni crecimiento ficticio. Desde una base cero medida se conserva el delta, pero no un porcentaje inventado.
+- El perfil de demanda y estrategia deja de bonificar posiciones no medidas. Se conserva la prioridad editorial y las señales actuales; las comparaciones no disponibles no añaden bonificaciones ni penalizaciones históricas.
+- El indicador `comparison_available` y los null se propagan al perfil estratégico, evidencias y nuevas líneas base; el histórico y las funciones existentes permanecen intactos. Sin consultas adicionales ni nuevos procesos, tablas, pestañas o modificaciones de contenido.
+## [1.1.83] — 2026-11-29 — Manual navigation translations (#3053)
+
+- Complete 412 previously empty gettext entries across five locales, including the plugin header description, manual navigation, section titles, table labels, configuration and troubleshooting descriptions. Retain all existing translations and technical identifiers. Rebuild and validate the five independent MO catalogs and extend the i18n regression. Each catalog now covers 592 (es_ES) or 594 (en_US, fr_FR, de_DE, nl_NL) of 817 extracted keys. No report, configuration, data or functional changes.
+
+## [1.1.82] — 2026-11-29 — Installation-independent Analysis (#3034)
+
+- Read current user-configured Connections for Bing, Search Console and GA4; reuse connection-matched individual reports; remove fixed store identity, market and competitor defaults. Preserve the merged report-consistency and trend-evidence improvements. Issue #3034.
+
+## [1.1.81] — 2026-11-29 — Tendencias y aceleraciones con evidencia comparable (#3041)
+
+- Las aceleraciones GSC requieren dos periodos completos equivalentes y una consulta con impresiones anteriores realmente observadas y positivas. Una consulta ausente en el histórico limitado no se interpreta como un cero ni genera crecimiento artificial; mantiene sus oportunidades actuales. No se otorga bonificación de posición anterior en el shortlist GSC si faltan periodos comparables.
+- Google Trends y aceleraciones ordenan y limitan las señales antes de enriquecer el catálogo. Tendencias reutiliza las mismas listas para construir sus directrices (límites existentes), con un aviso cuando GSC no es evaluable. Google Trends sigue funcionando independientemente.
+- Sin nuevas llamadas externas, tablas, cron, pestañas, ni modificación de contenido. Regresión determinista de comparabilidad, muestra anterior, límites de enriquecimiento y reutilización de listas.
+
+## [1.1.80] — 2026-11-29 — Reutilización de bloques y coherencia del JSON (#3039)
+
+- Resumen y Search Console reutilizan los datos de su propia petición para calcular evolución; se evita repetir la recopilación de consultas, páginas y oportunidades. El bloque de metadatos consulta solo las fechas y la comprobación GSC no se repite en fragmentos que no la exportan.
+- El informe completo calcula una sola vez las 40 tareas y utiliza ese mismo resultado en `estrategia` y `hacia_donde_vamos`. Se conservan ambas claves, el JSON v9, los límites y el control de velocidad. Los trabajos iniciados antes de actualizar mantienen su orden original.
+- El limpiador JSON conserva valores null reales (no disponibles) sin levantar su límite de profundidad ni incluir campos eliminados por seguridad. Cero, ausencia y falta de medición ya no se confunden por la serialización.
+- Pruebas de ejecución de los dos formatos de trabajos, plan idéntico, recuento de consultas, orden y validez JSON. Sin nuevas tablas, API, procesos, cachés persistentes, pestañas ni cambios en Auditor o producción.
+
+## [1.1.79] — 2026-11-29 — Calidad de datos ligera y acciones coherentes (#3036)
+
+- Reutiliza las seis respuestas GA4 existentes para registrar evidencia de la ventana actual; valida columnas, fechas y cobertura de filas, mantiene caché de 15 minutos y no sobrescribe la captura con periodos históricos. Conserva métricas independientes y no sustituye purchase por ecommercePurchases. Registra la zona horaria y las sesiones identificables de ChatGPT sin inferir compras.
+- Bing sin conexión o sin registros devuelve valores no disponibles, no ceros artificiales. La evidencia de Bing se conserva de forma acotada.
+- Los informes Resumen y Search Console conservan los valores observados y omiten variaciones/movimientos si no hay dos ventanas completas de totales de propiedad; el JSON incluye comparison_quality y null en los movimientos no evaluables.
+- Corrige la normalización de códigos de acción y exige verbo, objeto, destino y responsable; las acciones de investigación, espera o vigilancia no se declaran ejecutables. Mantiene identidad de tareas y su histórico.
+- Sin nuevas llamadas API, tablas, procesos, pestañas ni dependencias. Reutiliza la comprobación local de pedidos pagados ya existente (máximo 500). Añade regresiones sobre captura real simulada, caché, periodos parciales y contrato de acción. No modifica Auditor, contenidos ni producción.
+
+## [1.1.78] — 2026-11-25 — ChatGPT Search referral reporting (#2969)
+
+- Add a standalone ChatGPT Search tab to Insights with GA4-attributed sessions, users, engaged sessions, pageviews and landing pages, plus comparison across two closed 28-day periods. Refresh is manual, permission/nonce protected, and saved locally with autoload disabled; opening the tab makes no remote request.
+- Identify the source as GA4 session attribution and explicitly report organic ChatGPT impressions, recommendations, prompts, clicks and CTR as unavailable. Do not conflate ChatGPT Ads or product feeds with Search analytics.
+- Reuse the existing GA4 service; no ChatGPT credentials, new dependency, Analysis changes or production deployment. Add standalone regression for filtering, sanitization and offline rendering.
+
+## [1.1.77] — 2026-11-25 — Trends and market radar translations (#2783)
+
+- Localize 251 previously empty translation entries covering Google Trends, market radar, administrative permissions and report interface labels across es_ES, en_US, fr_FR, de_DE and nl_NL. Retain existing nonempty translations, rebuild five compiled MO catalogs, extend the locale smoke test and preserve all reporting behavior and data. No production deployment.
+
+## [1.1.76] — 2026-11-24 — Demand and catalog reporting translations (#2783)
+
+- Localize 60 previously untranslated demand, catalog coverage and market opportunity report interface strings in es_ES, en_US, fr_FR, de_DE and nl_NL. Rebuild and verify all five compiled MO catalogs; extend the existing translation regression. Preserve gettext keys, existing translations, generated content, analytics and business data. No production deployment.
+
+## [1.1.75] — 2026-11-24 — Search Console administration translations (#2783)
+
+- Localize 65 previously untranslated Search Console administration strings in es_ES, en_US, fr_FR, de_DE and nl_NL: permissions, OAuth setup, property selection, synchronization, reporting filters and data lab controls. Rebuild all five compiled MO catalogs and verify representative translations. Preserve existing gettext keys, existing translations, report calculations, connections, credentials and data. No production deployment.
+
 ## [1.1.74] — 2026-11-21 — Preflight and automatic GSC freshness before complete Analysis (#2909)
 
 - Before generating the complete report, verify the last SQL date against the finalized day and latest saved snapshot for the selected property. Automatically run the EXISTING authenticated GSC day-by-day synchronization only when SQL data are outdated; reuse its property verification, resume behavior, error handling and built-in writes.

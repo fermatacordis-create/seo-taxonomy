@@ -1,0 +1,16 @@
+= 0.1.4 (2026-12-08) =
+* Remove unnecessary gettext and deferred translation callbacks from technical Core registration; retain admin translations and plugin functions. Issue #3433. Private admin labels are not translated on the storefront.
+
+= 0.1.3 (2026-12-08) =
+* Fix extra family menu entries: show only Snippets under Core, move manuals and Autocheck into in-plugin tabs, preserve native WordPress post administration and old URLs. Issue #3423.
+
+= 0.1.2 (2026-12-08) =
+* Move Snippets admin, manuals and Autocheck into the TaxoCommerce Core family menu when available; retain independent menu and access when Core is absent. Optional family dashboard registration. Issue #3413.
+
+= 0.1.1 (2026-12-08) =
+* Add custom shortcode identifiers, validation and collision warnings. Registered shortcode composition, recursion checks and original ID shortcode remain supported. Issue #3401.
+
+= 0.1.0 (2026-12-07) =
+* Release independent TaxoCommerce Snippets with safe-HTML CRUD, active/draft controls, native trash, WordPress timestamps and shortcode reuse.
+* Add manuals, code/functional checklists, admin Autocheck and standalone regression.
+* Use WordPress permission/nonce checks and wp_kses_post; no arbitrary PHP execution. Issue #3396.

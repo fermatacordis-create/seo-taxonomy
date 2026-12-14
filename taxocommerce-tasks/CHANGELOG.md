@@ -1,3 +1,18 @@
+## [0.1.21] — 2026-12-11 — Second cleanup 5/5 (#3501)
+
+- Second cleanup 5/5 (#3501): Remove unused translation-output helper; retain the translation API, tasks, categories and administration. Verify removed identifiers and run existing functional regressions.
+
+## [0.1.20] — 2026-11-29 — Traducciones administrativas y del chequeo de código (#3100)
+
+- Incorpora 82 claves gettext en ES/EN/FR/DE/NL (410 entradas); conserva las 132 anteriores. POT, PO y MO contienen 214 claves de interfaz por idioma.
+- Traduce avisos, validaciones, recomendaciones técnicas, cabecera y resumen visual del Autocheck. Los identificadores, informes JSON y datos de tareas no cambian.
+- Refuerza la prueba de correspondencia PO/MO. Sin cambios en Lite, Core ni otros plugins.
+
+## [0.1.19] — 2026-11-23 — Aislamiento de la cabecera Pro frente a Lite (#2942)
+
+- La cabecera y el estilo de Tasks Pro se muestran solo en la página administrativa exacta `taxocommerce-tasks`; no se activan en `taxocommerce-tasks-lite`.
+- Prueba de regresión sobre el detector de página. Sin alterar tareas, tablas, categorías, menús, traducciones ni código Lite.
+
 ## [0.1.18] — 2026-11-13 — Code Check equiparado a Core 0.4.82 (#2626)
 
 - Code Check equiparado a Core 0.4.82: reglas autónomas PHP/WordPress/seguridad, clasificación por gravedad, detalles de archivos y recomendaciones, resumen y JSON; sin modificar el Autotest funcional. Issue #2626.
