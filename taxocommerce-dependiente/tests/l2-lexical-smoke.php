@@ -46,6 +46,9 @@ class L2_Product{
     function get_catalog_visibility(){return $this->visibility;}
 }
 function wc_get_product($id){return $GLOBALS['products'][$id]??false;}
+function wc_get_product_id_by_sku($sku){foreach($GLOBALS['products'] as $p)if($p->id!==($GLOBALS['omit_id']??0)&&0===strcasecmp($p->sku,$sku))return $p->id;return 0;}
+function get_post_type($id){return 'product';}
+function get_post_field($field,$id){return 'post_password'===$field&&$id===($GLOBALS['protected_id']??0)?'protected':'';}
 function get_the_terms($id,$taxonomy){return array_values(array_filter(wc_get_product($id)->terms,static function($t)use($taxonomy){return $t->taxonomy===$taxonomy;}));}
 function wp_get_object_terms($id,$taxonomy,$args=array()){
     $out=array();
@@ -69,16 +72,19 @@ function get_terms($args){
  * every product unconditionally. Structured queries separately model WP APIs.
  */
 function get_posts($args){
+    if (!empty($GLOBALS['forbid_search'])) throw new RuntimeException('L2 inventory audit must not search');
     $out=array();
     foreach($GLOBALS['products'] as $p){
         if($p->id===($GLOBALS['omit_id']??0))continue;
         if(isset($args['s'])){
             $haystack=l2_plain($p->title.' '.$p->excerpt.' '.$p->description);
             foreach(preg_split('/\s+/',l2_plain($args['s']),-1,PREG_SPLIT_NO_EMPTY) as $word)if(false===strpos($haystack,$word))continue 2;
-        }elseif(isset($args['tax_query'])){
+        }
+        if(isset($args['tax_query'])){
             if(!array_intersect(array_column($p->terms,'term_taxonomy_id'),$args['tax_query'][0]['terms']))continue;
-        }elseif(isset($args['meta_query'])){
-            $found=false;
+        }
+        if(isset($args['meta_query'])){
+            $matches=array();
             foreach($args['meta_query'] as $rule){
                 if(!is_array($rule))continue;
                 $haystack=$p->sku;
@@ -86,9 +92,9 @@ function get_posts($args){
                     $haystack='';
                     foreach($p->attributes as $a)$haystack.=' '.$a->get_name().' '.implode(' ',$a->get_options());
                 }
-                if(false!==strpos(l2_plain($haystack),l2_plain($rule['value'])))$found=true;
+                $matches[]=false!==strpos(l2_plain($haystack),l2_plain($rule['value']));
             }
-            if(!$found)continue;
+            if(!$matches||('AND'===($args['meta_query']['relation']??'AND')?in_array(false,$matches,true):!in_array(true,$matches,true)))continue;
         }
         $out[]=new WP_Post($p->id,$p->title);
     }
@@ -134,6 +140,16 @@ try{
         8=>new L2_Product(8,'Taladro oculto 18V','Motor','Voltaje 18V','HIDDEN'),
     );
     $GLOBALS['products'][8]->visibility='hidden';
+    // Crowded source and taxonomy pools reproduce the reported failure modes.
+    for($i=100;$i<165;$i++){
+        $GLOBALS['products'][$i]=new L2_Product($i,'VEVOR accesorio genérico','Repuesto','Descripción genérica','vevor-us-p_'.str_pad((string)$i,12,'0',STR_PAD_LEFT),array(),array(new WP_Term(80,'product_cat','Carros posicionadores de vehículos')));
+    }
+    $GLOBALS['products'][145427]=new L2_Product(145427,'VEVOR bomba manual','Bomba','Motor','vevor-us-p_010546827122');
+    $GLOBALS['products'][11072]=new L2_Product(11072,'Gato Eléctrico para Remolque','Control remoto','Elevación de remolque','GATO-1',array(),array(new WP_Term(80,'product_cat','Carros posicionadores de vehículos')));
+    $GLOBALS['products'][56944]=new L2_Product(56944,'Cubierta solar 6,1 m','Piscina','Protección solar','CUB-61');
+    $GLOBALS['products'][81055]=new L2_Product(81055,'Aoyue C005A','Soldadura','Estación','56');
+    $GLOBALS['products'][999]=new L2_Product(999,'Gato privado','Control','Motor','PRIVATE-999');
+    $GLOBALS['protected_id']=999;
     $GLOBALS['wpdb']=new L2_DB();
     $fields=TaxoCommerce_Dependiente_Lexical::fields(wc_get_product(139379));
     $snapshot=TaxoCommerce_Dependiente_Lexical::snapshot($fields);
@@ -149,18 +165,32 @@ try{
     check_l2(TaxoCommerce_Dependiente_Lexical::field_matches('18 V','tags',$hits[6]),'Native taxonomy label is evidence');
     check_l2(TaxoCommerce_Dependiente_Lexical::field_matches('18 V','excerpt',$hits[7]),'Native excerpt is evidence');
     check_l2(isset(TaxoCommerce_Dependiente_Lexical::search('DCD996M1-SKU')[139379]),'Native SKU recovery');
+    check_l2(145427===array_key_first(TaxoCommerce_Dependiente_Lexical::search('vevor-us-p_010546827122')),'Exact punctuated SKU outranks crowded prefix');
+    check_l2(145427===array_key_first(TaxoCommerce_Dependiente_Lexical::search('vevor us p 010546827122')),'Old normalized SKU probe recovered without using target ID');
+    check_l2(81055===array_key_first(TaxoCommerce_Dependiente_Lexical::search('56')),'Short numeric SKU exact identity');
+    $mixed=TaxoCommerce_Dependiente_Lexical::search('gato electrico posicionadores');
+    check_l2(isset($mixed[11072])&&TaxoCommerce_Dependiente_Lexical::field_matches('posicionadores','categories',$mixed[11072]),'Native text AND category recovers target beyond crowded taxonomy pool');
+    check_l2(isset(TaxoCommerce_Dependiente_Lexical::search('cubierta solar 6.1m')[56944]),'Decimal comma and spaced unit candidates');
+    check_l2(!isset(TaxoCommerce_Dependiente_Lexical::search('PRIVATE-999')[999]),'Exact SKU cannot expose a password-protected product');
+    $legacy_sku=$snapshot;$legacy_sku['probes']['sku']['query']=TaxoCommerce_Dependiente_Lexical::normalize($fields['sku']);
+    check_l2(TaxoCommerce_Dependiente_Lexical::digest($legacy_sku)===TaxoCommerce_Dependiente_Lexical::digest($snapshot),'Changing query strategy does not invalidate source fingerprint');
     $facts=array('lexical'=>$snapshot);
     $item=array('source_id'=>139379,'source_type'=>'product','title'=>$fields['title'],'facts'=>$facts);
     $row=array('source_id'=>139379,'source_type'=>'product','title'=>$fields['title'],'context_json'=>wp_json_encode($facts));
     $stage='modern:L2:S77';
     check_l2('l2_receipt_missing'===private_l2('evaluate_row',2,$row,$stage)['exam_status'],'Title/native catalogue alone cannot pass acquisition exam');
     private_l2('stage_l2_lexical',$item,$stage);
+    $GLOBALS['forbid_search']=true;
     $case=private_l2('evaluate_row',2,$row,$stage);
-    check_l2($case['top8']&&count($case['probes'])>=2,'Actual acquired receipt and independent searches pass L2');
+    check_l2($case['acquisition_passed']&&$case['top8']&&!$case['top1']&&!$case['top3']&&0===$case['rank']&&''===$case['query'],'Actual acquired receipt passes L2 without search or rank');
+    check_l2('inventory_integrity'===$case['quality_metric']&&'verified'===$case['field_checks']['description']&&'empty'===$case['field_checks']['attributes'],'Present fields verified and empty attributes reported separately');
+    $without_probes=TaxoCommerce_Dependiente_Lexical::snapshot($fields,false);
+    check_l2(empty($without_probes['probes'])&&TaxoCommerce_Dependiente_Lexical::digest($without_probes)===TaxoCommerce_Dependiente_Lexical::digest($snapshot),'New acquisition creates no questions, old receipts still valid');
     $report=array();$record=new ReflectionMethod('TaxoCommerce_Dependiente_Intelligence','record_l9_exam_metrics');$record->setAccessible(true);$record->invokeArgs(null,array(&$report,$case));
-    check_l2(1===$report['l2_fields']['description']['recovered'],'Report measured description recovery');
+    check_l2(1===$report['l2_fields']['description']['verified']&&1===$report['l2_fields']['attributes']['empty']&&1===$report['acquisition_passed'],'Report measured verified and empty fields separately');
     $GLOBALS['omit_id']=139379;
-    check_l2('l2_text_missing'===private_l2('evaluate_row',2,$row,$stage)['exam_status'],'A frozen receipt does not pass when textual retrieval fails');
+    check_l2('passed'===private_l2('evaluate_row',2,$row,$stage)['exam_status'],'An acquisition audit does not require the product to rank in a query');
+    unset($GLOBALS['forbid_search']);
     unset($GLOBALS['omit_id']);
     foreach($GLOBALS['wpdb']->rows as &$receipt)$receipt['active']=1;
     unset($receipt);
@@ -169,15 +199,21 @@ try{
     check_l2($writes===$GLOBALS['wpdb']->writes,'No duplicate identical approved receipt');
     $GLOBALS['products'][139379]->description.=' Modificado.';
     check_l2('l2_source_changed'===private_l2('evaluate_row',2,$row,$stage)['exam_status'],'Changed live source is not falsely marked a retrieval failure');
+    $changed=private_l2('evaluate_row',2,$row,$stage);
+    check_l2(!$changed['evaluable']&&'changed'===$changed['field_checks']['description'],'Changed field explicitly reported, not silently counted as acquired');
     $GLOBALS['products'][139379]->description=$body;
     $legacy=$row;$legacy['context_json']='{}';
     check_l2(!private_l2('evaluate_row',2,$legacy,$stage)['evaluable'],'Old title-only exam requires fresh L2');
     check_l2(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(2,array('quality_engine_revision'=>'l4-l9-technical-v1')),'Only old L2 report invalidated');
-    check_l2(!TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(4,array('quality_engine_revision'=>'l4-l9-technical-v1')),'L4 report preserved');
+    check_l2(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(4,array('quality_engine_revision'=>'l4-l9-technical-v1')),'Previous L4 report requires canonical attribute retraining');
+    check_l2(!TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(4,array('quality_engine_revision'=>'l4-canonical-evidence-v2')),'Current L4 report preserved');
+    check_l2(!TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(9,array('quality_engine_revision'=>'l4-l9-technical-v1')),'L9 report preserved');
+    check_l2(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(2,array('quality_engine_revision'=>'l2-native-text-v1')),'Previous L2 exam is stale; source receipt still valid');
+    check_l2(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(2,array('quality_engine_revision'=>'l2-native-retrieval-v2')),'Old rank exam cannot validate new acquisition');
     $result=TaxoCommerce_Dependiente_Intelligence::search_products('taladro',8,'',array(),'taladro 18 V');
     $ids=array_column($result,'id');
     check_l2(in_array(139379,$ids,true)&&!in_array(2,$ids,true)&&!in_array(5,$ids,true),'Raw query retained and technical gate preserved in public ranking');
     $dewalt=array_values(array_filter($result,static function($r){return 139379===$r['id'];}))[0];
     check_l2(in_array('l2_text',$dewalt['sources'],true)&&!empty($dewalt['lexical_evidence']['fields']['description']),'Public evidence identifies L2 description channel');
-    echo "PASS: L2 complete native field acquisition, compact receipts, independent retrieval probes, literal search, original query and L4/L9 constraints.\n";
+    echo "PASS: L2 complete native field acquisition, compact receipts, sampled acquisition without ranking, independent literal search, original query and L4/L9 constraints.\n";
 }catch(Throwable $e){fwrite(STDERR,'FAIL L2 lexical: '.$e->getMessage().PHP_EOL);exit(1);}

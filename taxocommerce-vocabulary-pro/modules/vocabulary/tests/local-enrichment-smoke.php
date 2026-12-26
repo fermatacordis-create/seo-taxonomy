@@ -62,6 +62,7 @@ require dirname( __DIR__ ) . '/includes/class-tcv-extractor.php';
 require dirname( __DIR__ ) . '/includes/class-tcv-classifier.php';
 require dirname( __DIR__ ) . '/includes/class-tcv-local-enrichment.php';
 require dirname( __DIR__ ) . '/includes/class-tcv-classifier-batch.php';
+require dirname( __DIR__, 2 ) . '/auditor/includes/class-export-store.php';
 
 function tcv_local_assert( $ok, $message ) {
     if ( ! $ok ) {
@@ -78,6 +79,7 @@ class TCV_Local_Test_DB {
     public $logs = array();
     public $relation_writes = 0;
     public $proposal_writes = 0;
+    public $numeric_writes = 0;
     public $apps = array();
     public $attributes = array( array( 'id'=>7, 'slug'=>'potencia', 'nombre'=>'Potencia', 'tipo'=>'numero', 'unidad_base'=>'W' ) );
     public $units = array( array( 'id'=>99,'atributo_id'=>5,'nombre'=>'Peso','unidad'=>' kg ','unidad_base'=>'kg','valor_numero'=>'1.5' ) );
@@ -132,10 +134,51 @@ class TCV_Local_Test_DB {
     }
     public function get_var( $q ) { return 0 === strpos( $q[0], 'SHOW TABLES LIKE' ) ? null : ( $this->logs[$q[1][1] . ':' . $q[1][2]] ?? null ); }
     public function update( $table, $data, $where, $formats = null, $where_formats = null ) {
+        if ( array_key_exists( 'valor_numero', $data ) ) {
+            foreach ( $this->units as &$unit ) {
+                if ( (int) $unit['id'] !== $where['id'] || (int) $unit['atributo_id'] !== $where['atributo_id'] ) {
+                    continue;
+                }
+                foreach ( array( 'valor_texto', 'valor_numero', 'valor_numero_max', 'termino_id', 'unidad', 'valor_original' ) as $field ) {
+                    if ( $unit[$field] !== $where[$field] ) {
+                        return 0;
+                    }
+                }
+                $unit = array_merge( $unit, $data );
+                ++$this->numeric_writes;
+                return 1;
+            }
+            return 0;
+        }
         $this->logs[$where['run_id'] . ':' . $where['product_id']] = $data['payload'];
         return 1;
     }
 }
+// Real product audit feedback: verify contextual guards and exact numeric
+// normalization without changing the classifier or inventing a specification.
+$drill_type = array( array( 'semantic_group' => 'tipo', 'label' => 'Taladro' ) );
+$size = array( 'attribute'=>'Talla', 'value'=>'M', 'source'=>'content' );
+$material = array( 'attribute'=>'Material', 'value'=>'Madera', 'source'=>'supplier' );
+$zero = array( 'attribute'=>'Par', 'value'=>'0', 'source'=>'supplier' );
+tcv_local_assert( 'size_unit_or_model_context' === TCV_Local_Enrichment::context_rejection( $size, 'Taladro percutor de 80 N·m', $drill_type ), 'torque unit is not clothing size' );
+tcv_local_assert( 'size_unit_or_model_context' === TCV_Local_Enrichment::context_rejection( $size, 'Taladro con Systainer SYS3 M 187', $drill_type ), 'model code is not clothing size' );
+tcv_local_assert( '' === TCV_Local_Enrichment::context_rejection( $size, 'Chaqueta talla M', array() ), 'legitimate clothing size retained' );
+tcv_local_assert( '' === TCV_Local_Enrichment::context_rejection( array_merge( $size, array( 'source'=>'native_named_attribute' ) ), 'Taladro de 80 N·m', $drill_type ), 'exact named evidence is not discarded' );
+tcv_local_assert( 'workpiece_not_manufacturing_material' === TCV_Local_Enrichment::context_rejection( $material, 'Taladro para aplicaciones de taladrado en madera y metal', $drill_type ), 'workpiece is not manufacturing material' );
+tcv_local_assert( '' === TCV_Local_Enrichment::context_rejection( $material, 'Banco fabricado en madera; para taladrar en madera', array() ), 'explicit manufacturing evidence retained' );
+tcv_local_assert( '' === TCV_Local_Enrichment::context_rejection( $material, 'Producto de madera', array() ), 'no blanket rejection of material' );
+tcv_local_assert( 'zero_standalone_drill_torque' === TCV_Local_Enrichment::context_rejection( $zero, 'Taladro', $drill_type ), 'zero drill torque is not a useful new scalar' );
+tcv_local_assert( '' === TCV_Local_Enrichment::context_rejection( array_merge( $zero, array( 'number_max'=>'80' ) ), 'Taladro', $drill_type ), 'zero lower bound of a range is retained' );
+tcv_local_assert( '' === TCV_Local_Enrichment::context_rejection( $zero, 'Instrumento', array() ), 'zero not globally invalid' );
+tcv_local_assert( array( 'number'=>'5.0', 'number_max'=>null ) === TCV_Local_Enrichment::numeric_text_value( '5,0 Ah', 'Ah', 'numero' ), 'battery capacity normalized without changing magnitude' );
+tcv_local_assert( array( 'number'=>'80', 'number_max'=>null ) === TCV_Local_Enrichment::numeric_text_value( '80 N·m', 'N·m', 'numero' ), 'torque unit preserved' );
+tcv_local_assert( array( 'number'=>'100', 'number_max'=>'277' ) === TCV_Local_Enrichment::numeric_text_value( '100–277 V', 'V', 'rango' ), 'complete voltage range preserved' );
+tcv_local_assert( array( 'number'=>'0', 'number_max'=>null ) === TCV_Local_Enrichment::numeric_text_value( '0 V', 'V', 'numero' ), 'zero not confused with absence' );
+foreach ( array( '2 x 5 Ah', '5 Ah + 18 V', '5 mAh', '1,000 Ah', '5-2 Ah', '5' ) as $bad ) {
+    tcv_local_assert( null === TCV_Local_Enrichment::numeric_text_value( $bad, 'Ah', 'numero' ), 'ambiguous text remains manual: ' . $bad );
+}
+tcv_local_assert( null === TCV_Local_Enrichment::numeric_text_value( '5 Ah', 'Ah', 'rango' ), 'mandatory range cannot become scalar' );
+
 $wpdb = new TCV_Local_Test_DB();
 $drill = array( 'id'=>12,'semantic_group'=>'tipo','label'=>'Taladro','slug'=>'taladro' );
 $wpdb->concepts = array( $drill );
@@ -171,14 +214,117 @@ $rel = $by_code['product_linguistic_relations_missing'];
 tcv_local_assert( 'local_available' === $rel['local_enrichment']['state'] && 'relations' === $rel['local_enrichment']['action'], 'typed actionable relation finding' );
 tcv_local_assert( false !== strpos( $rel['evidence'], 'Verbo: taladrar' ) && false !== strpos( $rel['evidence'], 'Sustantivo relacionado:' ), 'report explains the missing words and relation kinds' );
 $rel['task_id'] = 'tc-aud-0123456789abcdef0123';
+$approval_report = array( 'completed_gmt' => '2026-12-14 20:00:00', 'source_run_id' => 'fixture', 'processed' => 1, 'finding_count' => count( $findings ), 'findings_sample' => $findings );
+$entries = TCV_Local_Enrichment::approval_entries( $findings );
+$relation_entries = array_filter( $entries, static function ( $entry ) { return 'relations' === $entry['action']; } );
+$one_key = key( $relation_entries );
+$run = TCV_Local_Enrichment::approval_run( $approval_report );
+$selected = TCV_Local_Enrichment::approval_selection( $approval_report, $run, array( $one_key ) );
+tcv_local_assert( array( 138763 => array( 'relations' => array( $one_key => true ) ) ) === $selected, 'approval resolves the exact selected proposal, not the action group' );
+tcv_local_assert( ! TCV_Local_Enrichment::approval_selection( $approval_report, str_repeat( '0', 64 ), array( $one_key ) ) &&
+    ! TCV_Local_Enrichment::approval_selection( $approval_report, $run, array( str_repeat( '0', 64 ) ) ), 'unknown or stale approvals fail closed' );
+tcv_local_assert( TCV_Local_Enrichment::approval_matches( 138763, $selected[138763], $findings ) &&
+    ! TCV_Local_Enrichment::approval_matches( 7, $selected[138763], $findings ), 'exact approval only authorizes the displayed product' );
+$changed_report = $approval_report;
+$changed_report['findings_sample'] = array();
+tcv_local_assert( $run !== TCV_Local_Enrichment::approval_run( $changed_report ), 'approve-all fingerprint also binds the exact visible set' );
 ob_start();
-TCV_Local_Enrichment::render_plan_action( $rel, array() );
+TCV_Local_Enrichment::render_plan_action( $rel, $approval_report );
 $html = ob_get_clean();
-tcv_local_assert( false !== strpos( $html, 'name="local_search" value="138763"' ) && false !== strpos( $html, 'name="local_action" value="relations"' ) && false !== strpos( $html, 'name="local_rows" value="1"' ) && false !== strpos( $html, 'name="apply_safe" value="1"' ), 'row button executes only the selected product and action' );
+tcv_local_assert( false === strpos( $html, 'start_local_approved' ), 'row approval is no longer exposed' );
 ob_start();
-TCV_Local_Enrichment::render_plan_action( $by_code['product_local_attributes'], array() );
+TCV_Local_Enrichment::render_plan_action( $by_code['product_local_attributes'], $approval_report );
 $html = ob_get_clean();
-tcv_local_assert( false !== strpos( $html, 'name="local_action" value="attributes"' ) && false !== strpos( $html, 'name="apply_safe" value="1"' ), 'attributes button uses the conservative automatic policy' );
+tcv_local_assert( false === strpos( $html, 'local_approved' ) && 'manual_review' === $by_code['product_local_attributes']['local_enrichment']['state'] &&
+    false === $attrs[0]['approval_eligible'], 'text extraction without exact native evidence is review only' );
+ob_start();
+TCV_Local_Enrichment::render_local_approval( $approval_report );
+$html = ob_get_clean();
+$global_run = TCV_Local_Enrichment::approval_run( $approval_report, 'all' );
+tcv_local_assert( 1 === substr_count( $html, 'value="start_local_approved"' ) && false !== strpos( $html, $global_run ) &&
+    false !== strpos( $html, 'name="local_confirm"' ) && false !== strpos( $html, 'value="export_local_proposals"' ) &&
+    false === strpos( $html, 'name="local_approved[]"' ), 'one global approval and one exact proposal export' );
+$no_proposals = $approval_report;
+$no_proposals['findings_sample'] = array();
+$no_proposals['finding_count'] = 0;
+ob_start();
+TCV_Local_Enrichment::render_local_approval( $no_proposals, null, 'all', 0, 'https://example.test/blockers' );
+$empty_html = ob_get_clean();
+tcv_local_assert( 1 === substr_count( $empty_html, 'value="export_local_proposals"' ) && false === strpos( $empty_html, 'value="start_local_approved"' ) && false !== strpos( $empty_html, 'https://example.test/blockers' ), 'empty completed report still offers solutions and blockers JSON but no approval' );
+$global_report = $approval_report;
+$global_report['findings_sample'] = array();
+for ( $i = 1; $i <= 250; ++$i ) {
+    $row = $rel;
+    $row['entity_id'] = $i;
+    $global_report['findings_sample'][] = $row;
+    $manual = $by_code['product_local_attributes'];
+    $manual['entity_id'] = $i;
+    $global_report['findings_sample'][] = $manual;
+}
+$global_report['findings_sample'][] = $by_code['product_local_unit_normalization'];
+$global_report['finding_count'] = count( $global_report['findings_sample'] );
+$global_report['processed'] = 251;
+$global_entries = TCV_Local_Enrichment::approval_window( $global_report, 'all' )['entries'];
+$global_run = TCV_Local_Enrichment::approval_run( $global_report, 'all' );
+$global_selected = TCV_Local_Enrichment::approval_selection( $global_report, $global_run, array(), 'all', 0, true );
+tcv_local_assert( count( $global_entries ) > 200 && count( $global_selected ) === 251 && isset( $global_selected[250]['relations'], $global_selected[138763]['normalization'] ) &&
+    ! isset( $global_selected[250]['attributes'] ), 'global approval includes more than 200 candidates and multiple rules but excludes uncertain attributes' );
+tcv_local_assert( ! TCV_Local_Enrichment::approval_selection( $global_report, $global_run, array( key( $global_entries ) ), 'all', 0, false ) &&
+    ! TCV_Local_Enrichment::approval_selection( $global_report, $global_run, array(), 'all', 200, true ), 'global approval cannot select a fragment or offset' );
+$incomplete = $global_report;
+array_pop( $incomplete['findings_sample'] );
+tcv_local_assert( ! TCV_Local_Enrichment::approval_window( $incomplete, 'all' )['entries'] &&
+    ! TCV_Local_Enrichment::approval_selection( $incomplete, $global_run, array(), 'all', 0, true ), 'incomplete sample fails closed' );
+$changed_global = $global_report;
+$changed_global['source_run_id'] = 'another-run';
+tcv_local_assert( ! TCV_Local_Enrichment::approval_selection( $changed_global, $global_run, array(), 'all', 0, true ), 'stale report cannot authorize another run' );
+$group = 'product_linguistic_relations_missing';
+$group_window = TCV_Local_Enrichment::approval_window( $approval_report, $group );
+$group_run = TCV_Local_Enrichment::approval_run( $approval_report, $group );
+$group_selected = TCV_Local_Enrichment::approval_selection( $approval_report, $group_run, array(), $group, 0, true );
+tcv_local_assert( array('relations') === array_keys($group_selected[138763]) && count($group_window['entries']) === count($group_selected[138763]['relations']), 'approve-all only approves the selected actual rule group' );
+tcv_local_assert( ! TCV_Local_Enrichment::approval_selection($approval_report,$group_run,array(), 'product_local_unit_normalization',0,true), 'group and exact window are bound to approval fingerprint' );
+tcv_local_assert( ! TCV_Local_Enrichment::approval_selection($approval_report,$group_run,array(),$group,200,true), 'page cannot be changed after approval' );
+tcv_local_assert( TCV_Local_Enrichment::proposal_key(1,'attributes',array('value'=>1.0)) === TCV_Local_Enrichment::proposal_key(1,'attributes',array('value'=>1)), 'integral values remain identical across persisted JSON round trip' );
+$wpdb_saved = clone $wpdb;
+$GLOBALS['tcv_test_inspection'] = static function ( $id ) {
+    return array( 'provider'=>'auditor','quality'=>array('score'=>92),'findings'=>TCV_Local_Enrichment::audit_findings(array(),$id,'Taladro') );
+};
+$job = array( 'id'=>'approved-exact', 'workflow'=>'audit_improve', 'local_actions'=>array('relations','classification','attributes','normalization'), 'mode'=>'safe', 'approved_local'=>$selected );
+$one_result = TCV_Local_Enrichment::process(138763,$job);
+tcv_local_assert( 1 === $one_result['applied'] && 1 === $wpdb->relation_writes && 0 === $wpdb->proposal_writes && array('relations') === $one_result['actions'], 'only the one explicitly approved relation is applied and verified' );
+$job['id'] = 'approved-stale';
+$stale_result = TCV_Local_Enrichment::process(138763,$job);
+tcv_local_assert( 0 === $stale_result['applied'] && 1 === $wpdb->relation_writes && 'approved_proposal_changed_or_unavailable' === $stale_result['audit']['block_reason'], 'stale approval never applies another newly calculated candidate' );
+$wpdb = clone $wpdb_saved;
+$numeric_row = array( 'id'=>100,'atributo_id'=>10,'nombre'=>'Capacidad de batería','slug'=>'capacidad_bateria','tipo'=>'numero','multiple'=>'1',
+    'unidad'=>null,'unidad_base'=>'Ah','valor_numero'=>null,'valor_numero_max'=>null,'valor_texto'=>'5,0 Ah','valor_original'=>'5,0 Ah','termino_id'=>null,'term_label'=>null );
+$wpdb->units = array( $numeric_row );
+$numeric_findings = TCV_Local_Enrichment::audit_findings( array(), 138763, 'Taladro' );
+$numeric_groups = array_column( $numeric_findings, null, 'code' );
+$number_proposals = $numeric_groups['product_local_numeric_normalization']['local_enrichment']['proposals'] ?? array();
+tcv_local_assert( 1 === count( $number_proposals ) && true === $number_proposals[0]['approval_eligible'] &&
+    '5.0' === $number_proposals[0]['proposed_number'] && 0 === $wpdb->numeric_writes, 'real audit exposes exact numeric repair without writing' );
+$number_keys = TCV_Local_Enrichment::approval_entries( $numeric_findings );
+$number_keys = array_filter( $number_keys, static function ( $entry ) { return 'normalization' === $entry['action']; } );
+$number_key = key( $number_keys );
+$number_job = array( 'id'=>'numeric-approval', 'workflow'=>'audit_improve', 'local_actions'=>array('normalization'), 'mode'=>'safe',
+    'approved_local'=>array(138763=>array('normalization'=>array($number_key=>true))) );
+$number_job_legacy = array( 'id'=>'numeric-legacy', 'local_actions'=>array('normalization'), 'mode'=>'safe' );
+TCV_Local_Enrichment::process(138763,$number_job_legacy);
+tcv_local_assert( 0 === $wpdb->numeric_writes, 'legacy broad safe run does not write new numeric repair' );
+$number_result = TCV_Local_Enrichment::process(138763,$number_job);
+tcv_local_assert( ! is_wp_error( $number_result ) && 1 === $number_result['applied'] && 1 === $wpdb->numeric_writes &&
+    '5.0' === $wpdb->units[0]['valor_numero'] && null === $wpdb->units[0]['valor_texto'] &&
+    'Ah' === $wpdb->units[0]['unidad'] && '5,0 Ah' === $wpdb->units[0]['valor_original'], 'approved numeric repair preserves original evidence and writes exact magnitude' );
+$number_job['id'] = 'numeric-stale';
+$number_result = TCV_Local_Enrichment::process(138763,$number_job);
+tcv_local_assert( 0 === $number_result['applied'] && 1 === $wpdb->numeric_writes, 'numeric repair cannot be replayed against changed state' );
+$wpdb->units = array( $numeric_row, array_merge( $numeric_row, array( 'id'=>101,'valor_texto'=>null,'valor_numero'=>'5.000000','unidad'=>'Ah' ) ) );
+$duplicate = array_column( TCV_Local_Enrichment::audit_findings( array(), 138763, 'Taladro' ), null, 'code' );
+tcv_local_assert( ! isset( $duplicate['product_local_numeric_normalization'] ) && isset( $duplicate['product_local_unit_review'] ), 'duplicate normalized value remains review-only' );
+$wpdb = $wpdb_saved;
+unset( $GLOBALS['tcv_test_inspection'] );
 $preview = TCV_Classifier::analyze_product( 138763, array( 'labels', 'attributes' ), true, false );
 tcv_local_assert( ! is_wp_error( $preview ) && 0 === $wpdb->proposal_writes, 'classifier preview has no persistence' );
 $prepared = TCV_Classifier::analyze_product( 138763, array( 'labels', 'attributes' ), true, true );

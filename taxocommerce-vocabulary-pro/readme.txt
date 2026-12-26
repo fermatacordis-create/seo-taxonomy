@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.20
+Stable tag: 0.1.40
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,16 @@ Unified canonical product knowledge, content audit and local improvement.
 
 == Description ==
 
-Semantic review v5: select published products by category, local quality or the last historical v5 correctness rating. The AI checks whether supplied information is consistent and plausible, and whether it fits the identified product type. The two independent ratings range from 0 to 100, or null when not assessable. Exact evidence references identify up to five material anomalies. Homogeneity is compatibility with the product type, never frequency or similarity. Clear incorrect findings constrain correctness to at most 80 (high), 90 (medium) or 95 (low); doubtful findings do not trigger this rule. The ratings remain independent. No external verification, automatic correction or new family profiles. Download the complete request before spending. To use an external answer, fill response within manual_response_envelope and import that object. The current product, contract and evidence digest must match. Up to 20 private historical evaluations per product distinguish provider and manual origin. Earlier scores remain readable and are not compared as v5 scores.
+* Portable JSON export: prefilter all WooCommerce categories or one selected category and its descendants. Selected product/category assignments are filtered; canonical masters and native posts/pages remain global when included. Scope controls, batched progress, cancellation and MERGE/MIRROR import are unchanged. Issue #3731.
+
+
+* Product Auditor (#3695): one read-only Improve content launcher, full selected catalogue or one logical block with visible CPU budget and explicit cycle reset. Three complete JSON downloads for the same finished run (errors, exact local proposals, blockers); no per-rule reports on the product dashboard. Stream proposal evidence, preserve single explicit approval and all-pending AI model/import windows. Existing inference and scoring unchanged.
+
+* Products (#3659): simplify the audit form with one read-only Audit button, search/category, order and block size; infer scope from filters on the server. Keep optional local improvement, safe application, inventory export, cycles and past improvement reports in advanced controls. Show the real audit scope, severity and quality; preserve detailed KPIs, history and JSON views. Download full diagnostic with exact run, filters and reviewed IDs; native correction model and import reuse the existing guarded preview/approval path for up to 50 audited products without an AI selection or external request. Stale run links are rejected; older AI workflow remains available. No new classifier rules or automatic catalogue writes.
+
+Manual AI solutions (#3655): download a correction model for the same selected products, with complete original source, source and v5 audit digests, existing master identifiers and a fillable correction template. Upload only the solutions JSON, validate and preview selective add/replace/remove operations, then explicitly approve application. WooCommerce title/excerpt/description, existing category/tag associations and canonical attribute values (including ranges) and concepts are supported. No new master definitions, prices, stock, SKU, slug, automatic AI or diagnosis import required. Revalidate under the shared writer guard, use a per-product transaction and verify actual writes, preserve old/new changes in the existing enrichment log; stop on first failure and report progress. Keep existing diagnostic/API operations and history.
+
+Semantic review v5: select published products by category, local quality or the last historical v5 correctness rating. The AI checks whether supplied information is consistent and plausible, and whether it fits the identified product type. The two independent ratings range from 0 to 100, or null when not assessable. Exact evidence references identify up to five material anomalies. Homogeneity is compatibility with the product type, never frequency or similarity. Clear incorrect findings constrain correctness to at most 80 (high), 90 (medium) or 95 (low); doubtful findings do not trigger this rule. The ratings remain independent. No external verification, automatic correction or new family profiles. Download the complete outstanding selection (1–50 products) before spending, with one full v5 request per product. The individual preview and download remain available by product ID. To use an external answer, fill response within each manual_response_envelope and import the objects individually in selection order. The current product, contract and evidence digest must match. Up to 20 private historical evaluations per product distinguish provider and manual origin. Earlier scores remain readable and are not compared as v5 scores.
 
 Vocabulary Pro is a private integration candidate of TaxoCommerce Vocabulary
 0.3.31 and TaxoCommerce Auditor 0.3.34. The original plugins remain independent
@@ -52,6 +61,69 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.40 =
+* Classifier (#3752): one explicit authorization starts a persisted whole-run approval, continuing with WP-Cron and browser fallback. Five adjustable workload levels, adaptive CPU/time/memory limits, cooldown, bounded block recovery, run-bound approval progress and original user capability checks. Auditor's global local-proposal approval exposes the same speed selector.
+
+= 0.1.39 =
+* Classifier (#3749): explicit guarded resume of a cancelled or interrupted review using the same run and cursor; three bounded block retries with growing cooldown and reduced batches, separate block-error counts, and persistent low-rate browser recovery for transient transport errors. No automatic revival of cancelled jobs or changes to Auditor budgets.
+
+= 0.1.38 =
+* Product Auditor (#3741): expose the existing run-bound cancellation when the shared classifier or local improvement blocks the compact product launcher; display status and progress, preserve committed data and the previous audit report.
+
+= 0.1.37 =
+* Portable import: attribute CSV support and preview/application diagnostics. Issue #3738.
+
+= 0.1.36 =
+* Filter portable JSON product and category assignments by a selected WooCommerce category (including descendants); keep unrestricted exports and global master/content layers. Issue #3731.
+
+
+= 0.1.35 =
+* Classifier (#3726): discover reviewable concepts and structured technical fields independently of the canonical master; explicit approval creates missing definitions or controlled values, reuses compatible active records and preserves existing assignments. Source evidence, immutable report matching, and existing automatic Auditor restrictions remain intact.
+
+= 0.1.34 =
+* Classifier (#3719): expose a run-bound Stop control when an active audit/improvement blocks classification. Reuse cancellation, preserve committed progress and prevent stale worker snapshots from reviving a stopped run.
+
+= 0.1.33 =
+* Classifier (#3713): export the complete saved run with original labels and attributes, shared approval-policy eligibility and per-proposal exclusion reasons, plus persisted aggregate approval totals. Read-only bounded export; no changes to classification or approval decisions.
+
+= 0.1.32 =
+* Auditor (#3706): run-bound server-side stop, drain the active bounded batch, cancel further work, expose stopped status and a separate partial JSON without superseding the last complete report. Retain pause and adaptive CPU settings; stale browser polling cannot restart a stopped run.
+
+= 0.1.31 =
+* Product Auditor (#3695): one read-only Improve content launcher, full selected catalogue or one logical block with visible CPU budget and explicit cycle reset. Three complete JSON downloads for the same finished run (errors, exact local proposals, blockers); no per-rule reports on the product dashboard. Stream proposal evidence, preserve single explicit approval and all-pending AI model/import windows. Existing inference and scoring unchanged.
+
+= 0.1.30 =
+* Product Auditor (#3688): one global approval for every exact eligible local candidate in the current complete report, across all rules and beyond the previous 200-candidate window. One read-only proposal JSON export bound to the same fingerprint. No per-rule or row approval controls; retain diagnostic groups, pending external models, explicit confirmation, stale evidence and permissions checks, and existing per-product application/verification logs. Incomplete reports cannot authorize a subset. No changes to classifier or detection rules.
+
+
+= 0.1.29 =
+* Product Auditor (#3677): reject contextual false extractions (workpiece versus manufacturing material, size M versus torque unit/model code, standalone zero torque for identified drills) without changing the classifier. Expose existing suspect assignments for manual review, preserve valid unusual attributes/labels as informational, retain unresolved semantic gaps even with doubtful candidates. Exact base-unit numeric text normalization preserves original evidence and full ranges, checks conflicts/duplicates and requires the explicit approved candidate fingerprint; stale changes fail closed. No automatic AI or content changes.
+
+
+= 0.1.28 =
+* Dynamic audit groups (#3672): derive result blocks from actual saved rule codes and per-finding local/mixed/review/unavailable/informational disposition, accumulate complete counts during audits, and label legacy sample coverage. Stream exact group diagnostic and pending-only JSON; group-specific approval windows of up to 200 candidates bind report, group and offset to the existing writer guard. Pending-only external solution model contains current source snapshots, evidence and response template in windows of up to 50 products, with group/offset-bound preview and import. Preserve original audit during partial local approvals and expose applied/pending logs; stale changes fail closed. No new detection rules, automatic AI or writes without approval.
+
+= 0.1.27 =
+* Auditor approval (#3670): annotate individual local candidates using conservative existing evidence rules; separate review-only and unavailable evidence. Main Products report allows explicit selection of up to 200 displayed candidates or approval of that exact visible set. Bind selection to the persisted audit and each candidate fingerprint, enforce capability/nonce/confirmation, re-audit under the existing writer guard, and apply only unchanged approved candidates through the existing guarded worker with per-product logs and post-checks. Doubtful semantic candidates remain available for optional AI review; no automatic API calls or numerical conversion. Shared linguistic relations are explicitly identified; JSON retains all findings and sample coverage.
+
+= 0.1.26 =
+* Product audit (#3666): display processed products, findings, unavailable inspections, quality and severity, followed by proposals grouped by saved rule with exact whole-run counts and up to three independent evidence/recommendation examples. Preserve technical detail, full findings JSON and solution import; export the same proposal groups without re-auditing or writing data. Historical groups with unknown totals remain explicitly unknown.
+
+= 0.1.25 =
+* Portable JSON export (#3662): bounded cursor requests of up to 100 products, bulk semantic/attribute/tag reads, visible progress and cancellation, browser assembly with the existing schema v1 and SHA-256 section fingerprint. Detect missing/duplicate rows, failed requests and changed product counts or upper bound; no partial download. Keep CSV exports, all seven scopes and existing MERGE/MIRROR import unchanged. Live catalogue export is not a transactional snapshot; pause writers during backup. Regression fixtures cover 28,580 products.
+
+= 0.1.24 =
+* Products (#3659): simplify the audit form with one read-only Audit button, search/category, order and block size; infer scope from filters on the server. Keep optional local improvement, safe application, inventory export, cycles and past improvement reports in advanced controls. Show the real audit scope, severity and quality; preserve detailed KPIs, history and JSON views. Download full diagnostic with exact run, filters and reviewed IDs; native correction model and import reuse the existing guarded preview/approval path for up to 50 audited products without an AI selection or external request. Stale run links are rejected; older AI workflow remains available. No new classifier rules or automatic catalogue writes.
+
+= 0.1.23 =
+* Manual AI solutions (#3655): download a correction model for the same selected products, with complete original source, source and v5 audit digests, existing master identifiers and a fillable correction template. Upload only the solutions JSON, validate and preview selective add/replace/remove operations, then explicitly approve application. WooCommerce title/excerpt/description, existing category/tag associations and canonical attribute values (including ranges) and concepts are supported. No new master definitions, prices, stock, SKU, slug, automatic AI or diagnosis import required. Revalidate under the shared writer guard, use a per-product transaction and verify actual writes, preserve old/new changes in the existing enrichment log; stop on first failure and report progress. Keep existing diagnostic/API operations and history.
+
+= 0.1.22 =
+* Semantic AI manual export (#3652): download every outstanding product in the active selection (1–50) in one JSON, preserving the exact v5 individual requests and evidence digests. Display the block size and keep the individual preview/download identified by product ID. Reject a changed selection, inaccessible or unavailable product rather than silently exporting a partial block. No API calls, catalogue writes or cursor advancement. Individual response import, paid execution, histories and all audit reports remain unchanged.
+
+= 0.1.21 =
+* Unified product audit reports (#3648): the combined audit/improvement worker accumulates final per-product inspections from the existing durable log, with bounded report samples; use the verified post-change inspection, or the initial inspection only when no writes occurred. Publish the newest completed report for KPIs and all views while retaining the independent read-only report and history. Unavailable inspections are not clean results; distinguish informational findings and identify the run and its per-product scope (global duplicate checks remain exclusive to read-only audits). Full plan/findings JSON streams the same durable log, including completion status. Recover older completed runs up to 250 products without re-auditing. The plan can prefill up to 50 semantic candidates or the inspected block in existing v5 review, without calling AI or modifying products. No new tables, classifier rules or AI contract changes.
 
 = 0.1.19 =
 * Semantic review v5 consistency (#3607): clarify that homogeneity means semantic compatibility with the actual product type, not similarity or frequency; rare valid variants are not defects. For clear incorrect findings, reject contradictory correctness scores above 80 (high severity), 90 (medium) or 95 (low). The most restrictive ceiling applies, without forcing a homogeneity penalty or treating doubtful findings as proven errors. Keep v5 response fields, null ratings, earlier histories, manual/API validation, fingerprints and all existing local classification and audit features. No automatic product writes or new tables. Tests cover boundary scores, uncertainty, unusual valid variants and rejection on both response paths. Fresh exports are required after the prompt changes.
@@ -126,3 +198,4 @@ With TaxoCommerce AI installed and explicitly authorized, administrators may pre
 = Free simulation (0.1.5) =
 
 On Vocabulary Pro > Semantic review with AI, prepare a small published-product selection, then choose Simulate review to see the JSON, four concrete questions, input size, approximate token usage, budget headroom and the precise budget reservation used by the AI integration. Simulation does not require the API key or authorization and never calls the provider. Sending is a separate manual action that requires explicit authorization. Paid evaluation is blocked for products without enough declared identifying information. Responses are limited to three material findings and short, evidence-based corrective recommendations. There is no automatic data write.
+

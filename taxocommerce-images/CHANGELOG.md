@@ -1,3 +1,33 @@
+## [0.2.44] — 2026-12-18 — Imágenes de proveedor en categorías (#3747)
+
+- Asignación de categorías WooCommerce: alternativa de imágenes registradas de productos publicados, descarga segura a Media y asignación local sin modificar destacadas ni galerías de productos. Issue #3747.
+
+## [0.2.43] — 2026-12-18 — Parada efectiva de escaneos (#3730)
+
+- Parada persistente por ejecución de los escaneos y trabajos de Images, incluidos escaneos sin worker registrado. Controles de asignación unificados y parada independiente de las consultas en curso; conserva datos e imágenes ya asignadas.
+
+## [0.2.42] — 2026-12-16 — Herencia de imágenes por jerarquía SEO (#3715)
+
+- Prioriza la destacada del hub hijo inmediato y recorre las relaciones verificadas hasta las categorías y productos si falta, sin escribir en otros elementos ni depender del orden de ejecución. Compatible con relaciones nativas y legacy opcionales, con protección frente a ciclos.
+- Busca referencias locales de productos en páginas de 150 sin cortar tras la primera; conserva las destacadas existentes y la importación exclusiva del propio producto.
+- Respeta los límites adaptativos entre elementos de todos los grupos.
+
+## [0.2.41] — 2026-12-14 — URLs registradas en asignación de productos (#3667)
+
+- La asignación consulta las imágenes del catálogo asociado por ID exacto sin filtrar su estado comercial. La selección manual muestra también registros inactivos del mismo producto, sin habilitarlos en la descarga automática del registro.
+- Conserva las funciones públicas anteriores, asignación de categorías, páginas y entradas, galerías externas, permisos, validación HTTP y destacadas existentes. Una consulta por producto para presentar los enlaces.
+- Pruebas de estados, propiedad, enlace manual y fallos HTTP.
+
+## [0.2.40] — 2026-12-14 — Escaneo de limpieza autónomo (#3631)
+
+- Un único worker de servidor procesa el informe de imágenes sin uso y duplicadas con cursor persistente, prioridades 1–5, reintento de bloqueo, firma por lote y recuperación nativa puntual si falla el loopback. El análisis continúa fuera de la pantalla; no se reinicia al pulsar iniciar durante un proceso activo.
+- Estadísticas en directo del mismo informe: analizadas, en uso, sin uso, duplicadas, originales conservados, revisión, CPU, memoria y siguiente lote. Controles de servidor unificados, sin cambios de clasificación ni borrado.
+
+## [0.2.39] — 2026-12-14 — Informe vacío y concurrencia (#3617)
+
+- Evita pasar resultados nulos de paginación a KSES cuando el informe no tiene páginas suficientes.
+- Distingue el bloqueo de un lote activo (HTTP 409) de un fallo real en el navegador; conserva el análisis y las reglas de borrado.
+
 ## [0.2.38] — 2026-12-13 — Selección manual del proveedor (#3609)
 
 - Permite abrir las URLs registradas y seleccionar una imagen del mismo producto para importar a Media con confirmación de autorización. Sin precargar las imágenes remotas ni modificar su galería.
@@ -315,3 +345,4 @@
 ## Actualizaciones
 
 Para nuevas funcionalidades se edita este `CHANGELOG.md`. Antes de publicar, se debe reflejar el resumen de la versión en `readme.txt`, que es el único Changelog mostrado automáticamente por WordPress.org.
+

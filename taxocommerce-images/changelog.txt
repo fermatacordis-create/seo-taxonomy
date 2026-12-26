@@ -1,3 +1,21 @@
+= 0.2.44 (2026-12-18) =
+* Asignación de categorías WooCommerce: alternativa de imágenes registradas de productos publicados, descarga segura a Media y asignación local sin modificar destacadas ni galerías de productos. Issue #3747.
+
+= 0.2.43 (2026-12-18) =
+* Parada persistente por ejecución de los escaneos y trabajos de Images, incluidos escaneos sin worker registrado. Controles de asignación unificados y parada independiente de las consultas en curso; conserva datos e imágenes ya asignadas. Issue #3730.
+
+= 0.2.42 (2026-12-16) =
+* Herencia de imágenes por hijos directos y descendientes verificados; búsqueda paginada de referencias locales y protección frente a ciclos. Conserva asignación de productos. Issue #3715.
+
+= 0.2.41 (2026-12-14) =
+* Localización de URLs del catálogo asociado sin filtro comercial en asignación de productos; revisión manual de registros inactivos. Conserva contratos y seguridad. Issue #3667.
+
+= 0.2.40 (2026-12-14) =
+* Escaneo de limpieza autónomo en el servidor con prioridad adaptativa, cursor, recuperación puntual y estadísticas actualizadas. Sin modificar el borrado. Issue #3631.
+
+= 0.2.39 (2026-12-14) =
+* Paginación segura del informe vacío y aviso de lote concurrente sin falso error de detención. Issue #3617.
+
 = 0.2.38 (2026-12-13) =
 * Visualización y selección explícita de imágenes del proveedor, importación local autorizada y diagnóstico HTTP/transporte. Conserva las galerías externas y las destacadas. Issue #3609.
 
@@ -111,3 +129,4 @@ CIERRE DE LA ETAPA MONOLÍTICA
 TaxoCommerce SEO 2.4.1 cerró el desarrollo ordinario de esta arquitectura (25/10/2026).
 Los cambios y versiones posteriores del plugin autónomo se documentan en CHANGELOG.md.
 Referencias adicionales: docs/PLUGIN-HISTORY-SOURCES.md.
+

@@ -88,7 +88,13 @@ final class TaxoCommerce_Images_Maintenance {
 	private static function option( $mode ) { return 'taxocommerce_images_' . $mode . '_report_v2'; }
 	public static function state( $mode ) {
 		$value = get_option( self::option( $mode ), array() );
-		return is_array( $value ) ? $value : array();
+		$value = is_array( $value ) ? $value : array();
+		if ( $value && TaxoCommerce_Images_Background::is_stopped( $mode, $value['run'] ?? '' ) ) { $value['status'] = 'stopped'; }
+		return $value;
+	}
+	public static function fresh_state( $mode ) {
+		wp_cache_delete( self::option( $mode ), 'options' );
+		return self::state( $mode );
 	}
 	private static function save_state( $mode, $state ) { update_option( self::option( $mode ), $state, false ); }
 
@@ -223,6 +229,7 @@ final class TaxoCommerce_Images_Maintenance {
 			return $usage;
 		}
 		foreach ( $ids as $id ) {
+			if ( TaxoCommerce_Images_Background::is_stopped( $mode, $state['run'] ?? '' ) ) { break; }
 			if ( 'labels' === $mode ) {
 				$flags = self::label_flags( $id );
 				self::record( $mode, $id, array( 'status' => $flags ? 'review' : 'ok', 'flags' => $flags ? $flags : array( 'ok' ) ) );
@@ -277,7 +284,7 @@ final class TaxoCommerce_Images_Maintenance {
 			$state = self::state( $mode ); $state['last'] = $id; ++$state['scanned']; self::save_state( $mode, $state );
 		}
 		$state = self::state( $mode );
-		if ( ! $ids || $state['last'] >= $state['max'] ) {
+		if ( 'running' === ( $state['status'] ?? '' ) && ( ! $ids || $state['last'] >= $state['max'] ) ) {
 			$state['status'] = 'complete';
 			$state['completed_at'] = current_time( 'mysql' );
 			if ( 'cleanup' === $mode ) {
@@ -299,7 +306,7 @@ final class TaxoCommerce_Images_Maintenance {
 			}
 		}
 		self::save_state( $mode, $state );
-		return $state;
+		return self::fresh_state( $mode );
 	}
 	public static function local_file( $file ) {
 		$uploads = wp_get_upload_dir(); $root = realpath( $uploads['basedir'] );
@@ -330,6 +337,29 @@ final class TaxoCommerce_Images_Maintenance {
 			wp_send_json_error( array( 'message' => 'Operación no válida.' ), 400 );
 		}
 		if ( ! self::lock( $mode ) ) { wp_send_json_error( array( 'message' => 'Este mismo proceso ya tiene un lote en curso.' ), 409 ); }
+		if ( 'cleanup' === $mode ) {
+			// Only initialize/adopt the cursor here. The server worker owns every batch.
+			try {
+				$state = self::fresh_state( $mode );
+				wp_cache_delete( 'taxocommerce_images_bg_cleanup', 'options' );
+				$job = TaxoCommerce_Images_Background::state( $mode );
+				$active = 'running' === ( $state['status'] ?? '' )
+					&& ! in_array( $job['status'] ?? '', array( 'stopped', 'complete' ), true );
+				if ( 'start' === $operation && ! $active ) { $state = self::begin( $mode ); }
+			} finally { self::unlock( $mode ); }
+			if ( is_wp_error( $state ) ) { wp_send_json_error( array( 'message' => $state->get_error_message() ), 400 ); }
+			if ( 'running' === ( $state['status'] ?? '' )
+				&& ( 'start' === $operation || ! in_array( $job['status'] ?? '', array( 'paused', 'stopped', 'error' ), true ) ) ) {
+				$started = TaxoCommerce_Images_Background::start( $mode, get_current_user_id() );
+				if ( is_wp_error( $started ) ) { wp_send_json_error( array( 'message' => $started->get_error_message() ), 400 ); }
+			}
+			wp_send_json_success( array(
+				'done' => 'complete' === ( $state['status'] ?? '' ),
+				'state' => $state,
+				'load' => TaxoCommerce_Images_Load::last_sample( $mode ),
+				'delay' => TaxoCommerce_Images_Load::delay_ms( $mode ),
+			) );
+		}
 		$measurement = TaxoCommerce_Images_Load::begin();
 		try {
 			if ( 'start' === $operation ) { self::begin( $mode ); }
@@ -414,11 +444,20 @@ final class TaxoCommerce_Images_Maintenance {
 		if ( self::state( 'labels' ) ) { $flags = self::label_flags( $id ); self::record( 'labels', $id, array( 'status' => $flags ? 'review' : 'ok', 'flags' => $flags ? $flags : array( 'ok' ) ) ); }
 		wp_safe_redirect( admin_url( 'admin.php?page=taxocommerce-images&tab=labels' ) ); exit;
 	}
+	/** Only render navigation when WordPress has more than one report page. */
+	private static function report_pagination( $args ) {
+		if ( (int) ( $args['total'] ?? 0 ) <= 1 ) {
+			return '';
+		}
+		$links = paginate_links( $args );
+		return is_string( $links ) ? $links : '';
+	}
+
 	public static function render( $mode ) {
 		$state = self::state( $mode );
 		$labels = array( 'missing_alt' => 'Sin ALT informativo', 'decorative_alt' => 'Decorativa con ALT', 'missing_title' => 'Sin título', 'review_title' => 'Revisar título descriptivo', 'missing_dimensions' => 'Sin dimensiones registradas', 'missing_file' => 'Archivo ausente', 'ok' => 'Sin incidencias', 'unused' => 'Sin referencias conocidas', 'duplicate' => 'Duplicadas exactas', 'keeper' => 'Conservadas hasta consolidar', 'used' => 'En uso', 'review' => 'Revisión necesaria' );
 		?>
-		<section data-tci-maintenance="<?php echo esc_attr( $mode ); ?>">
+		<section data-tci-maintenance="<?php echo esc_attr( $mode ); ?>" data-tci-report-status="<?php echo esc_attr( $state['status'] ?? '' ); ?>">
 		<?php TaxoCommerce_Images_Background::render_panel( $mode ); ?>
 		<h2><?php echo esc_html( 'labels' === $mode ? 'Etiquetas y atributos de imágenes' : 'Liberar espacio: sin uso y duplicadas' ); ?></h2>
 		<p><?php echo esc_html( 'labels' === $mode ? 'Escanea la biblioteca completa en un único trabajo para revisar ALT, título, dimensiones y existencia del archivo. Internamente usa lotes adaptativos regulados 1–5 para proteger CPU y memoria, pero continúa automáticamente hasta revisar todas las imágenes. Leyenda y descripción son opcionales; no se rellena texto genérico automáticamente. Marcar decorativa expresa la decisión del administrador.' : 'Escanea la biblioteca completa en un único trabajo. Internamente usa lotes adaptativos regulados 1–5 para proteger CPU y memoria, pero continúa automáticamente hasta revisar todas las imágenes. El informe separa imágenes en uso, sin uso conocido, duplicadas exactas y casos que requieren revisión. Las duplicadas exactas se verifican comparando SHA-256 del archivo original; no se deducen por nombre, tamaño o dimensiones. No se elimina ninguna imagen durante este análisis.' ); ?></p>
@@ -439,13 +478,13 @@ final class TaxoCommerce_Images_Maintenance {
 			</div>
 			<p class="description"><?php esc_html_e( '1 trabaja suavemente a largo plazo; 3 es el equilibrio recomendado; 5 prioriza terminar cuanto antes. Images ajusta automáticamente el tamaño del siguiente lote según el coste real de sus propias peticiones.', 'taxocommerce-images' ); ?></p>
 			<button type="submit" class="button button-primary"><?php esc_html_e( 'Guardar prioridad', 'taxocommerce-images' ); ?></button>
-			<?php if ( $sample ) : ?>
+			<?php if ( $sample || 'cleanup' === $mode ) : ?>
 				<?php
 				$cpu = null !== ( $sample['cpu_percent'] ?? null )
 					? number_format_i18n( (float) $sample['cpu_percent'], 1 ) . ' % CPU petición'
 					: __( 'CPU petición no disponible', 'taxocommerce-images' );
 				?>
-				<p class="description tci-load-control__sample">
+				<p class="description tci-load-control__sample" data-tci-load-sample>
 					<?php
 					echo esc_html(
 						sprintf(
@@ -470,16 +509,16 @@ final class TaxoCommerce_Images_Maintenance {
 			);
 			?>
 			<div class="tcc-stat-grid">
-				<div class="card"><strong><?php echo esc_html( number_format_i18n( absint( $state['total'] ?? 0 ) ) ); ?></strong> <?php esc_html_e( 'Total biblioteca', 'taxocommerce-images' ); ?></div>
-				<div class="card"><strong><?php echo esc_html( number_format_i18n( absint( $state['scanned'] ?? 0 ) ) ); ?></strong> <?php esc_html_e( 'Analizadas', 'taxocommerce-images' ); ?></div>
-				<div class="card"><strong><?php echo esc_html( number_format_i18n( absint( $cleanup_counts['used'] ) ) ); ?></strong> <?php esc_html_e( 'En uso', 'taxocommerce-images' ); ?></div>
-				<div class="card"><strong><?php echo esc_html( number_format_i18n( absint( $cleanup_counts['unused'] ) ) ); ?></strong> <?php esc_html_e( 'Sin uso conocido', 'taxocommerce-images' ); ?></div>
-				<div class="card"><strong><?php echo esc_html( number_format_i18n( absint( $cleanup_counts['duplicate'] ) ) ); ?></strong> <?php esc_html_e( 'Duplicadas exactas (SHA-256)', 'taxocommerce-images' ); ?></div>
-				<div class="card"><strong><?php echo esc_html( number_format_i18n( absint( $cleanup_counts['review'] ) ) ); ?></strong> <?php esc_html_e( 'Revisión necesaria', 'taxocommerce-images' ); ?></div>
+				<div class="card"><strong data-tci-count="total"><?php echo esc_html( number_format_i18n( absint( $state['total'] ?? 0 ) ) ); ?></strong> <?php esc_html_e( 'Total biblioteca', 'taxocommerce-images' ); ?></div>
+				<div class="card"><strong data-tci-count="scanned"><?php echo esc_html( number_format_i18n( absint( $state['scanned'] ?? 0 ) ) ); ?></strong> <?php esc_html_e( 'Analizadas', 'taxocommerce-images' ); ?></div>
+				<div class="card"><strong data-tci-count="used"><?php echo esc_html( number_format_i18n( absint( $cleanup_counts['used'] ) ) ); ?></strong> <?php esc_html_e( 'En uso', 'taxocommerce-images' ); ?></div>
+				<div class="card"><strong data-tci-count="unused"><?php echo esc_html( number_format_i18n( absint( $cleanup_counts['unused'] ) ) ); ?></strong> <?php esc_html_e( 'Sin uso conocido', 'taxocommerce-images' ); ?></div>
+				<div class="card"><strong data-tci-count="duplicate"><?php echo esc_html( number_format_i18n( absint( $cleanup_counts['duplicate'] ) ) ); ?></strong> <?php esc_html_e( 'Duplicadas exactas (SHA-256)', 'taxocommerce-images' ); ?></div>
+				<div class="card"><strong data-tci-count="review"><?php echo esc_html( number_format_i18n( absint( $cleanup_counts['review'] ) ) ); ?></strong> <?php esc_html_e( 'Revisión necesaria', 'taxocommerce-images' ); ?></div>
 			</div>
 			<p><strong><?php esc_html_e( 'Informe de limpieza:', 'taxocommerce-images' ); ?></strong>
 				<?php
-				echo esc_html(
+				echo '<span data-tci-cleanup-summary>' . esc_html(
 					sprintf(
 						/* translators: 1: unused, 2: duplicates, 3: keepers, 4: review. */
 						__( '%1$d imágenes sin uso conocido · %2$d copias duplicadas exactas · %3$d originales conservados de grupos duplicados · %4$d casos para revisar.', 'taxocommerce-images' ),
@@ -488,7 +527,7 @@ final class TaxoCommerce_Images_Maintenance {
 						absint( $cleanup_counts['keeper'] ),
 						absint( $cleanup_counts['review'] )
 					)
-				);
+				) . '</span>';
 				?>
 			</p>
 		<?php else : ?>
@@ -530,9 +569,9 @@ final class TaxoCommerce_Images_Maintenance {
 				?>
 			</p>
 		<?php endif; ?>
-		<p><?php echo esc_html( 'Analizadas: ' . (int) ( $state['scanned'] ?? 0 ) . ' / ' . (int) ( $state['total'] ?? 0 ) . '. El proceso recorre la biblioteca completa; el tamaño del lote es únicamente un regulador interno y no limita el informe.' ); ?></p>
+		<p data-tci-scan-summary><?php echo esc_html( 'Analizadas: ' . (int) ( $state['scanned'] ?? 0 ) . ' / ' . (int) ( $state['total'] ?? 0 ) . '. El proceso recorre la biblioteca completa; el tamaño del lote es únicamente un regulador interno y no limita el informe.' ); ?></p>
 		<?php if ( ! empty( $state['message'] ) ) : ?><p><strong><?php echo esc_html( (string) $state['message'] ); ?></strong></p><?php endif; ?>
-		<p><button class="button button-primary" data-tci-operation="start">Escanear toda la biblioteca</button> <button class="button" data-tci-operation="scan" <?php disabled( ! $state || 'running' !== $state['status'] ); ?>>Continuar análisis completo</button> <button class="button" data-tci-pause>Pausar</button>
+		<p><button class="button button-primary" data-tci-operation="start">Escanear toda la biblioteca</button> <?php if ( 'cleanup' !== $mode ) : ?><button class="button" data-tci-operation="scan" <?php disabled( ! $state || 'running' !== $state['status'] ); ?>>Continuar análisis completo</button> <button class="button" data-tci-pause>Pausar</button><?php endif; ?>
 		<?php if ( 'cleanup' === $mode ) : ?><a class="button" href="<?php echo esc_url( admin_url( 'upload.php?mode=list' ) ); ?>">Revisar en Media</a><?php endif; ?></p>
 		<p data-tci-progress role="status" aria-live="polite"><?php echo esc_html( 'Eliminadas: ' . (int) ( $state['removed'] ?? 0 ) . '. Tamaño de archivos retirados: ' . size_format( (int) ( $state['saved_bytes'] ?? 0 ) ) ); ?></p>
 		<?php if ( 'cleanup' === $mode ) { TaxoCommerce_Images_Delete::render( $state ); } ?>
@@ -602,7 +641,12 @@ final class TaxoCommerce_Images_Maintenance {
 		<?php endif; ?>
 		<a href="<?php echo esc_url( get_edit_post_link( $id ) ); ?>">Editar en Media</a></td></tr>
 		<?php endforeach; ?></tbody></table>
-		<?php echo wp_kses_post( paginate_links( array( 'base' => add_query_arg( array( 'page' => 'taxocommerce-images', 'tab' => 'labels' === $mode ? 'labels' : 'references', 'report_filter' => $report_filter, 'report_page' => '%#%' ), admin_url( 'admin.php' ) ), 'current' => $page, 'total' => $q->max_num_pages ) ) ); ?>
+		<?php
+		$links = self::report_pagination( array( 'base' => add_query_arg( array( 'page' => 'taxocommerce-images', 'tab' => 'labels' === $mode ? 'labels' : 'references', 'report_filter' => $report_filter, 'report_page' => '%#%' ), admin_url( 'admin.php' ) ), 'current' => $page, 'total' => $q->max_num_pages ) );
+		if ( '' !== $links ) {
+			echo wp_kses_post( $links );
+		}
+		?>
 		</section>
 		<?php
 	}

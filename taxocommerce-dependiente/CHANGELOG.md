@@ -1,3 +1,27 @@
+## [0.3.82] — 2026-12-26 — Filtros debajo del recorrido de búsqueda
+
+- Move the dynamic result filters below the search trace in the left column. Product results use the full right column; the shared facet renderer continues to operate from the outer Dependiente layout.
+
+## [0.3.81] — 2026-12-26 — Consulta pública mediante query var registrado
+
+- Replace direct `$_GET` access with a registered public `dep_q` query var and `get_query_var()`. The storefront handoff still restores and auto-runs the initial query, while removing the Plugin Check nonce warning without suppressing the sniff. Extend regression assertions.
+
+## [0.3.80] — 2026-12-26 — Recuperación de búsquedas desde portada
+
+- Restore the `dep_q` query sent by desktop/mobile storefront forms into the public Dependiente search field and automatically execute one initial search when non-empty. Direct visits without a query remain idle; manual searches, clarifications, feedback and REST transport are unchanged. Regression coverage in `tests/public-layout-smoke.php`.
+
+## [0.3.79] — 2026-12-15 — L4 atributos canónicos (#3675)
+
+- L4 canonical Vocabulary evidence (#3675): optionally read active canonical product assignments with term, numeric value, range, units and original value, store and verify structured learned signals separately from native WooCommerce and textual evidence. Brand/model alone cannot pass L4. Distinguish absent provider, empty data and incomplete reads. Preserve L2/L9, ranking, thresholds and catalogue data. Re-run L4 individually to rebuild the snapshot.
+
+## [0.3.78] — 2026-12-14 — Adquisición e integridad L2 (#3644)
+
+- L2 acquisition audit (#3644): read the complete native product fields, retain existing sealed fingerprints and portable receipts, and validate a deterministic sample of up to 180 products against live field fingerprints and persisted memory. No customer questions or ranking searches during L2. Report verified, empty, changed and missing-receipt fields separately, retaining the configured quality threshold and coverage guard. The legacy pass_top8 storage slot remains a compatibility count for L2 only; quality_metric=inventory_integrity identifies its meaning. Preserve the 0.3.77 public lexical search, L4/L9 exams, all catalogue data and prior learning; old L2 rank reports require reevaluation. Canonical-only Vocabulary attributes are outside this native corpus.
+
+## [0.3.77] — 2026-12-14 — Recuperación textual L2 (#3633)
+
+- L2 native retrieval (#3633): exact WooCommerce SKU lookup and intersection of historic normalized SKU tokens, mixed native text/taxonomy searches, decimal/unit variants and fair bounded candidate verification. Full verified SKU outranks partial matches. Preserve sealed source fingerprints, receipts, prior course and 88% threshold; refresh only the L2 evaluator revision. Classified attributes stored exclusively in optional Vocabulary canonical tables remain outside native WooCommerce fields; no catalogue writes or cross-plugin dependency. Re-examination with live catalogue required.
+
 ## [0.3.76] — 2026-12-12 — Lectura y recuperación textual L2 (#3532)
 
 - L2 native textual recovery (#3532): read full title, excerpt, product description, SKU, native tags, attributes, categories and brands before preview truncation. Keep the original WooCommerce catalogue as the lexical corpus, with compact source-field fingerprints and a single portable receipt per learned product revision, not duplicated descriptions. Retrieve original customer words independently of semantic rewriting, verify terms across native fields and preserve L4/L9 technical constraints. L2 samples up to three independent source-field probes per product; report receipt failures, changed sources, bounded candidate retrieval and source rank separately. M12 and individual product refresh use the same material. Only previous L2 reports are invalidated; no other lesson is reset or automatically launched. Native query pools and candidate checks are bounded; production-scale latency and coverage require validation on staging.

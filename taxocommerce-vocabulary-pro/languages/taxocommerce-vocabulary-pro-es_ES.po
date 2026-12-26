@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.17\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.24\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -5147,3 +5147,188 @@ msgstr "Sin contabilizar en los resultados:"
 #: includes/class-tcv-pro-classifier-run.php
 msgid "El progreso mide productos recorridos, no propuestas aceptadas. Las exclusiones incluyen conceptos sin normalizar, conflictos y límites de elegibilidad. Los recorridos antiguos pueden carecer de este desglose; la diferencia no equivale a propuestas pendientes."
 msgstr "El progreso mide productos recorridos, no propuestas aceptadas. Las exclusiones incluyen conceptos sin normalizar, conflictos y límites de elegibilidad. Los recorridos antiguos pueden carecer de este desglose; la diferencia no equivale a propuestas pendientes."
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Avisos informativos: no equivalen a errores confirmados."
+msgstr "Avisos informativos: no equivalen a errores confirmados."
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "No evaluados"
+msgstr "No evaluados"
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "No hay una comprobación final válida."
+msgstr "No hay una comprobación final válida."
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Auditoría y mejora: diagnóstico final por producto durante el recorrido. No incluye las comprobaciones globales de duplicidad de Solo auditar."
+msgstr "Auditoría y mejora: diagnóstico final por producto durante el recorrido. No incluye las comprobaciones globales de duplicidad de Solo auditar."
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Las prioridades usan reglas locales; el contexto de decisión es una referencia del informe y no modifica las prioridades de este recorrido."
+msgstr "Las prioridades usan reglas locales; el contexto de decisión es una referencia del informe y no modifica las prioridades de este recorrido."
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Preparar candidatos semánticos del plan para IA"
+msgstr "Preparar candidatos semánticos del plan para IA"
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Preparar productos del bloque auditado para IA"
+msgstr "Preparar productos del bloque auditado para IA"
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Selección sin coste: hasta 50 productos. Los candidatos proceden de la muestra del plan; el bloque incluye productos sin anomalías. No se consulta IA al preparar la selección."
+msgstr "Selección sin coste: hasta 50 productos. Los candidatos proceden de la muestra del plan; el bloque incluye productos sin anomalías. No se consulta IA al preparar la selección."
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "No se pudo reconstruir el informe. Ejecuta un nuevo bloque de auditoría."
+msgstr "No se pudo reconstruir el informe. Ejecuta un nuevo bloque de auditoría."
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Descarga las mejoras aplicadas para comprobarlas y las pendientes para revisión posterior. Un producto con resultados mixtos aparece en ambos informes. No se consulta IA. Los KPI y pestañas muestran el último informe finalizado, identificado por fecha y ejecución."
+msgstr "Descarga las mejoras aplicadas para comprobarlas y las pendientes para revisión posterior. Un producto con resultados mixtos aparece en ambos informes. No se consulta IA. Los KPI y pestañas muestran el último informe finalizado, identificado por fecha y ejecución."
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "El informe inferior todavía no corresponde a esta ejecución."
+msgstr "El informe inferior todavía no corresponde a esta ejecución."
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Reconstruir informe de la última ejecución (sin repetir auditoría)"
+msgstr "Reconstruir informe de la última ejecución (sin repetir auditoría)"
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Selección preparada a partir del informe de Auditor. Revisa los IDs antes de confirmar."
+msgstr "Selección preparada a partir del informe de Auditor. Revisa los IDs antes de confirmar."
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "El informe de Auditor ha cambiado o no contiene candidatos. Vuelve a abrir el plan."
+msgstr "El informe de Auditor ha cambiado o no contiene candidatos. Vuelve a abrir el plan."
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Correcciones no válidas o datos modificados. No se ha aprobado la operación."
+msgstr "Correcciones no válidas o datos modificados. No se ha aprobado la operación."
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Correcciones de productos y Vocabulary"
+msgstr "Correcciones de productos y Vocabulary"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Entrega la consulta de auditoría y el modelo a la IA. Importa únicamente el JSON de soluciones; no es necesario importar el diagnóstico."
+msgstr "Entrega la consulta de auditoría y el modelo a la IA. Importa únicamente el JSON de soluciones; no es necesario importar el diagnóstico."
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Descargar modelo JSON de soluciones"
+msgstr "Descargar modelo JSON de soluciones"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Importar JSON de soluciones"
+msgstr "Importar JSON de soluciones"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Validar y previsualizar correcciones"
+msgstr "Validar y previsualizar correcciones"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Correcciones pendientes de aprobación"
+msgstr "Correcciones pendientes de aprobación"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "He revisado las correcciones y autorizo su aplicación al inventario."
+msgstr "He revisado las correcciones y autorizo su aplicación al inventario."
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Aplicar correcciones aprobadas"
+msgstr "Aplicar correcciones aprobadas"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Resultado de las correcciones"
+msgstr "Resultado de las correcciones"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "No hay correcciones para aplicar."
+msgstr "No hay correcciones para aplicar."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Auditar"
+msgstr "Auditar"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Configuración avanzada"
+msgstr "Configuración avanzada"
+
+#: modules/auditor/includes/class-admin.php
+msgid "Descargar diagnóstico JSON"
+msgstr "Descargar diagnóstico JSON"
+
+#: modules/auditor/includes/class-admin.php
+msgid "El informe ha cambiado. Vuelve a abrir la página."
+msgstr "El informe ha cambiado. Vuelve a abrir la página."
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Entrega el diagnóstico local y el modelo para preparar las correcciones. Importa únicamente el JSON de soluciones."
+msgstr "Entrega el diagnóstico local y el modelo para preparar las correcciones. Importa únicamente el JSON de soluciones."
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Productos incluidos en el modelo (máximo 50)"
+msgstr "Productos incluidos en el modelo (máximo 50)"
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "JSON de errores"
+msgstr "JSON de errores"
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "JSON de propuestas de soluciones"
+msgstr "JSON de propuestas de soluciones"
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "JSON de bloqueos"
+msgstr "JSON de bloqueos"
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Todos los productos de la selección"
+msgstr "Todos los productos de la selección"
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Mejorar contenido"
+msgstr "Mejorar contenido"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Deteniendo"
+msgstr "Deteniendo"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Detenido"
+msgstr "Detenido"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Parar"
+msgstr "Parar"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Parada solicitada. Se conservará el último lote confirmado."
+msgstr "Parada solicitada. Se conservará el último lote confirmado."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Auditoría detenida. El diagnóstico parcial está disponible; no autoriza correcciones."
+msgstr "Auditoría detenida. El diagnóstico parcial está disponible; no autoriza correcciones."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Modo automático: estado consultado en el servidor. WP-Cron continúa el trabajo si está disponible; esta pestaña puede asistir al procesamiento."
+msgstr "Modo automático: estado consultado en el servidor. WP-Cron continúa el trabajo si está disponible; esta pestaña puede asistir al procesamiento."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+#, php-format
+msgid "Diagnóstico parcial: %1$d revisados de %2$d."
+msgstr "Diagnóstico parcial: %1$d revisados de %2$d."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Descargar diagnóstico parcial JSON"
+msgstr "Descargar diagnóstico parcial JSON"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Informe completo anterior"
+msgstr "Informe completo anterior"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Descargar JSON de propuestas"
+msgstr "Descargar JSON de propuestas"

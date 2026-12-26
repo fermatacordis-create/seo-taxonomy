@@ -3,7 +3,8 @@
  * Plugin Name: TaxoCommerce Accounting
  * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-accounting
  * Description: Independent WooCommerce fiscal register, purchase expenses, monthly VAT summaries and safe data exports.
- * Version: 0.1.36
+ * Version: 0.1.47
+ * Release Date: 2026-12-25
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -15,7 +16,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TCA_VERSION', '0.1.36' );
+define( 'TCA_VERSION', '0.1.47' );
 define( 'TCA_DB_VERSION', '10' );
 define( 'TCA_OPTION', 'tca_settings_v1' );
 // Prefer official WordPress language packs; load bundled MO only as a fallback.
@@ -44,6 +45,9 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-expense-csv.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-depreciation.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-review-navigation.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-status-colors.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-advisor-pack.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-advisor-mail.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/admin-guides.php';
 
 /** Own data; no dependency on any TaxoCommerce module. */
 function tca_table() {
@@ -59,6 +63,10 @@ function tca_settings() {
         'auto_receipts_since' => $today,
         'country'    => function_exists( 'wc_get_base_location' ) ? (string) ( wc_get_base_location()['country'] ?? 'ES' ) : 'ES',
         'currency'   => function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'EUR',
+        'territory'  => 'aeat',
+        'manager_email' => '',
+        'manager_enabled' => 0,
+        'manager_send_day' => 1,
     );
     return wp_parse_args( (array) get_option( TCA_OPTION, array() ), $defaults );
 }
@@ -226,12 +234,13 @@ function tca_sale_entry_from_order( $order, $settings ) {
     $tax = round( (float) $order->get_total_tax(), 2 );
     $total = round( (float) $order->get_total(), 2 );
     $country = (string) $order->get_billing_country();
-    $treatment = $currency === $settings['currency'] && $country === $settings['country'] ? 'domestic' : 'review';
     $tax_id = '';
     $regime = (string) $order->get_meta( '_seo_facturas_tax_regime' );
     $vat_validated = (string) $order->get_meta( '_seo_facturas_vat_validated' );
-    if ( 'intra_eu_reverse_charge' === $regime || 'valid' === $vat_validated ) {
-        $treatment = 'intra';
+    $operation = TCA_Advisor_Pack::sale_operation( $country, (string) $order->get_billing_postcode(), $regime, $vat_validated );
+    $treatment = $currency === $settings['currency'] && $country === $settings['country'] ? 'domestic' : 'review';
+    $treatment = TCA_Advisor_Pack::ledger_treatment( $operation, $treatment );
+    if ( 'EU_B2B' === $operation ) {
         $tax_id = (string) $order->get_meta( '_billing_vat' );
     }
     // If the merchant issued an immutable invoice, its stored fiscal totals
@@ -266,7 +275,7 @@ function tca_sale_entry_from_order( $order, $settings ) {
         'amount_tax' => $sale_tax, 'amount_total' => $sale_total,
         'deductible_pct' => 0, 'currency' => $currency,
         'treatment' => $treatment, 'status' => 'draft',
-        'notes' => $sales_note,
+        'notes' => $sales_note . ' operation:' . $operation,
 
     );
 }
@@ -408,13 +417,159 @@ function tca_on_billing_rectification_issued( $order_id, $document ) {
 add_action( 'taxocommerce_billing_rectification_issued', 'tca_on_billing_rectification_issued', 10, 2 );
 
 /**
+ * Link a Billing return rectification to the existing WooCommerce refund draft.
+ * The imported refund remains a single accounting entry; no second refund or
+ * Treasury movement is created. The operator validates it and settles cash out.
+ */
+function tca_on_billing_refund_rectification_issued( $order_id, $document ) {
+    global $wpdb;
+    if ( ! is_object( $document ) || 'issued' !== (string) ( $document->status ?? '' ) ||
+        absint( $order_id ) !== absint( $document->order_id ?? 0 ) ||
+        empty( $document->document_number ) || empty( $document->snapshot ) ) {
+        return;
+    }
+    $snapshot = json_decode( (string) $document->snapshot, true );
+    $rect = is_array( $snapshot ) ? (array) ( $snapshot['rectification'] ?? array() ) : array();
+    $totals = is_array( $snapshot ) ? (array) ( $snapshot['totals'] ?? array() ) : array();
+    $refund_id = absint( $rect['refund_id'] ?? 0 );
+    if ( 'refund' !== (string) ( $rect['method'] ?? '' ) || ! $refund_id ||
+        ! isset( $totals['base_total'], $totals['total_tax'], $totals['total'] ) ||
+        ! is_numeric( $totals['base_total'] ) || ! is_numeric( $totals['total_tax'] ) ||
+        ! is_numeric( $totals['total'] ) || (float) $totals['total'] >= 0 ||
+        abs( (float) $totals['base_total'] + (float) $totals['total_tax'] - (float) $totals['total'] ) > 0.02 ) {
+        return;
+    }
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Lock the pre-existing WooCommerce refund draft.
+    $wpdb->query( 'START TRANSACTION' );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Resolve exactly the refund imported by its immutable WooCommerce refund ID.
+    $entry = $wpdb->get_row( $wpdb->prepare(
+        'SELECT * FROM %i WHERE source = %s AND source_id = %d FOR UPDATE',
+        tca_table(), 'wc_refund', $refund_id
+    ) );
+    $matches = $entry && 'refund' === (string) $entry->kind &&
+        abs( (float) $entry->amount_base - (float) $totals['base_total'] ) <= 0.02 &&
+        abs( (float) $entry->amount_tax - (float) $totals['total_tax'] ) <= 0.02 &&
+        abs( (float) $entry->amount_total - (float) $totals['total'] ) <= 0.02 &&
+        ( '' === (string) $entry->document_no || (string) $entry->document_no === (string) $document->document_number );
+    if ( ! $matches || 'draft' !== (string) $entry->status ) {
+        // Keep validated or manually changed accounting entries untouched.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- No changes on mismatch.
+        $wpdb->query( 'ROLLBACK' );
+        return;
+    }
+    $note = sprintf(
+        /* translators: 1: rectifying invoice number, 2: original order ID. */
+        __( 'Linked to customer-return rectifying invoice %1$s for WooCommerce order #%2$d. Review the refund and record the actual cash/bank refund separately in Treasury.', 'taxocommerce-accounting' ),
+        (string) $document->document_number,
+        absint( $order_id )
+    );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Link the existing refund row only; no movement is posted.
+    $updated = $wpdb->update( tca_table(), array(
+        'document_no' => (string) $document->document_number,
+        'notes' => substr( trim( (string) $entry->notes . "\n" . $note ), 0, 5000 ),
+        'updated_at' => current_time( 'mysql' ),
+    ), array( 'id' => (int) $entry->id, 'status' => 'draft', 'updated_at' => (string) $entry->updated_at ),
+        array( '%s', '%s', '%s' ), array( '%d', '%s', '%s' ) );
+    if ( 1 === $updated ) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Commit the fiscal-document reference only.
+        $wpdb->query( 'COMMIT' );
+    } else {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Roll back if the ledger changed concurrently.
+        $wpdb->query( 'ROLLBACK' );
+    }
+}
+add_action( 'taxocommerce_billing_refund_rectification_issued', 'tca_on_billing_refund_rectification_issued', 10, 2 );
+
+
+
+/**
+ * Register the issued total-cancellation credit note as a separate negative
+ * fiscal draft. The original sale remains untouched; no settlement is posted.
+ */
+function tca_on_billing_cancellation_rectification_issued( $order_id, $document ) {
+    if ( ! is_object( $document ) || 'issued' !== (string) ( $document->status ?? '' ) ||
+        absint( $order_id ) !== absint( $document->order_id ?? 0 ) ||
+        empty( $document->id ) || empty( $document->document_number ) || empty( $document->snapshot ) ) {
+        return;
+    }
+    $snapshot = json_decode( (string) $document->snapshot, true );
+    $rect = is_array( $snapshot ) ? (array) ( $snapshot['rectification'] ?? array() ) : array();
+    $totals = is_array( $snapshot ) ? (array) ( $snapshot['totals'] ?? array() ) : array();
+    if ( 'cancellation' !== (string) ( $rect['method'] ?? '' ) ||
+        empty( $rect['original_number'] ) ||
+        ! isset( $totals['base_total'], $totals['total_tax'], $totals['total'] ) ||
+        ! is_numeric( $totals['base_total'] ) || ! is_numeric( $totals['total_tax'] ) || ! is_numeric( $totals['total'] ) ||
+        (float) $totals['base_total'] >= 0 || (float) $totals['total_tax'] > 0 || (float) $totals['total'] >= 0 ||
+        abs( (float) $totals['base_total'] + (float) $totals['total_tax'] - (float) $totals['total'] ) > 0.02 ) {
+        return;
+    }
+    // Idempotent identity for the Billing cancellation document.
+    if ( tca_find_source( 'billing_void', absint( $document->id ) ) ) {
+        return;
+    }
+    $original = tca_find_source( 'woocommerce', absint( $order_id ) );
+    if ( ! $original || 'sale' !== (string) $original->kind ||
+        ! in_array( (string) $original->status, array( 'draft', 'validated' ), true ) ||
+        (string) $original->document_no !== (string) $rect['original_number'] ||
+        abs( (float) $original->amount_base - abs( (float) $totals['base_total'] ) ) > 0.02 ||
+        abs( (float) $original->amount_tax - abs( (float) $totals['total_tax'] ) ) > 0.02 ||
+        abs( (float) $original->amount_total - abs( (float) $totals['total'] ) ) > 0.02 ||
+        TCA_Settlements::sum( (int) $original->id ) > 0.001 ) {
+        return;
+    }
+    // A previously validated, unpaid sale must leave fiscal totals while
+    // the cancellation credit note is awaiting review. Reopen it with audit.
+    if ( 'validated' === (string) $original->status ) {
+        if ( ! class_exists( 'TCA_Corrections' ) || ! TCA_Corrections::save(
+            $original,
+            array(
+                'status' => 'draft',
+                'notes' => substr( trim( (string) $original->notes . "\n" . sprintf(
+                    'Reopened for total cancellation rectification %1$s; validate together with the negative document.',
+                    (string) $document->document_number
+                ) ), 0, 5000 ),
+                'updated_at' => current_time( 'mysql' ),
+            ),
+            sprintf( 'Reopened after issuing total cancellation rectification %s.', (string) $document->document_number )
+        ) ) {
+            return;
+        }
+        $original = tca_find_source( 'woocommerce', absint( $order_id ) );
+        if ( ! $original || 'draft' !== (string) $original->status ) {
+            return;
+        }
+    }
+    $date = substr( (string) $document->issued_at, 0, 10 );
+    if ( ! tca_valid_date( $date ) ) {
+        $date = current_time( 'Y-m-d' );
+    }
+    tca_insert( array(
+        'source' => 'billing_void', 'source_id' => absint( $document->id ),
+        'kind' => 'refund', 'fiscal_date' => $date,
+        'document_no' => (string) $document->document_number,
+        'party' => (string) $original->party, 'tax_id' => (string) $original->tax_id,
+        'concept' => sprintf( 'Anulación total de %s / pedido WooCommerce #%d', (string) $rect['original_number'], absint( $order_id ) ),
+        'amount_base' => (float) $totals['base_total'],
+        'amount_tax' => (float) $totals['total_tax'],
+        'amount_total' => (float) $totals['total'],
+        'deductible_pct' => 0, 'currency' => (string) $original->currency,
+        'treatment' => (string) $original->treatment, 'status' => 'draft',
+        'notes' => sprintf( 'Rectificativa negativa %1$s vinculada a factura original %2$s y pedido #%3$d. Revisar y validar junto con la venta original para compensación neta cero. No existe cobro ni movimiento de tesorería.', (string) $document->document_number, (string) $rect['original_number'], absint( $order_id ) ),
+    ) );
+}
+add_action( 'taxocommerce_billing_cancellation_rectification_issued', 'tca_on_billing_cancellation_rectification_issued', 10, 2 );
+
+/**
  * Synchronise a bounded page of paid orders. All new records are DRAFT.
  * Never change orders, invoices, previously validated entries or reimbursements.
  */
 function tca_sync_sales( $page = 1 ) {
     if ( ! function_exists( 'wc_get_orders' ) ) return new WP_Error( 'tca_wc_missing', __( 'WooCommerce is unavailable.', 'taxocommerce-accounting' ) );
     $settings = tca_settings();
-    $statuses = function_exists( 'wc_get_is_paid_statuses' ) ? wc_get_is_paid_statuses() : array( 'processing', 'completed' );
+    $paid_statuses = function_exists( 'wc_get_is_paid_statuses' ) ? wc_get_is_paid_statuses() : array( 'processing', 'completed' );
+    // Fully refunded orders are no longer in WooCommerce's paid statuses.
+    // Include them so the original sale and each refund are both imported.
+    $statuses = array_values( array_unique( array_merge( $paid_statuses, array( 'refunded' ) ) ) );
     $query = array(
         'type' => 'shop_order', 'limit' => 25, 'page' => max( 1, absint( $page ) ),
         'paginate' => true, 'orderby' => 'date', 'order' => 'ASC',
@@ -443,22 +598,34 @@ function tca_sync_sales( $page = 1 ) {
         // A refund may be issued after the original sale was imported.
         // Never skip refund discovery simply because the order already exists.
         foreach ( $order->get_refunds() as $refund ) {
-            if ( ! $refund instanceof WC_Order_Refund || tca_find_source( 'wc_refund', $refund->get_id() ) ) continue;
-            $refund_date = $refund->get_date_created();
-            $amount = round( abs( (float) $refund->get_amount() ), 2 );
-            // WooCommerce refunds may lack a tax split: always require manual review.
-            $ref_tax = round( abs( (float) $refund->get_total_tax() ), 2 );
-            if ( $amount > 0 ) {
-                tca_insert( array(
-                    'source' => 'wc_refund', 'source_id' => $refund->get_id(),
-                    'kind' => 'refund', 'fiscal_date' => $refund_date ? $refund_date->date( 'Y-m-d' ) : $date->date( 'Y-m-d' ),
-                    'party' => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
-                    'concept' => sprintf( 'Refund #%d / order #%d', $refund->get_id(), $order->get_id() ),
-                    'amount_base' => -round( $amount - $ref_tax, 2 ),
-                    'amount_tax' => -$ref_tax, 'amount_total' => -$amount,
-                    'currency' => $currency, 'treatment' => 'review', 'status' => 'draft',
-                    'notes' => __( 'Refund requires credit-note and VAT verification.', 'taxocommerce-accounting' ),
-                ) );
+            if ( ! $refund instanceof WC_Order_Refund ) continue;
+            $refund_entry = tca_find_source( 'wc_refund', $refund->get_id() );
+            if ( ! $refund_entry ) {
+                $refund_date = $refund->get_date_created();
+                $amount = round( abs( (float) $refund->get_amount() ), 2 );
+                // WooCommerce refunds may lack a tax split: always require manual review.
+                $ref_tax = round( abs( (float) $refund->get_total_tax() ), 2 );
+                if ( $amount > 0 ) {
+                    tca_insert( array(
+                        'source' => 'wc_refund', 'source_id' => $refund->get_id(),
+                        'kind' => 'refund', 'fiscal_date' => $refund_date ? $refund_date->date( 'Y-m-d' ) : $date->date( 'Y-m-d' ),
+                        'party' => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
+                        'concept' => sprintf( 'Refund #%d / order #%d', $refund->get_id(), $order->get_id() ),
+                        'amount_base' => -round( $amount - $ref_tax, 2 ),
+                        'amount_tax' => -$ref_tax, 'amount_total' => -$amount,
+                        'currency' => $currency, 'treatment' => 'review', 'status' => 'draft',
+                        'notes' => __( 'Refund requires credit-note and VAT verification.', 'taxocommerce-accounting' ),
+                    ) );
+                    $refund_entry = tca_find_source( 'wc_refund', $refund->get_id() );
+                }
+            }
+            // Billing may have issued the credit note before this refund was
+            // imported. Link it now, but keep the entry in draft for review.
+            if ( $refund_entry && class_exists( 'SEO_Facturas_Refunds', false ) ) {
+                $credit_note = SEO_Facturas_Refunds::for_refund( $refund->get_id() );
+                if ( $credit_note ) {
+                    tca_on_billing_refund_rectification_issued( $order->get_id(), $credit_note );
+                }
             }
         }
     }
@@ -584,6 +751,16 @@ function tca_handle() {
         $old['auto_receipts_account_id'] = $allowed;
         $paid_since = tca_input( 'auto_receipts_since' );
         $old['auto_receipts_since'] = tca_valid_date( $paid_since ) ? $paid_since : current_time( 'Y-m-d' );
+        $territory = sanitize_key( tca_input( 'territory' ) );
+        $old['territory'] = isset( TCA_Advisor_Pack::profiles()[ $territory ] ) ? $territory : 'aeat';
+        $old['manager_enabled'] = '1' === tca_input( 'manager_enabled' ) ? 1 : 0;
+        $email = sanitize_email( tca_input( 'manager_email' ) );
+        $old['manager_email'] = is_email( $email ) ? $email : '';
+        $day = absint( tca_input( 'manager_send_day' ) );
+        $old['manager_send_day'] = ( $day >= 1 && $day <= 28 ) ? $day : 1;
+        if ( $old['manager_enabled'] && '' === $old['manager_email'] ) {
+            $old['manager_enabled'] = 0;
+        }
         update_option( TCA_OPTION, $old, false );
         tca_redirect( 'settings', 'saved' );
     }
@@ -634,7 +811,10 @@ function tca_handle() {
         $id = absint( tca_input( 'entry_id' ) );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Ledger approval must inspect the latest stored record.
         $entry = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d LIMIT 1', tca_table(), $id ) );
-        if ( ! $entry || 'draft' !== $entry->status ) tca_redirect( 'summary', 'invalid' );
+        if ( ! $entry || ! in_array( (string) $entry->status, array( 'draft', 'pending' ), true ) ) tca_redirect( 'summary', 'invalid' );
+        $docs = TCA_Provider_Invoices::documents_for_rows( array( $entry ) );
+        $blockers = TCA_Advisor_Pack::expense_blockers( $entry, ! empty( $docs[ (int) $entry->id ] ) );
+        if ( $blockers ) tca_redirect( 'expenses', 'invalid' );
         // Imported orders and refunds require the original/credit-note reference.
         $doc = tca_input( 'document_no' );
         // Prefer the immutable issued invoice linked to this exact WooCommerce order.
@@ -662,7 +842,7 @@ function tca_handle() {
             $data['deductible_pct'] = $deductible;
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Immutable post-approval fiscal record, own ledger.
-        $updated = $wpdb->update( tca_table(), $data, array( 'id' => $id, 'status' => 'draft' ) );
+        $updated = $wpdb->update( tca_table(), $data, array( 'id' => $id, 'status' => (string) $entry->status ) );
         if ( 1 !== $updated ) tca_redirect( 'summary', 'error' );
         $payment = TCA_Settlements::confirmed_from_form( $id );
         tca_redirect( 'summary', is_wp_error( $payment ) ? 'validated_payment_failed' : 'validated' );
@@ -852,7 +1032,8 @@ function tca_table_rows( $rows, $kind = '', $paid_by_id = array() ) {
             echo '<td>' . esc_html( tca_money( $row->amount_base ) ) . '</td><td>';
         }
         echo esc_html( tca_money( $row->amount_tax ) ) . '</td><td>' . esc_html( tca_money( $row->amount_total ) ) . '</td>';
-        echo '<td>' . esc_html( $row->status . ' / ' . $row->treatment );
+        $display_status = 'cancelled' === (string) $row->status ? __( 'Cancelled', 'taxocommerce-accounting' ) : (string) $row->status;
+        echo '<td>' . esc_html( $display_status . ' / ' . $row->treatment );
         echo '<p><span class="tca-status-label tca-state-' . esc_attr( $traffic_status ) . '">' .
             esc_html( TCA_Status_Colors::label( $traffic_status ) ) . '</span></p>';
         if ( TCA_Status_Colors::payment_outstanding( $row, $paid ) &&
@@ -978,8 +1159,8 @@ function tca_autocheck( $rows ) {
         'start_date' => tca_valid_date( $settings['start_date'] ) ? 'pass' : 'fail',
         'ledger_read' => empty( $wpdb->last_error ) ? 'pass' : 'fail',
         'entries_pending' => count( array_filter( $rows, static function ( $row ) { return 'draft' === $row->status; } ) ) ? 'fail' : 'pass',
-        'treatment_review' => count( array_filter( $rows, static function ( $row ) { return 'review' === $row->treatment; } ) ) ? 'fail' : 'pass',
-        'unverified_invoices' => count( array_filter( $rows, static function ( $row ) { return 'sale' === $row->kind && '' === $row->document_no; } ) ) ? 'fail' : 'pass',
+        'treatment_review' => count( array_filter( $rows, static function ( $row ) { return 'cancelled' !== $row->status && 'review' === $row->treatment; } ) ) ? 'fail' : 'pass',
+        'unverified_invoices' => count( array_filter( $rows, static function ( $row ) { return 'cancelled' !== $row->status && 'sale' === $row->kind && '' === $row->document_no; } ) ) ? 'fail' : 'pass',
     );
     $rows = array();
     $totals = array( 'pass' => 0, 'fail' => 0, 'skip' => 0 );
@@ -1008,13 +1189,58 @@ function tca_autocheck_download() {
 }
 add_action( 'admin_post_tca_autocheck_download', 'tca_autocheck_download' );
 
+/**
+ * Backfill issued total-cancellation rectifications from Billing.
+ *
+ * The issuance action handles live events; this bounded read-only scan also
+ * imports documents issued before Accounting was loaded or while its listener
+ * was unavailable. The ledger identity (billing_void, cancellation ID) makes
+ * repeated page loads idempotent. No WooCommerce or Treasury data is changed.
+ *
+ * @param int $year Fiscal year currently being viewed.
+ * @return int Number of issued Billing documents inspected.
+ */
+function tca_sync_billing_cancellation_rectifications( $year ) {
+    global $wpdb;
+    $year = absint( $year );
+    if ( $year < 2000 || $year > 2100 ||
+        ! class_exists( 'SEO_Facturas_Cancellations' ) ||
+        ! method_exists( 'SEO_Facturas_Cancellations', 'table_name' ) ||
+        ! function_exists( 'tca_on_billing_cancellation_rectification_issued' ) ) {
+        return 0;
+    }
+    $table = SEO_Facturas_Cancellations::table_name();
+    // Billing is optional; do not query a table that has not been installed.
+    $existing_table = $wpdb->get_var( $wpdb->prepare(
+        'SHOW TABLES LIKE %s',
+        $wpdb->esc_like( $table )
+    ) );
+    if ( (string) $existing_table !== (string) $table ) {
+        return 0;
+    }
+    $start = sprintf( '%04d-01-01 00:00:00', $year );
+    $end = sprintf( '%04d-01-01 00:00:00', $year + 1 );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only import from the optional Billing document register.
+    $documents = (array) $wpdb->get_results( $wpdb->prepare(
+        'SELECT * FROM %i WHERE status = %s AND issued_at >= %s AND issued_at < %s ORDER BY id ASC LIMIT %d',
+        $table, 'issued', $start, $end, 500
+    ) );
+    foreach ( $documents as $document ) {
+        tca_on_billing_cancellation_rectification_issued(
+            absint( $document->order_id ?? 0 ),
+            $document
+        );
+    }
+    return count( $documents );
+}
+
 function tca_admin() {
     if ( ! tca_capable() ) wp_die( esc_html__( 'Insufficient permissions.', 'taxocommerce-accounting' ) );
     $tabs = array(
         'summary' => 'Summary', 'sales' => 'Sales', 'received' => 'Received invoices',
         'expenses' => 'Expenses', 'assets' => 'Assets', 'intra' => 'Intra-EU',
         'hacienda' => 'Hacienda', 'treasury' => 'Treasury', 'exports' => 'Exports', 'settings' => 'Settings',
-        'autocheck' => 'Autocheck', 'manual' => 'Manual',
+        'autocheck' => 'Autocheck', 'manual' => 'User manual', 'technical' => 'Technical manual',
     );
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab/year filters.
     $tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'summary';
@@ -1024,6 +1250,9 @@ function tca_admin() {
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only year selector.
     $year = isset( $_GET['year'] ) ? absint( $_GET['year'] ) : (int) current_time( 'Y' );
     if ( $year < 2000 || $year > 2100 ) $year = (int) current_time( 'Y' );
+    // Reconcile issued Billing cancellation documents before reading the ledger so
+    // missed issuance hooks are backfilled in Sales, Summary and fiscal reports.
+    tca_sync_billing_cancellation_rectifications( $year );
     $rows = tca_rows( $year );
     $summary = tca_summary( $rows );
     $paid_by_id = TCA_Status_Colors::paid_by_entry_for_year( $year );
@@ -1031,8 +1260,20 @@ function tca_admin() {
     $tab_statuses['treasury'] = TCA_Status_Colors::treasury_for_year(
         $year, $rows, $paid_by_id, count( $rows ) >= 400
     );
-    echo '<div class="wrap tca-accounting-admin"><h1>' . esc_html__( 'TaxoCommerce Accounting', 'taxocommerce-accounting' ) . ' <small>v' . esc_html( TCA_VERSION ) . '</small></h1>';
-    echo '<p>' . esc_html__( 'Fiscal register, VAT review, supplier invoices and export. No tax return is filed automatically.', 'taxocommerce-accounting' ) . '</p>';
+    echo '<div class="wrap tca-accounting-admin">';
+    echo '<header class="tca-family-hero"><span class="tca-family-emblem dashicons dashicons-calculator" aria-hidden="true"></span>';
+    echo '<div class="tca-family-summary"><p class="tca-family-eyebrow">TaxoCommerce</p><h1>' . esc_html__( 'TaxoCommerce Accounting', 'taxocommerce-accounting' ) . '</h1>';
+    echo '<p>' . esc_html__( 'Fiscal register, VAT review, supplier invoices and export. No tax return is filed automatically.', 'taxocommerce-accounting' ) . '</p></div>';
+    $history_file = plugin_dir_path( __FILE__ ) . 'CHANGELOG.md';
+    echo '<div class="tca-family-history">';
+    if ( is_readable( $history_file ) ) {
+        $history = file_get_contents( $history_file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a bundled local changelog only.
+        if ( is_string( $history ) && '' !== trim( $history ) ) {
+            echo '<details><summary>' . esc_html__( 'Version history and improvements', 'taxocommerce-accounting' ) . '</summary><pre>' . esc_html( $history ) . '</pre></details>';
+        }
+    }
+    echo '</div><div class="tca-family-meta"><strong>' . esc_html__( 'Version', 'taxocommerce-accounting' ) . ' ' . esc_html( TCA_VERSION ) . '</strong>';
+    echo '<span>' . esc_html__( 'Last updated', 'taxocommerce-accounting' ) . ': 2026-12-24</span></div></header>';
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice key.
     $notice = isset( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '';
     if ( $notice ) {
@@ -1047,6 +1288,9 @@ function tca_admin() {
             'correction_invalid'    => __( 'Could not correct the entry. Check all fields and the mandatory reason.', 'taxocommerce-accounting' ),
             'correction_unchanged'  => __( 'No data changed; nothing was recorded.', 'taxocommerce-accounting' ),
             'correction_failed'     => __( 'The correction failed. The previous ledger entry was retained.', 'taxocommerce-accounting' ),
+            'draft_cancelled'       => __( 'The unissued WooCommerce draft was cancelled and its audit history was saved.', 'taxocommerce-accounting' ),
+            'cancel_not_allowed'    => __( 'This draft cannot be cancelled: confirm the order is cancelled, no invoice has been issued and no payment is linked.', 'taxocommerce-accounting' ),
+            'cancel_failed'         => __( 'Could not cancel this draft. The original accounting record was retained.', 'taxocommerce-accounting' ),
             'review_zero_vat'      => __( 'This WooCommerce sale has zero VAT. Check its issued invoice and confirm the domestic VAT treatment before validating it.', 'taxocommerce-accounting' ),
             'invoice_mismatch'     => __( 'Accounting totals do not match the immutable issued invoice. Validation was blocked; reconcile the original document and WooCommerce order.', 'taxocommerce-accounting' ),
             'settlement_saved'     => __( 'Actual payment/receipt recorded in Treasury.', 'taxocommerce-accounting' ),
@@ -1086,7 +1330,7 @@ function tca_admin() {
     }
     echo '</nav><p class="tca-status-legend">' .
         '<span class="tca-status-label tca-state-closed">' .
-        esc_html__( 'Green: validated and payment linked', 'taxocommerce-accounting' ) . '</span> ' .
+        esc_html__( 'Green: validated and reconciled (payment or fiscal compensation)', 'taxocommerce-accounting' ) . '</span> ' .
         '<span class="tca-status-label tca-state-pending">' .
         esc_html__( 'Amber: pending validation, payment link or repayment', 'taxocommerce-accounting' ) . '</span> ' .
         '<span class="tca-status-label tca-state-error">' .
@@ -1211,6 +1455,16 @@ function tca_admin() {
         echo '</select></label></p>';
         echo '<p><label>' . esc_html__( 'Only payments received since', 'taxocommerce-accounting' ) .
             ' <input type="date" name="auto_receipts_since" value="' . esc_attr( $settings['auto_receipts_since'] ) . '" required></label></p>';
+        echo '<h3>' . esc_html__( 'Tax administration and advisor', 'taxocommerce-accounting' ) . '</h3>';
+        echo '<p><label>' . esc_html__( 'Administration', 'taxocommerce-accounting' ) . ' <select name="territory">';
+        foreach ( TCA_Advisor_Pack::profiles() as $key => $profile ) {
+            echo '<option value="' . esc_attr( $key ) . '" ' . selected( (string) $settings['territory'], $key, false ) . '>' . esc_html( $profile['authority'] . ' (' . $profile['tax_name'] . ')' ) . '</option>';
+        }
+        echo '</select></label></p>';
+        echo '<p class="description">' . esc_html( TCA_Advisor_Pack::NOTICE ) . '</p>';
+        echo '<p><label><input type="checkbox" name="manager_enabled" value="1" ' . checked( 1, (int) $settings['manager_enabled'], false ) . '> ' . esc_html__( 'Email a quarterly working pack to the advisor', 'taxocommerce-accounting' ) . '</label></p>';
+        echo '<p><label>' . esc_html__( 'Advisor email', 'taxocommerce-accounting' ) . ' <input type="email" name="manager_email" value="' . esc_attr( (string) $settings['manager_email'] ) . '"></label></p>';
+        echo '<p><label>' . esc_html__( 'Send on this day of April, July, October and January', 'taxocommerce-accounting' ) . ' <input type="number" min="1" max="28" name="manager_send_day" value="' . esc_attr( (string) $settings['manager_send_day'] ) . '"></label></p>';
         echo '<p class="description">' . esc_html__( 'When an eligible WooCommerce order is synchronised, post its confirmed receipt once to this bank. Earlier payments remain available for manual reconciliation in Treasury. Fees and bank net deposits may need separate entries.', 'taxocommerce-accounting' ) . '</p>';
         submit_button( __( 'Save settings', 'taxocommerce-accounting' ) );
         echo '</form>';
@@ -1237,12 +1491,10 @@ function tca_admin() {
         echo '</table><p>' . esc_html__( 'Failure of draft/review checks means fiscal data needs validation, not that the plugin runtime has failed.', 'taxocommerce-accounting' ) . '</p>';
         $autocheck_url = wp_nonce_url( add_query_arg( array( 'action' => 'tca_autocheck_download', 'year' => $year ), admin_url( 'admin-post.php' ) ), 'tca_autocheck_download' );
         echo '<p><a class="button button-secondary" href="' . esc_url( $autocheck_url ) . '">' . esc_html__( 'Download Autocheck JSON', 'taxocommerce-accounting' ) . '</a></p>';
-    } else {
-        echo '<h2>' . esc_html__( 'User guide', 'taxocommerce-accounting' ) . '</h2>';
-        echo '<p>' . esc_html__( '1. Set the start date; 2. import paid WooCommerce orders page by page; 3. enter actual supplier invoices and expenses; 4. verify tax classification and the issued invoice before validating an entry; 5. review months and export the ledger for your accountant.', 'taxocommerce-accounting' ) . '</p>';
-        echo '<h2>' . esc_html__( 'Developer guide', 'taxocommerce-accounting' ) . '</h2>';
-        echo '<p>' . esc_html__( 'All records live in a dedicated WordPress-prefix table, with unique source/source_id keys. Imports use WooCommerce WC_Order APIs and never change orders. No TaxoCommerce sibling is required. Validated entries are immutable; corrections need a new adjustment record in a later version.', 'taxocommerce-accounting' ) . '</p>';
-        echo '<p>' . esc_html__( 'Supplier PDF originals can be attached to saved purchase and expense rows. Downloads require WordPress authentication. The files are encrypted at rest using the current site salts; preserve those salts in backups. CSV/JSON exports do not include PDFs.', 'taxocommerce-accounting' ) . '</p>';
+    } elseif ( 'manual' === $tab ) {
+        tca_render_user_manual();
+    } elseif ( 'technical' === $tab ) {
+        tca_render_technical_manual();
     }
     echo '</div></div>';
 }

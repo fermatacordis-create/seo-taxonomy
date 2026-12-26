@@ -1,3 +1,21 @@
+## [0.2.71] — 2026-12-18 — Control de escaneos Images (#3730)
+
+- Procesos consulta el estado real de los escaneos de Images, incluidos los huérfanos, y solicita la parada por identificador de ejecución. Conserva compatibilidad con versiones anteriores.
+
+## [0.2.70] — 2026-12-15 — Parada de procesos propios (#3692)
+
+- Processes now lists the current administrator's storage inventory and self Code Check. Independent generation-bound stop markers prevent a late saved checkpoint from restarting a stopped scan. Storage has its own server-side Stop button; an explicit new analysis starts a new generation. Code Check can explicitly resume with a new generation and retained results.
+- Strengthen existing family/module validation stop markers. Keep the existing native plugin adapters and protected WordPress/WooCommerce queues; never kill active PHP or release another request's lock. Stops affect the current administrator/site's own reports only.
+- Regression checks for stale checkpoints, stale IDs, permissions and isolation. Issue #3692.
+
+## [0.2.69] — 2026-12-14 — Total de Media visible (#3639)
+
+- Show a single visible Media size (images including thumbnails) above the existing storage inventory, using its saved image-byte total and updating from the same batches. Display an unmeasured dash, not a false zero; clarify the existing analysis button. No new scanner, data changes, automatic tasks or changes to cleanup. Issue #3639.
+
+## [0.2.68] — 2026-12-14 — Inventario de almacenamiento por carpetas (#3623)
+
+- Add a separate, read-only on-demand storage inventory: measure logical bytes, files, directories and symbolic links in configured WordPress uploads, plugins, MU-plugins, themes and other wp-content folders without double-counting nested roots. Show image files including thumbnails, other uploads, inclusive two-level folder breakdowns and estimated inode counts; disclose hardlinks, omissions, scope and limits. Browser-driven bounded batches with five speeds, explicit pause/resume, private expiring per-user/site state and stale-cursor protection. Multisite scans only current-site uploads. Preserve the existing cleanup and log rotation unchanged; no filesystem writes or deletion, no scheduled scans. Issue #3623.
+
 ## [0.2.67] — 2026-12-12 — Ejecuciones y trabajos activos en Procesos (#3543)
 
 - Diferenciar las peticiones PHP efectivamente observadas (AJAX/admin-post, WP-Cron y Action Scheduler de la familia) de los estados lógicos guardados de los plugins y de las colas simplemente programadas. El observador registra un pequeño marcador temporal por ejecución; no registra argumentos ni credenciales y solo consulta los registros al abrir la pestaña administrativa. El cierre normal o de PHP elimina el marcador.

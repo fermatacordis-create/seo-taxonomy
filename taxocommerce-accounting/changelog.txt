@@ -1,3 +1,24 @@
+= 0.1.47 (2026-12-25) =
+* Treat a validated original sale and its exact validated Billing total-cancellation credit note as fiscal compensation only when document link, party, currency, tax treatment and opposite totals match. No cash receipt/refund or Treasury movement is required; unmatched rectifications remain pending. Regression coverage added. Issue #3788. No WooCommerce data changes.
+
+= 0.1.46 (2026-12-25) =
+* Start optional payment account, date and amount fields disabled; enable them only after explicit confirmation of a real payment. Fiscal validation no longer gets blocked by the Treasury minimum amount. No zero-value movement or fiscal/WooCommerce data changes. Issue #3788. No production deployment.
+
+= 0.1.45 (2026-12-25) =
+* Preserve the fiscal sign in outstanding balances: negative credit notes display negative amounts, including partial balances. Keep actual Treasury settlement inputs as positive magnitudes and keep billing_void documents non-settleable. Regression coverage added. Issue #3788. No production deployment.
+
+= 0.1.44 (2026-12-25) =
+* Backfill issued total-cancellation rectifications from Billing before loading Accounting ledger rows; preserve original sale and prevent duplicate cash/refund movements. Issue #3788. No deployment.
+
+= 0.1.39 (2026-12-24) =
+* Add audited cancellation for unissued WooCommerce sale drafts only when the source order is cancelled and no linked invoice or payment exists. Preserve original values and history; exclude cancelled entries from pending review and reconciliation states. Issue #3777. No deployment.
+
+= 0.1.38 (2026-12-17) =
+* Add TaxoCommerce administration heading, historical changelog, separate user and technical manuals. No fiscal logic or stored data changed. Issue #3724.
+
+= 0.1.37 =
+* Working pack for the advisor: territory label, quarterly ZIP of validated sales and expenses, no official filing.
+
 = 0.1.36 (2026-12-08) =
 * Accept supplier credit notes as separate signed purchase, expense or intra-EU drafts: negative base/VAT with consistent signs, signed preview and CSV round-trip. Keep fiscal review and deduction percentages unchanged, post actual supplier refunds as positive-magnitude money-in settlements only after confirmation, and reject sign changes of settled documents. Preserve sales/customer refunds, asset depreciation, original invoices and existing data. Issue #3437.
 * Update the WordPress compatibility header to 7.2 following activation and checks in the current official environment.

@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.3.76
+Stable tag: 0.3.82
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,7 @@ TaxoCommerce Assistant builds searchable product knowledge from the site's WooCo
 * M12: automatic incremental maintenance and a manual continuous-training control. Re-examine changed products, product categories, pages, posts and available semantic sources with independent progress and audit records.
 * Search shortcode: [taxocommerce_dependiente_moderno].
 * Storefront cards include image, WooCommerce pricing, availability, direct product links and category references; ambiguous queries ask category-backed questions before products are recommended.
-* The public layout places the store's configured Dependiente featured image beside search, query trace and storefront results beneath, and actual product category information plus related navigation at full width below results.
+* The public layout places the store's configured Dependiente featured image beside search, with the query trace and result filters stacked in the left column and storefront results using the full right column; actual product category information plus related navigation follows at full width.
 * Editorial links require matching published article titles; optional cluster/hub, FAQ, VEVOR or Amazon sections must be supplied by an installed integration through the taxocommerce_dependiente_related_sections filter with actual validated URLs. Missing sources produce no empty or invented cards.
 * The customer query trace remains visible and the optional feedback rating appears after recommended cards.
 * Independent administration of learning progress, quality reports, knowledge transfers and local backups.
@@ -70,6 +70,9 @@ No. Core provides optional grouped administration.
 A new installation creates the Assistant's learning/lexicon/evidence schemas empty; it does NOT insert example tools, synonyms or knowledge from the developer's store. Only technical configuration, lesson definitions and generic language processing rules are bundled. On a first installation only, if the site's WooCommerce catalogue contains at least one published product, the plugin schedules its bounded L1-L10 learning through WordPress cron; training is not run synchronously during activation. If there are no published products, it stays idle until the administrator starts learning. Reactivation or updates never restart training automatically. After catalog learning, the Interpreter/Linguist builds evidence-backed lexical relationships from local products and taxonomy. Plugin upgrades do not erase existing learning. No sample dataset is installed automatically.
 
 == Changelog ==
+
+= 0.3.79 =
+ * L4 canonical Vocabulary evidence (#3675): optionally read active canonical product assignments with term, numeric value, range, units and original value, store and verify structured learned signals separately from native WooCommerce and textual evidence. Brand/model alone cannot pass L4. Distinguish absent provider, empty data and incomplete reads. Preserve L2/L9, ranking, thresholds and catalogue data. Re-run L4 individually to rebuild the snapshot.
 
 = 0.3.76 =
 * L2 native textual recovery (#3532): read full title, excerpt, product description, SKU, native tags, attributes, categories and brands before preview truncation. Keep the original WooCommerce catalogue as the lexical corpus, with compact source-field fingerprints and a single portable receipt per learned product revision, not duplicated descriptions. Retrieve original customer words independently of semantic rewriting, verify terms across native fields and preserve L4/L9 technical constraints. L2 samples up to three independent source-field probes per product; report receipt failures, changed sources, bounded candidate retrieval and source rank separately. M12 and individual product refresh use the same material. Only previous L2 reports are invalidated; no other lesson is reset or automatically launched. Native query pools and candidate checks are bounded; production-scale latency and coverage require validation on staging.

@@ -4,7 +4,7 @@ Tags: images, media, thumbnails, optimization, webp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.38
+Stable tag: 0.2.44
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,7 @@ TaxoCommerce Images manages WordPress Media and WooCommerce product images, incl
 * Media dashboard.
 * On-demand read-only Auto Test, 17 checks, user-specific temporary report (no new tables).
 * Bounded image audit in batches.
+* Autonomous unused/duplicate scan with persistent cursor, adaptive CPU priority 1–5, signed server continuation, native single-event recovery and live report statistics; no deletion during analysis.
 * Reports for missing ALT text, unattached images, missing physical files, oversized dimensions/bytes, missing registered thumbnails and generic titles.
 * Product-without-local-featured-image KPI when WooCommerce is active.
 * Explicit automatic product assignment reuses its own local Media or imports one image from this product's supplier registry/accepted inventory with three bounded source URL attempts per batch until all exact-product alternatives have been checked. Unresolved products remain available for manual assignment. External galleries remain unchanged.
@@ -54,6 +55,24 @@ TaxoCommerce Images manages WordPress Media and WooCommerce product images, incl
 * The reported CPU percentage is limited to the PHP request; it is not the server-wide CPU utilization.
 
 == Changelog ==
+
+= 0.2.44 =
+* WooCommerce category assignment falls back to registered supplier images of published products, safely importing into Media without changing product thumbnails or galleries.
+
+= 0.2.43 =
+* Parada persistente por ejecución de los escaneos y trabajos de Images, incluidos escaneos sin worker registrado. Controles de asignación unificados y parada independiente de las consultas en curso; conserva datos e imágenes ya asignadas.
+
+= 0.2.42 =
+* Hierarchical image inheritance from direct child hubs, categories and related products; paginated local candidates and cycle protection.
+
+= 0.2.41 =
+* Product assignment finds exact linked catalogue images independently of commercial status and shows inactive registered URLs for explicit manual review; preserves legacy lookup and other image assignments.
+
+= 0.2.40 =
+* Autonomous cleanup scan, server-side recovery and live progress statistics. Issue #3631.
+
+= 0.2.39 =
+* Safe pagination on empty reports and accurate active batch notification. Issue #3617.
 
 = 0.2.38 =
 * View and select registered supplier images for authorized local import, with HTTP/transport diagnostics. Issue #3609.
@@ -220,3 +239,4 @@ TaxoCommerce Images manages WordPress Media and WooCommerce product images, incl
 == Local plugin information ==
 
 The developer information panel shows only bundled `Description` metadata and an outbound `Plugin URI` link. No external request is made.
+

@@ -1,3 +1,62 @@
+## 2026-12-21 - Templates 0.4.72 (#3755)
+
+- Añade Borrar plantilla en Enrutamiento y en el editor, con confirmación, permisos de administrador y protección de diseños activos. Elimina las configuraciones del diseño inactivo por país y conserva PHP, rutas clásicas y JSON físicos históricos. #3755.
+
+## 2026-12-18 - Vocabulary Pro 0.1.36 (#3731)
+
+- Añade prefiltro por categoría de WooCommerce (o todas) a la exportación JSON portable de Vocabulary Pro; incluye subcategorías, mantiene maestros globales y exportación por lotes, sin alterar importación ni datos almacenados.
+
+## 2026-12-17 - Accounting 0.1.38 (#3724)
+
+- Estandariza cabecera e historial visual de Accounting, añade manual de usuario y manual técnico en pestañas independientes y corrige documentación desactualizada; no modifica asientos, impuestos, conciliaciones ni datos almacenados. PR y despliegue exclusivo de pruebas.
+
+## 2026-12-16 - Templates 0.4.71 (#3722)
+
+- Publicación explícita de la ficha de producto con JSON físico por diseño, mercado y dispositivo, usando el mismo adaptador público de FRONT/categorías. Bloques nativos de WooCommerce, imágenes externas y atributos canónicos opcionales; shortcode registrado opcional sin insertar Dependiente automáticamente. Rutas afiliado/piloto y PHP anterior sin publicar conservados. Guardar borrador no publica; recuperación y desactivación disponibles. El aviso de stock publicado usa el correo de administración y el nombre del sitio; PHP legado sin cambios. Corrige el parámetro obsoleto del bloque de categoría y los prefijos de los adaptadores nuevos. #3722.
+
+## 2026-12-16 - Regresión de publicador SVN (#3710)
+
+- Corregir la prueba de autorización del publicador SVN para validar las tres listas reales (autorización manual, empaquetado y publicación) y evitar el fallo `AssertionError: 3 != 2` antes de contactar con SVN. Sin cambios en los plugins ni publicación automática.
+
+## 2026-12-16 - Diagnóstico de publicación SVN (#3707)
+
+- El workflow manual de WordPress.org informa ahora por qué rechaza la publicación: plugin no autorizado, rama incorrecta, consulta fallida del HEAD remoto o revisión staging cambiada entre autorización y escritura SVN. Muestra ambos SHA en este último caso, antes de conectar con SVN. Conserva el bloqueo de versiones obsoletas, la confirmación manual, el Plugin Check oficial y las etiquetas inmutables. Prueba de regresión añadida. No modifica plugins ni publica automáticamente.
+
+## 2026-12-16 - Templates 0.4.70 (#3703)
+
+- Añade el elemento visual Filtros de productos a categorías WooCommerce, con publicación explícita y estado compartido con resultados, ordenación y paginación. Mantiene FRONT y categorías sin publicación. #3703.
+
+## 2026-12-16 - Publicación manual SVN de Mail Lite (#3699)
+
+- Añadir TaxoCommerce Mail Lite, aprobado por WordPress.org el 15/12/2026, al selector y las tres comprobaciones de autorización del publicador SVN. Mantener confirmación manual, revisión oficial estricta, rama staging y etiquetas inmutables. Actualizar la regresión del workflow. Sin cambios en los plugins ni publicación automática.
+
+## 2026-12-15 - Templates 0.4.69: FRONT publicado independiente (#3694)
+
+- FRONT publicado se resuelve antes del PHP comercial y utiliza un renderizador fijo independiente, incluso si existe una copia antigua en la biblioteca o se carga el enrutador legado. Publicación de dos JSON persistentes por diseño/mercado/dispositivo fuera del plugin, validación SHA-256, cambio atómico de referencia, recuperación desde la última publicación válida en base de datos y compatibilidad con publicaciones 0.4.68. Cabecera y pie publicados independientes, soporte de portada sin página estática y contenido opcional vacío sin retorno al cuerpo comercial. Diagnóstico de origen y pruebas completas de ruta, HTML, dispositivos, conflictos, restauración y fallos de escritura. Sin activaciones automáticas ni cambios en PRO. Issue #3694.
+
+## 2026-12-15 - Templates 0.4.68: intercambio JSON y publicación del cuerpo FRONT (#3681)
+
+- Intercambio JSON de cabecera, cuerpo y pie (cada componente y plantilla completa), con validación de esquema, ambos dispositivos, mercado y borradores separados de las publicaciones. El cuerpo FRONT puede publicarse, recuperarse o desactivarse explícitamente; conserva cabecera, pie y JSON-LD y recurre al PHP anterior cuando no hay publicación aplicable. Listados nativos de categorías, servicios/productos y páginas hijas; shortcodes registrados. Las demás familias conservan sus renderizadores y borradores. Sin cambios automáticos de rutas ni publicaciones. Issue #3681.
+
+## 2026-12-14 - System Check 0.2.69: total de Media visible (#3639)
+
+- Una línea Media con el tamaño de imágenes y miniaturas del inventario existente. Sin nuevo escáner ni modificaciones de limpieza.
+
+## 2026-12-14 - Sesión FTPS ágil por entorno (#3636)
+
+- Reutiliza una conexión FTPS por entorno para el delta pendiente, limita los reintentos de conexión a tres por destino y prioriza Core e Images cuando cambian. Conserva rutas aisladas, verificación SHA-256, instalaciones existentes y referencia acumulativa de entrega; no modifica los YAML ni PRO.
+
+## 2026-12-14 - Subida a stating + focazul agil (#3627)
+
+- Solo copia el delta Git pendiente desde la última entrega automática válida (referencia inicial histórica verificada). Un job por entorno; no chequeo de toda la familia, ni reconciliación automática completa de Core, ni instalación o borrado remoto. Verificación limitada a archivos seleccionados. Se conservan las vías manuales y los YAML de PRO.
+
+## 2026-12-14 - System Check 0.2.68: inventario de carpetas (#3623)
+
+- Diagnóstico de bytes, imágenes y archivos/directorios por raíces nativas de WordPress, progreso por bloques, estimación de inodos y desglose; sin borrar ni modificar archivos, sin cron y separado del limpiador actual. Versionado, documentación, traducciones y pruebas. Despliegue selectivo autorizado solo en instalaciones de prueba; no PRO.
+## 2026-12-14 - Subida automática a STAGING y Focazul (#3625)
+
+- Cada merge a staging activa la entrega a instalaciones existentes de ambos entornos. Primera ejecución recupera versiones pendientes; posteriores usan una referencia de entregas automáticas verificadas y comparan SHA-256 de los módulos cambiados. Sin instalación automática de plugins ausentes ni borrado de archivos. Se conservan las entregas manuales y publicación de paquetes; las pruebas se mantienen en PR. PRO y sus workflows no se modifican.
+
 ## 2026-12-13 - Core 0.4.91: reordenar menús nativos (#3599)
 
 - Controles Subir/Bajar por nivel en menús clásicos y de bloques, manteniendo submenús, identidad y guardado explícito. Validación de permutaciones de hermanos y conservación de bloques no gestionados; misma fuente para WordPress.org, STAGING y Focazul. Versionado, documentación, traducciones y pruebas de regresión; sin cambios de otros plugins ni producción.
@@ -1019,4 +1078,3 @@ Primera versión funcional de **TaxoCommerce SEO**.
 Incluye la infraestructura inicial del proyecto y las primeras
 herramientas para gestionar relaciones SEO, páginas estructurales y
 organización semántica del catálogo.
-

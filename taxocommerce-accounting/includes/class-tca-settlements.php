@@ -35,7 +35,8 @@ final class TCA_Settlements {
     }
 
     public static function outstanding( $total, $already_paid ) {
-        return max( 0.0, round( abs( (float) $total ) - (float) $already_paid, 2 ) );
+        $remaining = max( 0.0, round( abs( (float) $total ) - (float) $already_paid, 2 ) );
+        return (float) $total < 0 ? -$remaining : $remaining;
     }
 
     public static function sum( $entry_id ) {
@@ -77,13 +78,18 @@ final class TCA_Settlements {
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Validate chosen account still exists.
         $account = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', TCA_Treasury::accounts_table(), $account_id ) );
-        if ( ! $entry || ! in_array( $entry->kind, array( 'sale', 'refund', 'purchase', 'expense', 'asset', 'intra' ), true ) ||
+        if ( ! $entry || 'billing_void' === (string) $entry->source || ! in_array( $entry->kind, array( 'sale', 'refund', 'purchase', 'expense', 'asset', 'intra' ), true ) ||
             ! $account || ! in_array( $account->kind, array( 'cash', 'bank' ), true ) ||
             $date < $account->opened_on ||
-            $amount > self::outstanding( $entry->amount_total, self::sum( $entry_id ) ) ) {
+            $amount > abs( self::outstanding( $entry->amount_total, self::sum( $entry_id ) ) ) ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Invalid settlement never posts movement.
             $wpdb->query( 'ROLLBACK' );
             return new WP_Error( 'settlement_invalid', __( 'Payment exceeds the outstanding amount or has invalid dates/account.', 'taxocommerce-accounting' ) );
+        }
+        if ( self::has_unlinked_manual_movement( $entry, $account_id ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Do not duplicate a cash movement already entered manually.
+            $wpdb->query( 'ROLLBACK' );
+            return new WP_Error( 'settlement_existing_movement', __( 'A matching manual Treasury movement already exists. Link or reconcile that movement instead of recording the refund again.', 'taxocommerce-accounting' ) );
         }
         $direction = self::direction( $entry->kind, $entry->amount_total );
         // Monetary movements are positive magnitudes; direction follows the document.
@@ -133,11 +139,14 @@ final class TCA_Settlements {
     }
 
     public static function render( $entry, $paid_override = null ) {
-        $total = abs( (float) $entry->amount_total );
         $paid = null === $paid_override ? self::sum( (int) $entry->id ) : (float) $paid_override;
-        $due = self::outstanding( $total, $paid );
-        echo '<p><strong>' . esc_html__( 'Paid/received:', 'taxocommerce-accounting' ) . '</strong> ' . esc_html( tca_money( $paid ) ) . ' / ' . esc_html( tca_money( $total ) ) . '</p>';
-        if ( $due <= 0 ) {
+        $due = self::outstanding( $entry->amount_total, $paid );
+        echo '<p><strong>' . esc_html__( 'Paid/received:', 'taxocommerce-accounting' ) . '</strong> ' . esc_html( tca_money( $paid ) ) . ' · <strong>' . esc_html__( 'Outstanding:', 'taxocommerce-accounting' ) . '</strong> ' . esc_html( tca_money( $due ) ) . '</p>';
+        if ( abs( $due ) <= 0.001 ) {
+            return;
+        }
+        if ( 'billing_void' === (string) $entry->source ) {
+            echo '<p class="description">' . esc_html__( 'This is a fiscal cancellation credit note, not a cash refund. Treasury settlements are disabled for this document.', 'taxocommerce-accounting' ) . '</p>';
             return;
         }
         $accounts = self::accounts();
@@ -158,10 +167,10 @@ final class TCA_Settlements {
         }
         echo '</select></label> ';
         echo '<label>' . esc_html__( 'Payment date', 'taxocommerce-accounting' ) . ' <input type="date" name="posted_on" value="' . esc_attr( $entry->fiscal_date <= current_time( 'Y-m-d' ) ? $entry->fiscal_date : current_time( 'Y-m-d' ) ) . '" required></label> ';
-        echo '<label>' . esc_html__( 'Amount', 'taxocommerce-accounting' ) . ' <input type="number" step="0.01" min="0.01" max="' . esc_attr( number_format( $due, 2, '.', '' ) ) . '" name="amount" value="' . esc_attr( number_format( $due, 2, '.', '' ) ) . '" required></label> ';
+        echo '<label>' . esc_html__( 'Actual amount paid/received', 'taxocommerce-accounting' ) . ' <input type="number" step="0.01" min="0.01" max="' . esc_attr( number_format( abs( $due ), 2, '.', '' ) ) . '" name="amount" value="" placeholder="0.00" required></label> ';
         submit_button( 'in' === self::direction( $entry->kind, $entry->amount_total ) ? __( 'Record receipt', 'taxocommerce-accounting' ) : __( 'Record payment', 'taxocommerce-accounting' ), 'secondary small', 'submit', false );
         echo '</form>';
-        echo '<p class="description">' . esc_html__( 'Record only actual bank/cash payments. Importing or validating an invoice never assumes it was paid.', 'taxocommerce-accounting' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'Leave the amount blank until a real payment or receipt has occurred. Enter only the amount actually received or paid; do not copy the invoice total unless it was really collected or paid. A zero amount cannot create a Treasury movement.', 'taxocommerce-accounting' ) . '</p>';
     }
 
     /**
@@ -189,7 +198,7 @@ final class TCA_Settlements {
             return;
         }
         $new_invoice = null === $entry_or_total;
-        $amount = is_object( $entry_or_total ) ? self::outstanding( $entry_or_total->amount_total, self::sum( (int) $entry_or_total->id ) ) : abs( (float) $entry_or_total );
+        $amount = is_object( $entry_or_total ) ? abs( self::outstanding( $entry_or_total->amount_total, self::sum( (int) $entry_or_total->id ) ) ) : abs( (float) $entry_or_total );
         if ( $amount <= 0 && ! $new_invoice ) {
             return;
         }
@@ -200,20 +209,20 @@ final class TCA_Settlements {
             esc_attr( $out_label ) . '" data-payment-in-label="' . esc_attr( $in_label ) . '">' .
             esc_html( 'in' === self::direction( $kind, $total ) ? $in_label : $out_label ) .
             '</strong></label></p>';
-        echo '<p class="description">' . esc_html__( 'Select this only if the payment actually occurred. It immediately creates a linked cash/bank movement when this form is saved; leave unchecked for unpaid invoices.', 'taxocommerce-accounting' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'Select this only if a payment actually occurred. The amount starts at 0.00: enter the real amount received or paid. Leave unchecked when nothing was collected or paid; no Treasury movement will be created.', 'taxocommerce-accounting' ) . '</p>';
         echo '<input type="hidden" name="tca_payment_key" value="' . esc_attr( wp_generate_uuid4() ) . '">';
-        echo '<label>' . esc_html__( 'Bank or cash account', 'taxocommerce-accounting' ) . ' <select name="tca_payment_account_id">';
+        echo '<label>' . esc_html__( 'Bank or cash account', 'taxocommerce-accounting' ) . ' <select name="tca_payment_account_id" disabled>';
         echo '<option value="0">' . esc_html__( 'Select an account', 'taxocommerce-accounting' ) . '</option>';
         foreach ( $accounts as $account ) {
             echo '<option value="' . esc_attr( (string) $account->id ) . '">' . esc_html( $account->name . ' (' . $account->kind . ')' ) . '</option>';
         }
         echo '</select></label> ';
         echo '<label>' . esc_html__( 'Actual payment date', 'taxocommerce-accounting' ) .
-            ' <input type="date" name="tca_payment_date" value="' . esc_attr( $date <= current_time( 'Y-m-d' ) ? $date : current_time( 'Y-m-d' ) ) . '"></label> ';
+            ' <input type="date" name="tca_payment_date" disabled value="' . esc_attr( $date <= current_time( 'Y-m-d' ) ? $date : current_time( 'Y-m-d' ) ) . '"></label> ';
         echo '<label>' . esc_html__( 'Amount', 'taxocommerce-accounting' ) .
-            ' <input type="number" name="tca_payment_amount" min="0.01" step="0.01"' .
+            ' <input type="number" name="tca_payment_amount" disabled min="0.01" step="0.01"' .
             ( $new_invoice ? '' : ' max="' . esc_attr( number_format( $amount, 2, '.', '' ) ) . '"' ) .
-            ' value="' . esc_attr( $new_invoice ? '' : number_format( $amount, 2, '.', '' ) ) . '" placeholder="' . esc_attr__( 'Invoice total including VAT', 'taxocommerce-accounting' ) . '"></label></div>';
+            ' value="0.00" placeholder="' . esc_attr__( 'Actual amount paid/received', 'taxocommerce-accounting' ) . '"></label></div>';
     }
 
     /**
@@ -229,9 +238,9 @@ final class TCA_Settlements {
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live reconciliation must read approved entries and linked settlements.
         return (array) $wpdb->get_results( $wpdb->prepare(
-            'SELECT e.id,e.kind,e.fiscal_date,e.document_no,e.party,e.amount_total,e.status FROM %i AS e WHERE e.fiscal_date >= %s AND e.fiscal_date <= %s AND e.status = %s AND e.kind IN (%s,%s,%s,%s,%s,%s) AND ABS(e.amount_total) > COALESCE((SELECT SUM(m.amount) FROM %i AS s INNER JOIN %i AS m ON m.id = s.movement_id WHERE s.entry_id = e.id),0) ORDER BY e.fiscal_date ASC,e.id ASC LIMIT %d',
+            'SELECT e.id,e.kind,e.fiscal_date,e.document_no,e.party,e.amount_total,e.status FROM %i AS e WHERE e.fiscal_date >= %s AND e.fiscal_date <= %s AND e.status = %s AND e.source <> %s AND e.kind IN (%s,%s,%s,%s,%s,%s) AND ABS(e.amount_total) > COALESCE((SELECT SUM(m.amount) FROM %i AS s INNER JOIN %i AS m ON m.id = s.movement_id WHERE s.entry_id = e.id),0) ORDER BY e.fiscal_date ASC,e.id ASC LIMIT %d',
             tca_table(), $year . '-01-01',
-            $year . '-12-31', 'validated', 'purchase', 'expense', 'asset', 'intra', 'sale', 'refund',
+            $year . '-12-31', 'validated', 'billing_void', 'purchase', 'expense', 'asset', 'intra', 'sale', 'refund',
             self::table(), TCA_Treasury::movements_table(), $limit
         ) );
     }
@@ -239,15 +248,23 @@ final class TCA_Settlements {
     /** Keep already-entered manual cash/bank payments from being duplicated. */
     private static function has_unlinked_manual_movement( $entry, $account_id ) {
         global $wpdb;
-        if ( '' === (string) $entry->document_no ) {
+        if ( '' === (string) $entry->document_no && 'wc_refund' !== (string) $entry->source ) {
             return false;
         }
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Detect existing unlinked bank payment by identical account and invoice reference, including partial manual payments.
-        $movement_id = $wpdb->get_var( $wpdb->prepare(
-            'SELECT m.id FROM %i AS m LEFT JOIN %i AS s ON m.id = s.movement_id WHERE m.account_id = %d AND m.direction = %s AND m.reference = %s AND s.movement_id IS NULL LIMIT 1',
-            TCA_Treasury::movements_table(), self::table(), absint( $account_id ), self::direction( $entry->kind, $entry->amount_total ),
-            (string) $entry->document_no
-        ) );
+        $sql = 'SELECT m.id FROM %i AS m LEFT JOIN %i AS s ON m.id = s.movement_id WHERE m.account_id = %d AND m.direction = %s AND s.movement_id IS NULL AND (m.reference = %s';
+        $args = array(
+            TCA_Treasury::movements_table(), self::table(), absint( $account_id ),
+            self::direction( $entry->kind, $entry->amount_total ), (string) $entry->document_no,
+        );
+        if ( 'wc_refund' === (string) $entry->source && absint( $entry->source_id ) ) {
+            $refund_reference = 'Refund #' . absint( $entry->source_id );
+            $sql .= ' OR m.reference = %s OR m.reference LIKE %s';
+            $args[] = $refund_reference;
+            $args[] = $wpdb->esc_like( $refund_reference . ' /' ) . '%';
+        }
+        $sql .= ') LIMIT 1';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Detect existing unlinked bank payments by invoice reference or immutable WooCommerce refund ID.
+        $movement_id = $wpdb->get_var( $wpdb->prepare( $sql, $args ) );
         return ! empty( $movement_id );
     }
 

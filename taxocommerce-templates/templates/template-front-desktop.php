@@ -68,7 +68,6 @@ $schema_front = array(
 <?php echo wp_json_encode($schema_front, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>
 </script>
 <?php
-
 /* ==========================================================
    IMAGENES DE PRODUCTO
    Orden estricto y sin prechequeos HTTP desde PHP:

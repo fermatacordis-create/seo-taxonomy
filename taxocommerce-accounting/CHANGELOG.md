@@ -1,3 +1,65 @@
+## 0.1.47 — 2026-12-25 — Compensación fiscal de anulaciones totales (#3788)
+
+- Reconoce como compensación fiscal la pareja validada de factura original y rectificativa total de Billing solo cuando coinciden el número de factura enlazado, tercero, moneda, tratamiento fiscal e importes opuestos.
+- No exige cobros ni reembolsos en Tesorería para esa pareja y elimina el aviso de pago no vinculado. Una rectificativa sin pareja exacta sigue pendiente.
+- Añade regresiones para la pareja correcta y para vínculos o importes discordantes. No modifica facturas, pedidos, reembolsos ni movimientos bancarios.
+
+## 0.1.46 — 2026-12-25 — Validación fiscal sin cobro obligatorio (#3788)
+
+- Los campos de cuenta, fecha e importe de pago empiezan desactivados en el formulario de validación. Solo se habilitan al marcar expresamente que hubo un pago real.
+- Evita que el mínimo de 0,01 € del movimiento de tesorería bloquee la validación fiscal con saldo pendiente. No permite movimientos de importe cero ni cambia facturas, rectificativas, pedidos, reembolsos o tesorería.
+
+## 0.1.45 — 2026-12-25 — Saldo pendiente con signo en rectificativas (#3788)
+
+- Conserva el signo fiscal del documento al calcular y mostrar el saldo pendiente: las facturas negativas muestran un saldo negativo, también con liquidaciones parciales.
+- Mantiene los importes de pagos reales como magnitudes positivas para los formularios y las operaciones de tesorería; los documentos billing_void siguen sin permitir liquidaciones.
+- Añade regresiones para saldos negativos completos y parciales. Sin cambios en facturas, pedidos, reembolsos ni movimientos existentes.
+
+## 0.1.44 — 2026-12-25 — Importación de anulaciones emitidas desde Billing (#3788)
+
+- Añade una reconciliación de lectura acotada del registro de anulaciones emitidas de TaxoCommerce Billing antes de cargar el libro contable. Recupera rectificativas cuyo evento de emisión no fue recibido y crea el asiento negativo independiente mediante la identidad idempotente `billing_void`.
+- Mantiene la factura original intacta, deja ambos documentos en borrador para revisión conjunta y no crea ni modifica reembolsos, cobros o movimientos de tesorería. Billing sigue siendo opcional.
+- Añade regresión para el evento de emisión y la importación de recuperación. Sin despliegue.
+
+## 0.1.43 — 2026-12-25 — Resumen de cobros y saldo pendiente (#3794)
+
+- El resumen de liquidaciones muestra por separado el importe realmente pagado/cobrado y el saldo pendiente; nunca presenta el total de la factura como si fuera un cobro.
+- El campo para registrar un movimiento real empieza vacío (0,00 como indicación), mantiene el mínimo de 0,01 € y explica que no debe registrarse un movimiento hasta que exista un pago/cobro efectivo.
+- Añade regresiones para la separación entre cobros reales y saldo pendiente. No modifica facturas, pedidos WooCommerce, pagos ni movimientos existentes. Sin despliegue.
+
+## [0.1.42] — 2026-12-25 — Importe real de cobro separado del total fiscal (#3790)
+
+- Los formularios de liquidación dejan de rellenar el importe real con el total pendiente de la factura. Empiezan en 0,00 € y exigen introducir el importe efectivamente cobrado o pagado.
+- El total fiscal y los cobros/pagos registrados siguen siendo datos independientes. Un importe cero o una casilla de confirmación desmarcada no genera movimientos de caja/banco.
+- Añade regresión para ambos formularios y mantiene la validación de importe positivo al registrar un movimiento. Issue #3790.
+
+## 0.1.41 — 2026-12-24 — Compensación contable de anulaciones totales (#3788)
+
+- Al emitirse una rectificativa negativa de anulación desde Billing, crea un asiento fiscal independiente de tipo devolución en borrador, enlazado por número de documento y pedido. Conserva intacta la venta original y sus importes; la pareja queda pendiente de revisión/validación para compensación neta cero.
+- Rechaza la vinculación si no existe la venta original correspondiente, sus importes/documento no coinciden o hay liquidaciones/pagos registrados. No crea cobros, pagos ni movimientos de caja/banco. Issue #3788.
+
+## 0.1.40 — 2026-12-24 — Enlace de rectificativas de devolución WooCommerce (#3782)
+
+- Vincula cada rectificativa negativa emitida por Billing con el registro de reembolso WooCommerce ya importado, usando el ID exacto del reembolso y verificando base, IVA e importe total negativos.
+- Conserva el asiento como borrador para revisión y validación manual. No duplica el registro, no cambia el reembolso de WooCommerce y no crea movimientos de tesorería; el pago real al cliente se concilia por separado.
+- No modifica asientos validados ni registros editados manualmente. La conciliación también detecta movimientos manuales de tesorería por referencia o ID del reembolso y bloquea duplicados. Issue #3782.
+
+## 0.1.39 — 2026-12-24 — Cancelación auditada de borradores WooCommerce (#3777)
+
+- Añadir «Cancelar borrador» junto a «Corregir asiento» exclusivamente para ventas WooCommerce en borrador cuyo pedido esté cancelado, sin factura fiscal emitida y sin cobros vinculados. Revalidar todas las condiciones en servidor y exigir permisos y nonce.
+- Cambiar únicamente el estado del asiento propio a `cancelled`, conservar documento e importes originales y registrar motivo, usuario y snapshots antes/después en el historial existente dentro de una transacción. No modificar pedidos, facturas, pagos ni movimientos de tesorería.
+- Mostrar las entradas canceladas como tales y excluirlas de pendientes, incidencias y estados de conciliación; conservarlas en el registro y las exportaciones. Los documentos emitidos y los asientos con pagos no pueden cancelarse mediante esta acción.
+- Pruebas de regresión añadidas para navegación, estado y condiciones de cancelación. Issue #3777. Sin despliegue.
+
+## 0.1.38 — 2026-12-17 — Accounting administration and documentation (#3724)
+
+- Add a self-contained TaxoCommerce heading with the bundled version history, release metadata and separate User manual / Technical manual sections. Replace obsolete one-paragraph guidance with functional procedures covering fiscal drafts, invoice originals, settlements, tax reporting, backups and independent plugin architecture. No database or financial transaction changes; issue #3724.
+- Document two existing `php://temp` memory-stream operations in advisor CSV generation for WordPress Plugin Check; no file I/O or financial behaviour changed.
+
+## 0.1.37 — 2026-12 — Advisor quarterly working pack
+
+- Add a tax-administration working pack for an advisor: territory profile, quarterly ZIP exports of validated sales and purchases/expenses. These exports do not constitute an official tax filing.
+
 ## 0.1.36 — 2026-12-08 — Supplier credit notes (#3437)
 
 - Accept supplier credit notes as separate signed purchase, expense or intra-EU drafts: negative base/VAT with consistent signs, signed preview and CSV round-trip. Keep fiscal review and deduction percentages unchanged, post actual supplier refunds as positive-magnitude money-in settlements only after confirmation, and reject sign changes of settled documents. Preserve sales/customer refunds, asset depreciation, original invoices and existing data. Issue #3437.

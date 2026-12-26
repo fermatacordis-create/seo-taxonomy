@@ -1,3 +1,33 @@
+## 2026-12-23 - Templates 0.4.74 (#3771)
+
+- Corrige la asociación del editor PHP con las rutas del catálogo TaxoCommerce: cluster, hubs, landings y roles personalizados. El editor abre el PHP original integrado y al guardar actualiza la asignación pública para que el enrutador cargue el archivo persistente editado. Añade regresiones para la resolución de destinos y conserva los fallbacks nativos. #3771.
+
+## 2026-12-23 - Templates 0.4.73 (#3771)
+
+- Generaliza la publicación del cuerpo visual para las rutas de plantilla de página admitidas por el editor. La composición publicada por diseño, mercado y dispositivo se selecciona en la petición pública; se conserva el PHP original como fallback y se amplían los bloques de archivo, fecha y autor. No se sobrescriben archivos PHP. #3771.
+
+## 2026-12-21 - Templates 0.4.72 (#3755)
+
+- Añade Borrar plantilla en Enrutamiento y en el editor, con confirmación, permisos de administrador y protección de diseños activos. Elimina las configuraciones del diseño inactivo por país y conserva PHP, rutas clásicas y JSON físicos históricos. #3755.
+
+## 2026-12-16 - Templates 0.4.71 (#3722)
+
+- Publicación explícita de la ficha de producto con JSON físico por diseño, mercado y dispositivo, usando el mismo adaptador público de FRONT/categorías. Bloques nativos de WooCommerce, imágenes externas y atributos canónicos opcionales; shortcode registrado opcional sin insertar Dependiente automáticamente. Rutas afiliado/piloto y PHP anterior sin publicar conservados. Guardar borrador no publica; recuperación y desactivación disponibles. El aviso de stock publicado usa el correo de administración y el nombre del sitio; PHP legado sin cambios. Corrige el parámetro obsoleto del bloque de categoría y los prefijos de los adaptadores nuevos. #3722.
+
+## 2026-12-16 - Templates 0.4.70 (#3703)
+
+- Añade el elemento visual Filtros de productos a categorías WooCommerce, con publicación explícita y estado compartido con resultados, ordenación y paginación. Mantiene FRONT y categorías sin publicación. #3703.
+
+## [0.4.69] — 2026-12-15 — FRONT publicado independiente (#3694)
+
+- FRONT publicado se resuelve antes del PHP comercial y utiliza un renderizador fijo independiente, incluso si existe una copia antigua en la biblioteca o se carga el enrutador legado. Publicación de dos JSON persistentes por diseño/mercado/dispositivo fuera del plugin, validación SHA-256, cambio atómico de referencia, recuperación desde la última publicación válida en base de datos y compatibilidad con publicaciones 0.4.68. Cabecera y pie publicados independientes, soporte de portada sin página estática y contenido opcional vacío sin retorno al cuerpo comercial. Diagnóstico de origen y pruebas completas de ruta, HTML, dispositivos, conflictos, restauración y fallos de escritura. Sin activaciones automáticas ni cambios en PRO. Issue #3694.
+- Archivos en la carpeta de subidas de WordPress: taxocommerce-templates/published-front/<hash del diseño>/<mercado>/desktop-<SHA256>.json y mobile-<SHA256>.json. El PHP fijo está en includes/front-published-template.php. Guardar borrador no cambia los archivos ni la publicación. El editor muestra json, database_legacy o database_recovery; republicar materializa o repara los archivos. Con la portada de últimas entradas, el título y el extracto toman el nombre y la descripción nativos; no se inventa una imagen ni una página. Cabecera/pie sin publicación tienen respaldo neutro. No se modifican las demás familias de plantillas.
+
+## [0.4.68] — 2026-12-15 — Intercambio JSON y publicación del cuerpo FRONT (#3681)
+
+- Intercambio JSON de cabecera, cuerpo y pie (cada componente y plantilla completa), con validación de esquema, ambos dispositivos, mercado y borradores separados de las publicaciones. El cuerpo FRONT puede publicarse, recuperarse o desactivarse explícitamente; conserva cabecera, pie y JSON-LD y recurre al PHP anterior cuando no hay publicación aplicable. Listados nativos de categorías, servicios/productos y páginas hijas; shortcodes registrados. Las demás familias conservan sus renderizadores y borradores. Sin cambios automáticos de rutas ni publicaciones. Issue #3681.
+- Pruebas de definición completa, aislamiento, rechazo de JSON incompatible y renderizado de FRONT. Cinco idiomas y documentación actualizada.
+
 ## [0.4.67] — 2026-12-13 — Piloto de editor de cuerpos independiente por plantilla (#3603)
 
 - Acceso «Editar cuerpo» desde cada diseño del enrutador y desde la configuración de su módulo de contenido, sin modificar la asignación PHP ni la composición anterior.
@@ -467,4 +497,5 @@
 - Se incluyen pruebas de validación de composiciones e invariantes del FRONT original.
 
 > Este fichero documenta únicamente cambios verificables desde la versión 0.4.1. No reconstruye ni atribuye versiones históricas sin evidencia.
+
 

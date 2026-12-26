@@ -12,9 +12,11 @@ defined( 'ABSPATH' ) || exit;
 final class TaxoCommerce_Images_Background {
 	const OPTION = 'taxocommerce_images_background_jobs';
 	const HOOK   = 'taxocommerce_images_background_tick';
+	const CLEANUP_FALLBACK = 'taxocommerce_images_cleanup_recovery';
 
 	public static function boot() {
 		add_action( self::HOOK, array( __CLASS__, 'tick' ) );
+		add_action( self::CLEANUP_FALLBACK, array( __CLASS__, 'recover_cleanup' ) );
 		add_action( 'wp_ajax_taxocommerce_images_background_control', array( __CLASS__, 'ajax' ) );
 		add_action( 'wp_ajax_taxocommerce_images_cleanup_worker', array( __CLASS__, 'cleanup_worker' ) );
 		add_action( 'wp_ajax_nopriv_taxocommerce_images_cleanup_worker', array( __CLASS__, 'cleanup_worker' ) );
@@ -38,6 +40,8 @@ final class TaxoCommerce_Images_Background {
 	private static function all() {
 		$jobs = array();
 		foreach ( self::modes() as $mode ) {
+			$raw = get_option( 'taxocommerce_images_bg_' . sanitize_key( $mode ), array() );
+			if ( 'running' !== ( $raw['status'] ?? '' ) ) { continue; }
 			$job = self::state( $mode );
 			if ( $job ) {
 				$jobs[ $mode ] = $job;
@@ -46,13 +50,62 @@ final class TaxoCommerce_Images_Background {
 		return $jobs;
 	}
 
+	/** An independent cancellation record cannot be overwritten by a late checkpoint. */
+	private static function stop_option( $mode, $run ) {
+		return 'taxocommerce_images_stop_' . sanitize_key( $mode ) . '_' . md5( (string) $run );
+	}
+
+	public static function is_stopped( $mode, $run ) {
+		if ( '' === (string) $run ) { return false; }
+		$key = self::stop_option( $mode, $run );
+		wp_cache_delete( $key, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		return (bool) get_option( $key, false );
+	}
+
 	public static function state( $mode ) {
 		$job = get_option( 'taxocommerce_images_bg_' . sanitize_key( (string) $mode ), array() );
-		return is_array( $job ) ? $job : array();
+		$job = is_array( $job ) ? $job : array();
+		if ( $job && 'stopped' !== ( $job['status'] ?? '' ) && ( self::is_stopped( $mode, $job['run'] ?? '' )
+			|| self::is_stopped( $mode, $job['scan_run'] ?? '' ) ) ) {
+			$job['status'] = 'stopped';
+		}
+		return $job;
 	}
 
 	private static function save( $mode, $job ) {
 		update_option( 'taxocommerce_images_bg_' . sanitize_key( (string) $mode ), $job, false );
+	}
+
+	/** Administrative view: include a persisted scan even without a worker record. */
+	public static function process_state( $mode ) {
+		$job = self::fresh_job( $mode );
+		$scan = self::report_state( $mode );
+		$run = (string) ( $scan['run'] ?? '' );
+		if ( '' === $run ) { return $job; }
+		$same = $job && ( empty( $job['scan_run'] ) || $run === $job['scan_run'] );
+		if ( ! $same || ( 'running' === ( $scan['status'] ?? '' ) && ! in_array( $job['status'] ?? '', array( 'running', 'paused', 'error' ), true ) ) ) {
+			$job = array( 'mode' => $mode, 'status' => $scan['status'] ?? '', 'orphaned' => 'running' === ( $scan['status'] ?? '' ) );
+		}
+		if ( self::assignment_mode( $mode ) ) {
+			$job = self::sync_assignment( $job, $scan );
+		} else {
+			$job['scan_run'] = $run;
+			$job['processed'] = absint( $scan['scanned'] ?? 0 );
+			$job['total'] = absint( $scan['total'] ?? 0 );
+			if ( isset( $scan['counts'] ) ) { $job['counts'] = $scan['counts']; }
+		}
+		// The scan UUID, not the replaceable worker UUID, identifies the report in both admin screens.
+		$job['run'] = $run;
+		if ( in_array( $scan['status'] ?? '', array( 'complete', 'completed', 'stopped' ), true ) ) {
+			$job['status'] = 'completed' === $scan['status'] ? 'complete' : $scan['status'];
+		}
+		$job['last_batch'] = TaxoCommerce_Images_Load::last_sample( $mode );
+		if ( 'stopped' === ( $job['status'] ?? '' ) ) { $job['message'] = __( 'Proceso detenido. Se conservan los resultados guardados.', 'taxocommerce-images' ); }
+		if ( ! empty( $job['orphaned'] ) ) {
+			$job['message'] = __( 'Escaneo guardado sin ejecutor activo. Puedes reanudarlo o detenerlo.', 'taxocommerce-images' );
+		}
+		return $job;
 	}
 
 	/**
@@ -72,19 +125,20 @@ final class TaxoCommerce_Images_Background {
 		if ( self::assignment_mode( $mode ) ) {
 			return self::start_assignment( $mode, $actor_id );
 		}
-		$old = self::state( $mode );
-		$scan = 'cleanup' === $mode ? TaxoCommerce_Images_Maintenance::state( 'cleanup' ) : array();
+		$old = self::fresh_job( $mode );
+		$scan = self::report_state( $mode );
 		$scan_run = (string) ( $scan['run'] ?? '' );
-		if ( 'running' === ( $old['status'] ?? '' )
-			&& ( 'cleanup' !== $mode || '' === (string) ( $old['scan_run'] ?? '' )
-				|| $scan_run === (string) $old['scan_run'] ) ) {
-			if ( 'cleanup' === $mode ) {
+		$is_report = in_array( $mode, array( 'audit', 'labels', 'cleanup' ), true );
+		if ( $is_report && ( 'running' !== ( $scan['status'] ?? '' ) || '' === $scan_run ) ) {
+			return new WP_Error( 'tci_scan_inactive', __( 'No hay un escaneo activo.', 'taxocommerce-images' ) );
+		}
+		$same = ! $is_report || empty( $old['scan_run'] ) || $scan_run === $old['scan_run'];
+		if ( 'running' === ( $old['status'] ?? '' ) && $same ) {
+			if ( $is_report && empty( $old['scan_run'] ) ) {
 				$old['scan_run'] = $scan_run;
-				$old['processed'] = absint( $scan['scanned'] ?? 0 );
-				$old['total'] = absint( $scan['total'] ?? 0 );
 				self::save( $mode, $old );
-				self::dispatch_cleanup( $old );
 			}
+			if ( 'cleanup' === $mode ) { self::dispatch_cleanup( $old ); }
 			return $old;
 		}
 		global $wpdb;
@@ -104,8 +158,7 @@ final class TaxoCommerce_Images_Background {
 		// A paused scan resumes from its saved cursor; completed/stopped
 		// mutation jobs require an explicit fresh start.
 		$resume = in_array( (string) ( $old['status'] ?? '' ), array( 'paused', 'error' ), true )
-			&& ( 'cleanup' !== $mode || '' === (string) ( $old['scan_run'] ?? '' )
-				|| $scan_run === (string) $old['scan_run'] );
+			&& $same;
 		$job = $resume ? $old : array(
 			'mode' => $mode,
 			'run' => wp_generate_uuid4(),
@@ -123,7 +176,7 @@ final class TaxoCommerce_Images_Background {
 		$job['actor'] = $actor_id;
 		$job['status'] = 'running';
 		$job['next_run'] = time() + ( 'cleanup' === $mode ? 2 : 0 );
-		if ( 'cleanup' === $mode ) {
+		if ( $is_report ) {
 			$job['scan_run'] = $scan_run;
 			$job['processed'] = absint( $scan['scanned'] ?? 0 );
 			$job['total'] = absint( $scan['total'] ?? 0 );
@@ -141,54 +194,97 @@ final class TaxoCommerce_Images_Background {
 	 * Run only the current read-only cleanup scan. This signed URL cannot
 	 * start a scan, delete files, or mutate arbitrary WordPress content.
 	 */
-	private static function dispatch_cleanup( $job ) {
-		if ( 'running' !== ( $job['status'] ?? '' ) || empty( $job['run'] ) ) {
-			return;
-		}
-		$live = self::state( 'cleanup' );
-		if ( ( $live['run'] ?? '' ) !== ( $job['run'] ?? '' ) ) {
-			return;
-		}
-		$live['last_dispatch'] = time();
-		self::save( 'cleanup', $live );
-		$run = (string) $job['run'];
-		wp_remote_post(
-			admin_url( 'admin-ajax.php' ),
-			array(
-				'timeout' => 1,
-				'blocking' => false,
-				'redirection' => 0,
-				'body' => array(
-					'action' => 'taxocommerce_images_cleanup_worker',
-					'run' => $run,
-					'signature' => hash_hmac( 'sha256', $run, wp_salt( 'auth' ) ),
-				),
-			)
-		);
+	private static function cleanup_signature( $run, $scan, $due ) {
+		return hash_hmac( 'sha256', implode( '|', array( 'images-cleanup', $run, $scan, (string) $due ) ), wp_salt( 'auth' ) );
 	}
 
-	/** Authenticated-by-HMAC server continuation independent of WP-Cron. */
+	private static function matches_cleanup( $job, $run, $scan, $due ) {
+		return 'running' === ( $job['status'] ?? '' ) && '' !== $run && '' !== $scan
+			&& $run === ( $job['run'] ?? '' ) && $scan === ( $job['scan_run'] ?? '' )
+			&& $due === absint( $job['next_run'] ?? 0 );
+	}
+
+	/** One native recovery event, not a recurrent schedule or a second scanner. */
+	private static function arm_cleanup_recovery() {
+		if ( ! wp_next_scheduled( self::CLEANUP_FALLBACK ) ) {
+			wp_schedule_single_event( time() + 45, self::CLEANUP_FALLBACK );
+		}
+	}
+
+	public static function recover_cleanup() {
+		$job = self::fresh_job( 'cleanup' );
+		if ( 'running' !== ( $job['status'] ?? '' ) ) { return; }
+		self::tick( 'cleanup' );
+		$job = self::fresh_job( 'cleanup' );
+		if ( 'running' === ( $job['status'] ?? '' ) ) {
+			self::dispatch_cleanup( $job );
+			self::arm_cleanup_recovery();
+		}
+	}
+
+	private static function dispatch_cleanup( $job ) {
+		if ( 'running' !== ( $job['status'] ?? '' ) || empty( $job['run'] )
+			|| ! TaxoCommerce_Images_Maintenance::lock( 'dispatch_cleanup' ) ) { return; }
+		try {
+			$live = self::fresh_job( 'cleanup' );
+			$scan = TaxoCommerce_Images_Maintenance::fresh_state( 'cleanup' );
+			$run = (string) ( $live['run'] ?? '' );
+			$scan_run = (string) ( $live['scan_run'] ?? '' );
+			$due = absint( $live['next_run'] ?? 0 );
+			if ( $run !== $job['run'] || ! self::matches_cleanup( $live, $run, $scan_run, $due )
+				|| $scan_run !== ( $scan['run'] ?? '' ) || 'running' !== ( $scan['status'] ?? '' ) ) { return; }
+			self::arm_cleanup_recovery();
+			$key = self::dispatch_option( 'cleanup' );
+			wp_cache_delete( $key, 'options' );
+			$last = get_option( $key, array() );
+			if ( $run === ( $last['run'] ?? '' ) && $due === (int) ( $last['due'] ?? -1 )
+				&& time() - absint( $last['at'] ?? 0 ) < 5 ) { return; }
+			$record = array( 'run' => $run, 'due' => $due, 'at' => time(), 'error' => '' );
+			update_option( $key, $record, false );
+			$response = wp_remote_post(
+				admin_url( 'admin-ajax.php' ),
+				array(
+					'timeout' => 1,
+					'blocking' => false,
+					'redirection' => 0,
+					'body' => array(
+						'action' => 'taxocommerce_images_cleanup_worker',
+						'run' => $run,
+						'scan_run' => $scan_run,
+						'due' => $due,
+						'signature' => self::cleanup_signature( $run, $scan_run, $due ),
+					),
+				)
+			);
+			if ( is_wp_error( $response ) ) {
+				$record['error'] = sanitize_text_field( $response->get_error_message() );
+				update_option( $key, $record, false );
+			}
+		} finally {
+			TaxoCommerce_Images_Maintenance::unlock( 'dispatch_cleanup' );
+		}
+	}
+
+	/** Signed, run- and batch-bound read-only continuation. */
 	public static function cleanup_worker() {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- This is not a browser submission: both fields are immediately checked against a server-secret HMAC, the saved job UUID and the current scan UUID before any work can execute.
-		$run = isset( $_POST['run'] ) && is_scalar( $_POST['run'] )
-			? sanitize_text_field( wp_unslash( $_POST['run'] ) ) : '';
-		$signature = isset( $_POST['signature'] ) && is_scalar( $_POST['signature'] )
-			? sanitize_text_field( wp_unslash( $_POST['signature'] ) ) : '';
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Server-secret HMAC binds the saved run, report UUID and due time before any work.
+		$run = isset( $_POST['run'] ) && is_scalar( $_POST['run'] ) ? sanitize_text_field( wp_unslash( $_POST['run'] ) ) : '';
+		$scan = isset( $_POST['scan_run'] ) && is_scalar( $_POST['scan_run'] ) ? sanitize_text_field( wp_unslash( $_POST['scan_run'] ) ) : '';
+		$due = isset( $_POST['due'] ) && is_scalar( $_POST['due'] ) ? absint( $_POST['due'] ) : 0;
+		$signature = isset( $_POST['signature'] ) && is_scalar( $_POST['signature'] ) ? sanitize_text_field( wp_unslash( $_POST['signature'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
-		$job = self::state( 'cleanup' );
-		$scan = TaxoCommerce_Images_Maintenance::state( 'cleanup' );
-		$expected = hash_hmac( 'sha256', $run, wp_salt( 'auth' ) );
-		if ( '' === $run || ! hash_equals( $expected, $signature )
-			|| 'running' !== ( $job['status'] ?? '' ) || $run !== (string) ( $job['run'] ?? '' )
-			|| (string) ( $job['scan_run'] ?? '' ) !== (string) ( $scan['run'] ?? '' ) ) {
+		if ( ! hash_equals( self::cleanup_signature( $run, $scan, $due ), $signature )
+			|| ! self::matches_cleanup( self::fresh_job( 'cleanup' ), $run, $scan, $due )
+			|| $scan !== ( TaxoCommerce_Images_Maintenance::fresh_state( 'cleanup' )['run'] ?? '' ) ) {
 			status_header( 403 );
 			wp_die();
 		}
-		$next_run = absint( $job['next_run'] ?? 0 );
-		if ( $next_run > time() ) {
-			sleep( min( 15, $next_run - time() ) );
+		if ( $due > time() ) { sleep( min( 15, $due - time() ) ); }
+		if ( ! self::tick( 'cleanup', $run, $scan, $due ) ) {
+			sleep( 5 );
+			$live = self::fresh_job( 'cleanup' );
+			if ( self::matches_cleanup( $live, $run, $scan, $due ) ) { self::dispatch_cleanup( $live ); }
 		}
-		self::tick( 'cleanup' );
 		wp_die();
 	}
 
@@ -199,6 +295,13 @@ final class TaxoCommerce_Images_Background {
 
 	private static function assignment_scan( $mode ) {
 		return TaxoCommerce_Images_Assignment::assignment_state( substr( $mode, strlen( 'assignment_' ) ), true );
+	}
+
+	private static function report_state( $mode ) {
+		if ( self::assignment_mode( $mode ) ) { return self::assignment_scan( $mode ); }
+		if ( in_array( $mode, array( 'labels', 'cleanup' ), true ) ) { return TaxoCommerce_Images_Maintenance::fresh_state( $mode ); }
+		if ( 'audit' === $mode ) { return ( new TaxoCommerce_Images_Audit() )->state( true ); }
+		return array();
 	}
 
 	private static function fresh_job( $mode ) {
@@ -265,7 +368,7 @@ final class TaxoCommerce_Images_Background {
 			$job = self::fresh_job( $mode );
 			$scan = self::assignment_scan( $mode );
 			if ( 'running' !== ( $job['status'] ?? '' ) || 'running' !== ( $scan['status'] ?? '' )
-				|| empty( $job['run'] ) || empty( $job['scan_run'] ) || $job['scan_run'] !== ( $scan['run'] ?? '' ) ) {
+				|| empty( $job['run'] ) || empty( $job['scan_run'] ) || 'running' !== ( $scan['status'] ?? '' ) || $job['scan_run'] !== ( $scan['run'] ?? '' ) ) {
 				return;
 			}
 			$run = (string) $job['run'];
@@ -382,7 +485,7 @@ final class TaxoCommerce_Images_Background {
 			if ( 'cleanup' === $mode ) {
 				// Upgrade old persisted jobs without discarding their Media cursor.
 				if ( empty( $job['scan_run'] ) ) {
-					$scan = TaxoCommerce_Images_Maintenance::state( 'cleanup' );
+					$scan = TaxoCommerce_Images_Maintenance::fresh_state( 'cleanup' );
 					if ( 'running' === ( $scan['status'] ?? '' ) && ! empty( $scan['run'] ) ) {
 						$job['scan_run'] = (string) $scan['run'];
 						$job['processed'] = absint( $scan['scanned'] ?? 0 );
@@ -390,8 +493,9 @@ final class TaxoCommerce_Images_Background {
 						self::save( 'cleanup', $job );
 					}
 				}
+				$dispatch = get_option( self::dispatch_option( 'cleanup' ), array() );
 				if ( ! wp_doing_ajax() && time() >= $next
-					&& time() - absint( $job['last_dispatch'] ?? 0 ) >= 20 ) {
+					&& time() - absint( $dispatch['at'] ?? 0 ) >= 20 ) {
 					self::dispatch_cleanup( $job );
 				}
 				continue;
@@ -413,6 +517,7 @@ final class TaxoCommerce_Images_Background {
 		}
 		$assignment = self::assignment_mode( $only_mode );
 		$claimed_assignment = false;
+		$claimed_cleanup = false;
 		if ( ! TaxoCommerce_Images_Maintenance::lock( 'background_worker' ) ) {
 			if ( '' === $only_mode ) {
 				self::schedule( 15 );
@@ -439,21 +544,41 @@ final class TaxoCommerce_Images_Background {
 				$soonest = null === $soonest ? $next : min( $soonest, $next );
 			}
 			if ( '' === $selected ) {
+				if ( 'cleanup' === $only_mode ) { return false; }
 				if ( '' === $only_mode && null !== $soonest ) {
 					self::schedule( max( 1, $soonest - time() ) );
 				}
 				return;
 			}
-			$job = $assignment ? self::fresh_job( $selected ) : $jobs[ $selected ];
+			$job = self::fresh_job( $selected );
+			if ( 'running' !== ( $job['status'] ?? '' ) ) { return false; }
+			if ( 'cleanup' === $selected ) {
+				$scan = TaxoCommerce_Images_Maintenance::fresh_state( 'cleanup' );
+				if ( 'running' !== ( $job['status'] ?? '' ) || empty( $job['scan_run'] )
+					|| 'running' !== ( $scan['status'] ?? '' ) || $job['scan_run'] !== ( $scan['run'] ?? '' ) || absint( $job['next_run'] ?? 0 ) > time()
+					|| ( '' !== $expected_run && ! self::matches_cleanup( $job, $expected_run, $expected_scan, $expected_due ) ) ) { return false; }
+				$claimed_cleanup = true;
+			}
 			if ( $assignment ) {
 				$scan = self::assignment_scan( $selected );
 				if ( 'running' !== ( $job['status'] ?? '' ) || empty( $job['scan_run'] )
-					|| $job['scan_run'] !== ( $scan['run'] ?? '' )
+					|| 'running' !== ( $scan['status'] ?? '' ) || $job['scan_run'] !== ( $scan['run'] ?? '' )
 					|| absint( $job['next_run'] ?? 0 ) > time()
 					|| ( '' !== $expected_run && ! self::matches_assignment( $selected, $job, $expected_run, $expected_scan, $expected_due ) ) ) {
 					return false;
 				}
 				$claimed_assignment = true;
+			}
+			if ( in_array( $selected, array( 'audit', 'labels' ), true ) ) {
+				$scan = self::report_state( $selected );
+				if ( 'running' !== ( $scan['status'] ?? '' ) || empty( $scan['run'] )
+					|| ( ! empty( $job['scan_run'] ) && $job['scan_run'] !== $scan['run'] ) ) {
+					$job['status'] = 'stopped' === ( $scan['status'] ?? '' ) ? 'stopped' : 'complete';
+					self::save( $selected, $job );
+					return false;
+				}
+				$job['scan_run'] = $scan['run'];
+				self::save( $selected, $job );
 			}
 			$actor = absint( $job['actor'] ?? 0 );
 			if ( ! user_can( $actor, 'manage_options' )
@@ -485,7 +610,7 @@ final class TaxoCommerce_Images_Background {
 			}
 			// A pause/stop (or new run) can be requested while the chunk runs.
 			// Never overwrite a more recent administrator decision.
-			$live = $assignment ? self::fresh_job( $selected ) : self::state( $selected );
+			$live = self::fresh_job( $selected );
 			if ( ! empty( $live['run'] ) && $live['run'] !== ( $job['run'] ?? '' ) ) {
 				return;
 			}
@@ -511,8 +636,8 @@ final class TaxoCommerce_Images_Background {
 		} finally {
 			wp_set_current_user( $previous_user );
 			TaxoCommerce_Images_Maintenance::unlock( 'background_worker' );
-			if ( 'cleanup' === $only_mode ) {
-				$latest = self::state( 'cleanup' );
+			if ( 'cleanup' === $only_mode && $claimed_cleanup ) {
+				$latest = self::fresh_job( 'cleanup' );
 				if ( 'running' === ( $latest['status'] ?? '' ) ) {
 					self::dispatch_cleanup( $latest );
 				}
@@ -545,12 +670,15 @@ final class TaxoCommerce_Images_Background {
 			}
 			try {
 				$measurement = TaxoCommerce_Images_Load::begin();
-				$before = TaxoCommerce_Images_Maintenance::state( $mode );
+				$before = TaxoCommerce_Images_Maintenance::fresh_state( $mode );
+				if ( 'cleanup' === $mode && ( $job['scan_run'] ?? '' ) !== ( $before['run'] ?? '' ) ) {
+					return new WP_Error( 'tci_cleanup_stale', 'El informe ha cambiado.' );
+				}
 				$state = TaxoCommerce_Images_Maintenance::scan( $mode );
 				if ( is_wp_error( $state ) ) {
 					return $state;
 				}
-				TaxoCommerce_Images_Load::finish( $mode, $measurement, max( 0, absint( $state['scanned'] ?? 0 ) - absint( $before['scanned'] ?? 0 ) ) );
+				$job['last_batch'] = TaxoCommerce_Images_Load::finish( $mode, $measurement, max( 0, absint( $state['scanned'] ?? 0 ) - absint( $before['scanned'] ?? 0 ) ) );
 				$job['processed'] = absint( $state['scanned'] ?? 0 );
 				$job['total'] = absint( $state['total'] ?? 0 );
 				if ( 'complete' === ( $state['status'] ?? '' ) ) {
@@ -570,7 +698,9 @@ final class TaxoCommerce_Images_Background {
 			$job = self::sync_assignment( $job, $state );
 			$job['last_batch'] = TaxoCommerce_Images_Load::last_sample( $mode );
 			$job['message'] = (string) ( $state['message'] ?? '' );
-			if ( 'complete' === ( $state['status'] ?? '' ) ) {
+			if ( 'stopped' === ( $state['status'] ?? '' ) ) {
+				$job['status'] = 'stopped';
+			} elseif ( 'complete' === ( $state['status'] ?? '' ) ) {
 				$job['status'] = 'complete';
 			}
 			return $job;
@@ -606,7 +736,8 @@ final class TaxoCommerce_Images_Background {
 				if ( $processed > 0 && null !== $memory && $memory >= 78 ) {
 					break;
 				}
-				$live = self::state( $mode );
+				$live = self::fresh_job( $mode );
+				if ( ( $live['run'] ?? '' ) !== ( $job['run'] ?? '' ) ) { return $job; }
 				if ( in_array( (string) ( $live['status'] ?? '' ), array( 'paused', 'stopped' ), true ) ) {
 					$job['status'] = $live['status'];
 					break;
@@ -645,13 +776,20 @@ final class TaxoCommerce_Images_Background {
 		}
 	}
 
-	/** Stop an obsolete job (for example, when its audit snapshot is reset). */
-	public static function stop( $mode ) {
-		$job = self::state( $mode );
-		if ( $job ) {
-			$job['status'] = 'stopped';
-			self::save( $mode, $job );
+	/** Cooperative, generation-bound cancellation; never release another worker's lock. */
+	public static function stop( $mode, $expected_run = '' ) {
+		if ( ! in_array( $mode, self::modes(), true ) ) { return false; }
+		$state = self::process_state( $mode );
+		$run = (string) ( $state['run'] ?? '' );
+		if ( '' === $run || ( '' !== $expected_run && ( ! hash_equals( $run, $expected_run ) || ! in_array( $state['status'] ?? '', array( 'running', 'paused', 'error' ), true ) ) ) ) { return false; }
+		if ( ! add_option( self::stop_option( $mode, $run ), 1, '', false ) && ! self::is_stopped( $mode, $run ) ) { return false; }
+		// For legacy jobs that lack a scan UUID, suppress their exact worker generation too.
+		$job = self::fresh_job( $mode );
+		if ( ! empty( $job['run'] ) && empty( $job['scan_run'] ) && $run !== $job['run'] && $run === ( self::report_state( $mode )['run'] ?? '' ) ) {
+			add_option( self::stop_option( $mode, $job['run'] ), 1, '', false );
 		}
+		$latest = self::process_state( $mode );
+		return $run === ( $latest['run'] ?? '' ) && 'stopped' === ( $latest['status'] ?? '' );
 	}
 
 	public static function ajax() {
@@ -664,18 +802,28 @@ final class TaxoCommerce_Images_Background {
 		if ( ! in_array( $mode, self::modes(), true ) || ! in_array( $operation, array( 'status', 'start', 'pause', 'resume', 'stop', 'drive' ), true ) ) {
 			wp_send_json_error( array( 'message' => 'Operación no válida.' ), 400 );
 		}
-		$job = self::state( $mode );
-		if ( 'drive' === $operation ) {
+		$job = self::fresh_job( $mode );
+		$effective = self::process_state( $mode );
+		$expected = isset( $_POST['run'] ) && is_scalar( $_POST['run'] ) ? sanitize_text_field( wp_unslash( $_POST['run'] ) ) : '';
+		if ( 'stop' === $operation ) {
+			if ( '' === $expected || ! in_array( $effective['status'] ?? '', array( 'running', 'paused', 'error' ), true ) || ! self::stop( $mode, $expected ) ) {
+				wp_send_json_error( array( 'message' => __( 'La ejecución ha cambiado o ya no se puede detener. Actualiza el estado.', 'taxocommerce-images' ) ), 409 );
+			}
+		} elseif ( in_array( $operation, array( 'pause', 'resume' ), true ) && '' !== $expected && $expected !== ( $effective['run'] ?? '' ) ) {
+			wp_send_json_error( array( 'message' => __( 'La ejecución ha cambiado. Actualiza el estado.', 'taxocommerce-images' ) ), 409 );
+		} elseif ( 'resume' === $operation && ! empty( $effective['orphaned'] ) ) {
+			$job = self::start( $mode, get_current_user_id() );
+		} elseif ( 'drive' === $operation ) {
 			if ( 'cleanup' !== $mode && ! self::assignment_mode( $mode ) ) {
 				wp_send_json_error( array( 'message' => 'Operación no disponible para este proceso.' ), 400 );
 			}
-			if ( 'running' === ( $job['status'] ?? '' ) ) {
+			if ( 'running' === ( $job['status'] ?? '' ) && empty( $effective['orphaned'] ) ) {
 				if ( self::assignment_mode( $mode ) && empty( $job['scan_run'] ) ) {
 					self::start( $mode, absint( $job['actor'] ?? 0 ) );
 				}
 				self::tick( $mode );
 			}
-			$job = self::state( $mode );
+			$job = 'cleanup' === $mode ? self::fresh_job( $mode ) : self::state( $mode );
 		} elseif ( 'start' === $operation ) {
 			if ( ! in_array( $mode, array( 'optimize', 'webp' ), true ) ) {
 				wp_send_json_error( array( 'message' => 'Inicia este análisis desde su botón habitual.' ), 400 );
@@ -695,28 +843,36 @@ final class TaxoCommerce_Images_Background {
 				wp_send_json_error( array( 'message' => 'No hay un proceso interrumpido que reanudar.' ), 400 );
 			}
 			$job = self::start( $mode, get_current_user_id() );
-		} elseif ( in_array( $operation, array( 'pause', 'resume', 'stop' ), true ) && $job ) {
+		} elseif ( in_array( $operation, array( 'pause', 'resume' ), true ) && $job ) {
 			if ( 'resume' === $operation && in_array( $job['status'], array( 'paused', 'error' ), true ) ) {
 				$job = self::start( $mode, get_current_user_id() );
 			} elseif ( 'pause' === $operation && 'running' === $job['status'] ) {
 				$job['status'] = 'paused';
-				self::save( $mode, $job );
-			} elseif ( 'stop' === $operation ) {
-				$job['status'] = 'stopped';
 				self::save( $mode, $job );
 			}
 		}
 		if ( is_wp_error( $job ) ) {
 			wp_send_json_error( array( 'message' => $job->get_error_message() ), 400 );
 		}
+		$job = self::process_state( $mode );
 		if ( self::assignment_mode( $mode ) && $job ) {
-			$scan = self::assignment_scan( $mode );
-			if ( empty( $job['scan_run'] ) || $job['scan_run'] === ( $scan['run'] ?? '' ) ) {
-				$job = self::sync_assignment( $job, $scan );
-				$job['last_batch'] = TaxoCommerce_Images_Load::last_sample( $mode );
-			}
 			$dispatch = get_option( self::dispatch_option( $mode ), array() );
-			if ( ( $dispatch['run'] ?? '' ) === ( $job['run'] ?? '' ) ) {
+			$worker = self::fresh_job( $mode );
+			if ( ( $dispatch['run'] ?? '' ) === ( $worker['run'] ?? '' ) && ( $worker['scan_run'] ?? '' ) === ( $job['run'] ?? '' ) ) {
+				$job['last_dispatch'] = absint( $dispatch['at'] ?? 0 );
+				$job['dispatch_error'] = (string) ( $dispatch['error'] ?? '' );
+			}
+		}
+		if ( 'cleanup' === $mode && $job ) {
+			$scan = TaxoCommerce_Images_Maintenance::fresh_state( 'cleanup' );
+			if ( ( $job['scan_run'] ?? '' ) === ( $scan['run'] ?? '' ) ) {
+				$job['processed'] = absint( $scan['scanned'] ?? 0 );
+				$job['total'] = absint( $scan['total'] ?? 0 );
+				$job['counts'] = (array) ( $scan['counts'] ?? array() );
+				$job['last_batch'] = TaxoCommerce_Images_Load::last_sample( 'cleanup' );
+			}
+			$dispatch = get_option( self::dispatch_option( 'cleanup' ), array() );
+			if ( ( $dispatch['run'] ?? '' ) === ( self::fresh_job( $mode )['run'] ?? '' ) ) {
 				$job['last_dispatch'] = absint( $dispatch['at'] ?? 0 );
 				$job['dispatch_error'] = (string) ( $dispatch['error'] ?? '' );
 			}
@@ -729,18 +885,18 @@ final class TaxoCommerce_Images_Background {
 	}
 
 	public static function render_panel( $mode ) {
-		$job = self::state( $mode );
+		$job = self::process_state( $mode );
 		$status = isset( $job['status'] ) ? sanitize_key( $job['status'] ) : 'not-started';
-		echo '<div class="tci-background-panel" data-tci-bg-mode="' . esc_attr( $mode ) . '">';
+		echo '<div class="tci-background-panel" data-tci-bg-mode="' . esc_attr( $mode ) . '" data-tci-bg-run="' . esc_attr( $job['run'] ?? '' ) . '">';
 		echo '<p><strong>' . esc_html__( 'Ejecución en segundo plano:', 'taxocommerce-images' ) . '</strong> <span data-tci-bg-status>' . esc_html( $status ) . '</span></p>';
 		echo '<p class="description" data-tci-bg-progress>' . esc_html(
 			( 'cleanup' === $mode || self::assignment_mode( $mode ) )
-				? __( 'Escaneo por peticiones internas sin WP-Cron. Si el alojamiento bloquea conexiones internas, mantén esta pestaña abierta para continuar automáticamente.', 'taxocommerce-images' )
+				? __( 'Escaneo en segundo plano mediante peticiones internas. El servidor reintenta los lotes pendientes.', 'taxocommerce-images' )
 				: __( 'Este trabajo continuará en el servidor sin mantener esta pestaña abierta, siempre que WordPress Cron esté operativo.', 'taxocommerce-images' )
 		) . '</p>';
-		echo '<button type="button" class="button" data-tci-bg-control="pause">' . esc_html__( 'Pausar servidor', 'taxocommerce-images' ) . '</button> ';
-		echo '<button type="button" class="button" data-tci-bg-control="resume">' . esc_html__( 'Reanudar', 'taxocommerce-images' ) . '</button> ';
-		echo '<button type="button" class="button" data-tci-bg-control="stop">' . esc_html__( 'Detener', 'taxocommerce-images' ) . '</button>';
+		echo '<button type="button" class="button" data-tci-bg-control="pause" ' . disabled( 'running' !== $status || ! empty( $job['orphaned'] ), true, false ) . '>' . esc_html__( 'Pausar servidor', 'taxocommerce-images' ) . '</button> ';
+		echo '<button type="button" class="button" data-tci-bg-control="resume" ' . disabled( ! in_array( $status, array( 'paused', 'error' ), true ) && empty( $job['orphaned'] ), true, false ) . '>' . esc_html__( 'Reanudar', 'taxocommerce-images' ) . '</button> ';
+		echo '<button type="button" class="button" data-tci-bg-control="stop" ' . disabled( ! in_array( $status, array( 'running', 'paused', 'error' ), true ), true, false ) . '>' . esc_html__( 'Detener', 'taxocommerce-images' ) . '</button>';
 		echo '</div>';
 	}
 }

@@ -38,7 +38,11 @@ final class TaxoCommerce_Templates_Body_Editor {
             'structure'=>array( 'body_children'=>'collection', 'body_products'=>'collection' ),
             'post'=>array( 'body_date'=>'text', 'body_author'=>'text', 'body_posts'=>'collection' ),
         );
-        return array_merge( $common, $extra[ self::family( $route ) ] ?? array() );
+        $types = array_merge( $common, $extra[ self::family( $route ) ] ?? array() );
+        if ('front_page' === $route) { $types += array('body_subcategories'=>'collection','shortcode'=>'shortcode'); }
+        if ( in_array( $route, array( 'single_product', 'product' ), true ) ) { $types['shortcode'] = 'shortcode'; }
+        if ( in_array( $route, array( 'taxonomy_product_cat', 'category' ), true ) ) { $types['body_product_filter'] = 'text'; }
+        return $types;
     }
 
     public static function catalog( $route ) {
@@ -55,6 +59,7 @@ final class TaxoCommerce_Templates_Body_Editor {
             'body_related'=>__( 'Productos relacionados', 'taxocommerce-templates' ),
             'body_subcategories'=>__( 'Subcategorías', 'taxocommerce-templates' ),
             'body_products'=>__( 'Listado de productos', 'taxocommerce-templates' ),
+            'body_product_filter'=>__( 'Filtros de productos', 'taxocommerce-templates' ),
             'body_posts'=>__( 'Listado de entradas', 'taxocommerce-templates' ),
             'body_children'=>__( 'Contenidos relacionados', 'taxocommerce-templates' ),
             'body_date'=>__( 'Fecha de publicación', 'taxocommerce-templates' ),
@@ -62,10 +67,12 @@ final class TaxoCommerce_Templates_Body_Editor {
             'text'=>__( 'Texto libre', 'taxocommerce-templates' ),
             'button'=>__( 'Botón', 'taxocommerce-templates' ),
             'spacer'=>__( 'Espaciador', 'taxocommerce-templates' ),
+            'shortcode'=>__('Shortcode externo','taxocommerce-templates'),
         );
         if ('product' === self::family($route)) {
             $labels['body_content'] = __('Descripción del producto', 'taxocommerce-templates');
         }
+        if ('front_page' === $route) { $labels['body_subcategories'] = __('Categorías','taxocommerce-templates'); }
         return array_intersect_key( $labels, self::types( $route ) );
     }
 
@@ -168,13 +175,18 @@ final class TaxoCommerce_Templates_Body_Editor {
             $seen[$id] = true;
             $row = min(count($rows)-1,absint(is_scalar($block['row'] ?? null) ? $block['row'] : 0));
             $column = min(count($rows[$row])-1,absint(is_scalar($block['column'] ?? null) ? $block['column'] : 0));
-            $text = isset($block['text']) && is_string($block['text']) && in_array($type,array('text','button','body_purchase'),true)
-                ? mb_substr(sanitize_textarea_field($block['text']),0,500) : '';
+            $is_collection = 'collection' === $types[$type];
+            $text = isset($block['text']) && is_string($block['text']) && ($is_collection || in_array($type,array('text','button','body_purchase','shortcode'),true))
+                ? mb_substr(sanitize_textarea_field($block['text']),0,'shortcode' === $type ? 600 : 500) : '';
             $url = 'button' === $type && isset($block['url']) && is_string($block['url'])
                 ? esc_url_raw(mb_substr($block['url'],0,2048),array('http','https')) : '';
             $base['blocks'][] = array('id'=>$id,'type'=>$type,'row'=>$row,'column'=>$column,
                 'enabled'=>!empty($block['enabled']),'text'=>$text,'url'=>$url,
                 'style'=>TCT_Style_Model::sanitize_block_style($block['style'] ?? array(),$types[$type]));
+            if ($is_collection) {
+                $last = count($base['blocks'])-1;
+                $base['blocks'][$last] += array('collection_limit'=>min(24,max(1,absint($block['collection_limit'] ?? 8))), 'collection_columns'=>min(4,max(1,absint($block['collection_columns'] ?? ('mobile' === $device ? 2 : 3)))), 'collection_summary'=>!empty($block['collection_summary']));
+            }
         }
         return $base;
     }
@@ -216,6 +228,16 @@ final class TaxoCommerce_Templates_Body_Editor {
         if (!$design || ($design['id'] ?? '') !== $id || !in_array($market,TCT_Designs::countries($design['countries']),true)) {
             wp_die(esc_html__('Mercado o sección no válidos.','taxocommerce-templates'),'',array('response'=>400));
         }
+        $operation = isset($_POST['header_operation']) && is_string($_POST['header_operation']) ? sanitize_key(wp_unslash($_POST['header_operation'])) : 'save';
+        $published_revision = isset($_POST['body_publication_revision']) && is_string($_POST['body_publication_revision']) ? sanitize_text_field(wp_unslash($_POST['body_publication_revision'])) : '';
+        if (!in_array($operation,array('save','publish','restore','disable'),true) || ('save' !== $operation && !TCT_Body_Publication::supports($design))) {
+            wp_die(esc_html__('Operación no válida.','taxocommerce-templates'),'',array('response'=>400));
+        }
+        if (in_array($operation,array('restore','disable'),true)) {
+            $result = TCT_Body_Publication::change($design,$market,$operation,null,$published_revision);
+            if (is_wp_error($result)) { wp_die(esc_html($result->get_error_message()),'',array('response'=>409,'back_link'=>true)); }
+            wp_safe_redirect(add_query_arg('tct_body_notice',$operation,self::url($id,$market))); exit;
+        }
         $revision = isset($_POST['header_revision']) && is_string($_POST['header_revision']) ? sanitize_text_field(wp_unslash($_POST['header_revision'])) : '';
         if (!hash_equals(hash('sha256',wp_json_encode(self::pair($design,$market))),$revision)) {
             wp_die(esc_html__('Otro administrador ha modificado el borrador. Recarga el editor antes de guardar.','taxocommerce-templates'),'',array('response'=>409,'back_link'=>true));
@@ -226,13 +248,19 @@ final class TaxoCommerce_Templates_Body_Editor {
         if (!is_array($raw) || !isset($raw['desktop'],$raw['mobile']) || !is_array($raw['desktop']) || !is_array($raw['mobile']) || JSON_ERROR_NONE !== json_last_error()) {
             wp_die(esc_html__('Operación no válida.','taxocommerce-templates'),'',array('response'=>400,'back_link'=>true));
         }
-        $pair = array('desktop'=>self::normalize($raw['desktop'],$design['route'],'desktop'),
+        $pair = 'publish' === $operation ? TCT_Template_Exchange::pair($raw,'body',$design['route']) : array('desktop'=>self::normalize($raw['desktop'],$design['route'],'desktop'),
             'mobile'=>self::normalize($raw['mobile'],$design['route'],'mobile'));
+        if (is_wp_error($pair)) { wp_die(esc_html($pair->get_error_message()),'',array('response'=>400,'back_link'=>true)); }
         $key = self::option_key($id,$market);
         if (!update_option($key,$pair,false) && get_option($key) !== $pair) {
             wp_die(esc_html__('No se pudo guardar la configuración.','taxocommerce-templates'),'',array('response'=>500));
         }
-        wp_safe_redirect(add_query_arg('tct_notice',__('Borrador guardado.','taxocommerce-templates'),self::url($id,$market)));
+        if ('publish' === $operation) {
+            $result = TCT_Body_Publication::change($design,$market,$operation,$pair,$published_revision);
+            if (is_wp_error($result)) { wp_die(esc_html($result->get_error_message()),'',array('response'=>409,'back_link'=>true)); }
+        }
+        wp_safe_redirect(add_query_arg('tct_body_notice',$operation,self::url($id,$market)));
         exit;
     }
 }
+

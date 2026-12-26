@@ -1,3 +1,60 @@
+## [0.1.33] — 2026-12-25 — Rectificativas por sustitución sin huecos de numeración
+
+- La reserva del número, la generación del HTML y el alta de la rectificativa por sustitución se hacen en una sola transacción. Si algo falla antes de guardar, o dos personas rectifican a la vez la misma factura, no se pierde ningún número de la serie.
+- Anulaciones, devoluciones y sustituciones comparten serie y ahora bloquean el contador al empezar. Antes, con `innodb_snapshot_isolation` activo en MariaDB, dos rectificativas simultáneas de facturas distintas podían acabar con una de ellas en error.
+- No modifica documentos ya emitidos ni rellena huecos anteriores.
+
+## [0.1.32] — 2026-12-25 — Facturas y proformas sin huecos de numeración
+
+- La reserva del número, la generación del HTML y el alta de la factura o proforma se hacen en una sola transacción. Si algo falla antes de guardar, o dos peticiones emiten a la vez el mismo pedido, no se pierde ningún número de la serie.
+- El contador de cada serie se crea antes de la transacción, para que dos primeras facturas simultáneas del año no obtengan el mismo número.
+- No modifica documentos ya emitidos ni rellena huecos anteriores.
+
+## [0.1.31] — 2026-12-25 — Devoluciones sobre facturas anuladas y numeración sin huecos al validar (#3782)
+
+- Una factura que ya tiene una anulación total no admite además una rectificativa por devolución: no se crea el borrador al reembolsar ni al abrir el registro, y un borrador que ya existiera no se puede emitir.
+- «Revisar y emitir» reserva el número, genera el HTML y cambia el estado dentro de una transacción que bloquea la factura original. Si algo falla antes de confirmar, o dos personas validan a la vez, no se pierde ningún número de la serie.
+- No modifica documentos ya emitidos ni elimina borradores existentes.
+
+## [0.1.30] — 2026-12-25 — Emisión atómica y numeración sin huecos en anulaciones (#3788)
+
+- La anulación bloquea la factura original y vuelve a comprobar anulaciones, sustituciones y rectificativas por devolución antes de emitir, evitando duplicidades concurrentes.
+- La reserva de numeración, la generación del HTML y el alta del documento se ejecutan dentro de una transacción. Si falla la validación final, el renderizado o el guardado, se revierte también el incremento de la serie.
+- Conserva la reconstrucción fiscal de 0.1.29: productos, portes, cargos y línea explícita de conciliación para snapshots históricos, sin alterar pedido, reembolso ni factura original.
+
+## [0.1.29] — 2026-12-25 — Anulación completa con portes, cargos y reembolso WooCommerce preexistente (#3788)
+
+- La opción de anulación total incorpora las líneas originales de productos, transporte y cargos; conserva exactamente base, IVA y total del snapshot inmutable.
+- Los snapshots históricos con desglose auxiliar incompleto incluyen una línea expresa de conciliación para que no se pierdan importes fiscales. La numeración RECT se reserva después de reconstruir y validar el documento.
+- Permite que WooCommerce ya tenga registrado el reembolso total, sin crear otro ni modificar el pedido, el reembolso o tesorería. Los reembolsos parciales y las rectificativas fiscales previas (incluidos borradores pendientes) siguen bloqueados para evitar duplicidades.
+
+## [0.1.28] — 2026-12-25 — Rectificativas automáticas en borrador por reembolso (#3782)
+
+- Al registrar WooCommerce un reembolso, crea una rectificativa negativa en borrador vinculada al reembolso y a la factura original. También reconcilia de forma idempotente reembolsos históricos al consultar el registro documental.
+- El borrador no reserva numeración fiscal ni genera PDF emitido. La numeración definitiva y el PDF se crean únicamente al pulsar «Revisar y emitir».
+- Mantiene la factura original y los movimientos de WooCommerce/tesorería intactos; conserva el límite acumulado de reembolsos, la idempotencia por refund ID y la revisión de líneas e impuestos.
+- Amplía el esquema para permitir borradores sin número ni fecha de emisión. Issue #3782.
+
+## [0.1.27] — 2026-12-24 — Anulación total por pedido cancelado (#3788)
+
+- Añade una rectificativa negativa independiente para facturas emitidas cuyo pedido WooCommerce esté cancelado, sin exigir un objeto de reembolso individual. Copia exactamente base, IVA y total de la instantánea original con signo negativo, exige que el desglose de líneas concilie, enlaza factura/pedido y exige motivo y confirmación.
+- Mantiene intacta la factura original, bloquea duplicados y conflictos con rectificativas de sustitución o devoluciones ya emitidas. No crea ni modifica reembolsos, pedidos, pagos o tesorería.
+- Añade tabla propia, acción administrativa y flujo de PDF reintentable. Issue #3788.
+
+## [0.1.26] — 2026-12-24 — Detección visible de devoluciones WooCommerce (#3782)
+
+- La fila de factura emitida muestra siempre el apartado de devoluciones, aunque WooCommerce no exponga reembolsos individuales; diferencia entre ausencia de reembolso, devolución ya procesada y total reembolsado sin registro individual verificable.
+- Normaliza resultados de `get_refunds()` tanto si llegan como objetos `WC_Order_Refund` como si llegan como identificadores, y verifica que cada reembolso pertenece al pedido facturado antes de ofrecer su rectificativa negativa.
+- Mantiene la emisión manual y segura por cada reembolso individual; no inventa una rectificativa a partir del estado Cancelado o del total agregado, ni altera pedido, pagos o tesorería.
+- Conserva la factura original y admite el flujo existente de devoluciones parciales y sucesivas, con idempotencia y límites acumulados. Issue #3782.
+
+## [0.1.25] — 2026-12-24 — Rectificativas por devoluciones WooCommerce (#3782)
+
+- Añade una rectificativa negativa independiente por cada reembolso real de WooCommerce, con referencia al pedido, reembolso y factura original. Permite devoluciones parciales y sucesivas; impide reprocesar un mismo reembolso y limita la suma al importe original.
+- Conserva la factura original, su snapshot y PDF. La nueva rectificativa tiene numeración propia y PDF específico. No crea ni modifica reembolsos, pedidos ni movimientos de tesorería.
+- Enlaza la rectificativa con el registro de reembolso ya importado por TaxoCommerce Accounting, sin duplicar el asiento. El reembolso sigue pendiente de validación y conciliación real en Tesorería.
+- Desglosa productos, portes y cargos devueltos a partir de las líneas reales del reembolso; exige que base e IVA cuadren con el importe de WooCommerce. Rechaza múltiples tipos de IVA o líneas que no concilien para revisión manual. Issue #3782.
+
 ## [0.1.24] — 2026-12-03 — Traducciones de facturas rectificativas (#3229)
 
 - Incorpora tres claves gettext por idioma (15 entradas ES/EN/FR/DE/NL): Autocheck y avisos de emisión y envío de factura rectificativa. Conserva las 150 claves anteriores y regenera los cinco MO. 153 claves por idioma, sin entradas vacías. Sin cambios de lógica ni datos.

@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: redirect, redirection, seo, 301, 302
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.2
+Stable tag: 0.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,6 +59,22 @@ Yes. It reads rules in the redirects array of the compatible JSON format. It val
 Both plugins are technically separate. When the Pro engine is enabled and its redirect table is ready, Lite does not process live redirects. Keep the two rule sets consistent when changing editions.
 
 == Changelog ==
+
+= 0.1.7 =
+* Remove the unused Domain Path header while retaining bundled language catalogs loaded directly by the plugin. Validate upload metadata field by field and document the narrow PHPCS exception for the PHP upload superglobal. Add CLI regressions for malformed metadata. Issue #3791.
+
+= 0.1.6 =
+* Harden shared origin and destination validation for manual rules and JSON imports. Reject HTML, encoded markup, malformed paths and unsupported input types before storage; validate upload metadata and JSON structure. Issue #3791.
+
+
+= 0.1.5 =
+* Move the standalone CLI regression harness outside the installable plugin directory and run it from the repository quality workflow. This prevents test shims and temporary filesystem fixtures from being scanned as plugin runtime code. No redirect behavior, data or translations changed. Issue #3767.
+
+= 0.1.4 =
+* Resolve Plugin Check findings in the standalone regression harness: add direct-access protection, use fixed non-output exception messages, and document narrowly scoped PHPCS exceptions for CLI-only WordPress shims and fixture operations. Document the established plugin namespace. No changes to redirect behavior or data. Issue #3765.
+
+= 0.1.3 =
+* Update the standalone CLI smoke-test harness after Plugin Check review: escape exception messages and scope PHPCS exceptions to temporary fixture filesystem calls used only without a WordPress bootstrap. Include the shared TaxoCommerce administration header. No changes to redirect rules, storage or runtime redirect behavior. Issues #3760 and #3763.
 
 = 0.1.2 =
 * Bundle 47 gettext keys (235 translations) in ES, EN, FR, DE and NL, including administrative controls, validation notices, JSON import results and the plugin description. Load the WordPress request locale at init, prefer official language packs, and support regional fallback. Add offline gettext and locale regression. No redirect, rule, database or settings changes. Issue #3209.

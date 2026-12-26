@@ -48,11 +48,43 @@ final class Runner {
     }
 
     public static function state( $scope ) {
-        return self::valid_scope( $scope ) ? (array) get_option( self::option( $scope, 'state' ), array() ) : array();
+        return self::valid_scope( $scope ) ? (array) self::fresh_option( self::option( $scope, 'state' ), array() ) : array();
+    }
+
+    /** Long-running AJAX/cron requests must see other requests' committed options. */
+    private static function fresh_option( $key, $default = false ) {
+        if ( function_exists( 'wp_cache_delete' ) ) {
+            wp_cache_delete( $key, 'options' );
+            wp_cache_delete( 'notoptions', 'options' );
+        }
+        return get_option( $key, $default );
+    }
+
+    public static function run_id( $state ) {
+        return (string) ( $state['run_file'] ?? $state['started_gmt'] ?? '' );
+    }
+
+    private static function stop_requested( $scope, $state ) {
+        $run = self::run_id( $state );
+        return '' !== $run && $run === self::fresh_option( self::option( $scope, 'stop_request_' . md5( $run ) ), '' );
+    }
+
+    public static function partial_report( $scope ) {
+        return self::valid_scope( $scope ) ? (array) get_option( self::option( $scope, 'partial_report' ), array() ) : array();
     }
 
     public static function report( $scope ) {
-        return self::valid_scope( $scope ) ? (array) get_option( self::option( $scope, 'report' ), array() ) : array();
+        if ( ! self::valid_scope( $scope ) ) {
+            return array();
+        }
+        $report = (array) get_option( self::option( $scope, 'report' ), array() );
+        if ( 'products' === $scope ) {
+            $combined = (array) get_option( self::option( $scope, 'combined_report' ), array() );
+            if ( ! empty( $combined['completed_gmt'] ) && strcmp( $combined['completed_gmt'], (string) ( $report['completed_gmt'] ?? '' ) ) >= 0 ) {
+                return $combined;
+            }
+        }
+        return $report;
     }
 
     public static function history( $scope ) {
@@ -127,8 +159,9 @@ final class Runner {
         $next = wp_next_scheduled( self::HOOK, array( $scope ) );
         $next = false === $next ? 0 : absint( $next );
         $running = in_array( (string) ( $state['status'] ?? '' ), array( 'queued', 'running' ), true );
+        $stopping = ( $running || 'paused' === ( $state['status'] ?? '' ) ) && self::stop_requested( $scope, $state );
         return array(
-            'status'              => sanitize_key( (string) ( $state['status'] ?? '' ) ),
+            'status'              => $stopping ? 'stopping' : sanitize_key( (string) ( $state['status'] ?? '' ) ),
             'processed'           => absint( $state['processed'] ?? 0 ),
             'total'               => isset( $state['total'] ) ? absint( $state['total'] ) : null,
             'last_batch_timestamp'=> absint( $state['last_batch_timestamp'] ?? 0 ),
@@ -143,7 +176,7 @@ final class Runner {
             'memory_pressure_percent' => absint( $state['memory_pressure_percent'] ?? 0 ),
             'cron_disabled'       => defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
             'cron_overdue'        => $running && $next > 0 && $next < time() - 60,
-            'reason'              => sanitize_text_field( (string) ( $state['reason'] ?? '' ) ),
+            'reason'              => $stopping ? __( 'Parada solicitada. Se conservará el último lote confirmado.', 'taxocommerce-vocabulary-pro' ) : sanitize_text_field( (string) ( $state['reason'] ?? '' ) ),
         );
     }
 
@@ -156,7 +189,7 @@ final class Runner {
         }
         foreach ( array_keys( self::scopes() ) as $scope ) {
             $state = self::state( $scope );
-            if ( in_array( (string) ( $state['status'] ?? '' ), array( 'queued', 'running' ), true ) ) {
+            if ( in_array( (string) ( $state['status'] ?? '' ), array( 'queued', 'running' ), true ) || ( 'paused' === ( $state['status'] ?? '' ) && self::stop_requested( $scope, $state ) ) ) {
                 self::enqueue( $scope );
             }
         }
@@ -268,8 +301,9 @@ final class Runner {
         }
         // Never reset a queued/running audit or discard its cursor/JSONL.
         $existing = self::state( $scope );
-        if ( in_array( (string) ( $existing['status'] ?? '' ), array( 'queued', 'running' ), true )
-            || get_transient( 'taxocommerce_auditor_lock_' . $scope ) ) {
+        if ( in_array( (string) ( $existing['status'] ?? '' ), array( 'queued', 'running', 'paused' ), true )
+            || get_transient( 'taxocommerce_auditor_lock_' . $scope )
+            || absint( self::fresh_option( 'taxocommerce_auditor_worker_' . $scope, 0 ) ) >= time() - 180 ) {
             return false;
         }
         wp_clear_scheduled_hook( self::HOOK, array( $scope ) );
@@ -316,6 +350,7 @@ final class Runner {
             'quality_scored'   => 0,
             'quality_bands'    => array( 'fuerte' => 0, 'correcta' => 0, 'mejorable' => 0, 'debil' => 0 ),
             'quality_worst'    => array(),
+            'review_ids'       => array(),
             'seen_titles'      => array(),
             'seen_skus'        => array(),
             'seen_templates'   => array(),
@@ -342,7 +377,7 @@ final class Runner {
             ),
         );
         if ( 'products' === $scope && class_exists( '\TCV_Pro_Peer_Audit', false ) ) {
-            $state['peer_comparison_policy'] = array( 'version' => 1, 'minimum_peers' => \TCV_Pro_Peer_Audit::MIN_PEERS, 'common_percent' => \TCV_Pro_Peer_Audit::COMMON_PERCENT, 'rare_percent' => \TCV_Pro_Peer_Audit::RARE_PERCENT, 'cohort' => 'same_direct_category_and_canonical_type', 'reference' => 'live_per_request', 'automatic_corrections' => false );
+            $state['peer_comparison_policy'] = array( 'version' => 2, 'rarity_informational' => true, 'minimum_peers' => \TCV_Pro_Peer_Audit::MIN_PEERS, 'common_percent' => \TCV_Pro_Peer_Audit::COMMON_PERCENT, 'rare_percent' => \TCV_Pro_Peer_Audit::RARE_PERCENT, 'cohort' => 'same_direct_category_and_canonical_type', 'reference' => 'live_per_request', 'automatic_corrections' => false );
         }
         if ( $selection_plan ) {
             $state['selection_plan'] = $selection_plan;
@@ -365,11 +400,58 @@ final class Runner {
         return true;
     }
 
+    /**
+     * A separate, run-bound option cannot overwrite the worker's cursor.
+     * Only the worker owning the per-scope lock may publish the stopped state.
+     */
+    public static function stop( $scope, $run ) {
+        if ( ! self::valid_scope( $scope ) ) {
+            return false;
+        }
+        $state = self::state( $scope );
+        if ( '' === $run || $run !== self::run_id( $state ) || ! in_array( $state['status'] ?? '', array( 'queued', 'running', 'paused' ), true ) ) {
+            return false;
+        }
+        update_option( self::option( $scope, 'stop_request_' . md5( $run ) ), $run, false );
+        if ( ! self::stop_requested( $scope, $state ) ) {
+            return false;
+        }
+        wp_clear_scheduled_hook( self::HOOK, array( $scope ) );
+        // This call only finalizes the requested run; it never processes objects.
+        self::run_batch( $scope, $run );
+        return true;
+    }
+
+    private static function finish_stop( $scope, &$state ) {
+        $state['status'] = 'stopped';
+        $state['completed_gmt'] = current_time( 'mysql', true );
+        $state['reason'] = __( 'Auditoría detenida. El diagnóstico parcial está disponible; no autoriza correcciones.', 'taxocommerce-vocabulary-pro' );
+        $state['run_mode'] = 'partial';
+        self::trim_samples( $state );
+        $report = self::build_report( $scope, $state );
+        $report['source_workflow'] = 'read_only';
+        $report['source_run_id'] = self::run_id( $state );
+        $report['audit_status'] = 'scope_stopped';
+        $previous = self::partial_report( $scope );
+        // Preserve the last complete report, including its correction fingerprint.
+        update_option( self::option( $scope, 'partial_report' ), $report, false );
+        update_option( self::option( $scope, 'state' ), $state, false );
+        delete_option( self::option( $scope, 'stop_request_' . md5( self::run_id( $state ) ) ) );
+        $previous_file = (string) ( $previous['full_findings_file'] ?? '' );
+        if ( $previous_file && $previous_file !== (string) $report['full_findings_file'] ) {
+            Export_Store::delete( $previous_file );
+        }
+        wp_clear_scheduled_hook( self::HOOK, array( $scope ) );
+    }
+
     public static function pause( $scope ) {
         if ( ! self::valid_scope( $scope ) ) {
             return;
         }
         $state = self::state( $scope );
+        if ( self::stop_requested( $scope, $state ) ) {
+            return;
+        }
         if ( in_array( (string) ( $state['status'] ?? '' ), array( 'queued', 'running' ), true ) ) {
             $state['status'] = 'paused';
             update_option( self::option( $scope, 'state' ), $state, false );
@@ -382,7 +464,7 @@ final class Runner {
             return;
         }
         $state = self::state( $scope );
-        if ( 'paused' === (string) ( $state['status'] ?? '' ) ) {
+        if ( 'paused' === (string) ( $state['status'] ?? '' ) && ! self::stop_requested( $scope, $state ) ) {
             $state['status'] = 'queued';
             update_option( self::option( $scope, 'state' ), $state, false );
             self::enqueue( $scope );
@@ -540,19 +622,40 @@ final class Runner {
         return $out;
     }
 
-    private static function add_finding( &$state, $row ) {
+    /** Combined reports use the same local priority rules and evidence, without live context boosts. */
+    private static function decorated_finding( $row, $combined = false ) {
         $row = Priority::decorate( (array) $row );
-        $row = Decision_Context::decorate( $row );
+        if ( ! $combined ) {
+            $row = Decision_Context::decorate( $row );
+        }
+        $row['evidence'] = self::compact_evidence( $row['evidence'] ?? '' );
+        return $row;
+    }
+
+    /** Rare but otherwise valid differentiators remain visible in reports,
+     * without counting their product as needing a correction solely for rarity.
+     */
+    public static function informational_rarity( $row ) {
+        return 'product' === ( $row['entity_type'] ?? '' ) && 'info' === ( $row['severity'] ?? '' ) &&
+            in_array( $row['code'] ?? '', array( 'product_peer_attribute_rare', 'product_peer_label_rare' ), true );
+    }
+
+    private static function add_finding( &$state, $row, $combined = false ) {
+        $row = self::decorated_finding( $row, $combined );
         $severity = $row['severity'];
         $code = $row['code'];
         $priority = $row['priority'];
         $action_class = (string) ( $row['action_class'] ?? 'INFORMATIVO' );
         $status = (string) ( $row['status'] ?? 'NO_ACTION' );
-        $row['evidence'] = self::compact_evidence( $row['evidence'] ?? '' );
-
         $state['finding_count']++;
         $state['severity_counts'][ $severity ]++;
         $state['rule_counts'][ $code ] = absint( $state['rule_counts'][ $code ] ?? 0 ) + 1;
+        if ( 'product' === ( $row['entity_type'] ?? '' ) ) {
+            if ( ! isset( $state['review_group_counts'] ) ) {
+                $state['review_group_counts'] = array();
+            }
+            Export_Store::count_group( $state['review_group_counts'], $row );
+        }
         $state['priority_counts'][ $priority ] = absint( $state['priority_counts'][ $priority ] ?? 0 ) + 1;
         $state['action_class_counts'][ $action_class ] = absint( $state['action_class_counts'][ $action_class ] ?? 0 ) + 1;
         $state['status_counts'][ $status ] = absint( $state['status_counts'][ $status ] ?? 0 ) + 1;
@@ -560,11 +663,11 @@ final class Runner {
             $state['ready_now_count']++;
         }
         $entity_key = sanitize_key( (string) ( $row['entity_type'] ?? '' ) ) . '|' . (string) ( $row['entity_id'] ?? '' );
-        if ( '|' !== $entity_key ) {
+        if ( ! $combined && '|' !== $entity_key && ! self::informational_rarity( $row ) ) {
             $state['finding_entities'][ md5( $entity_key ) ] = true;
         }
 
-        if ( empty( $state['run_file'] ) || ! Export_Store::append( $state['run_file'], $row ) ) {
+        if ( ! $combined && ( empty( $state['run_file'] ) || ! Export_Store::append( $state['run_file'], $row ) ) ) {
             throw new \RuntimeException( 'No se pudo escribir la cola completa del Auditor en uploads.' );
         }
         $state['findings'][] = $row;
@@ -659,7 +762,7 @@ final class Runner {
         $bands = (array) ( $quality['bands'] ?? array() );
         $processed = absint( $report['processed'] ?? 0 );
         $excluded = absint( $report['excluded'] ?? 0 );
-        $audited = max( 0, $processed - $excluded );
+        $audited = max( 0, $processed - $excluded - absint( $report['audit_unavailable'] ?? 0 ) );
         $review = absint( $report['entities_to_review'] ?? 0 );
         $clean = max( 0, $audited - $review );
         $clean_pct = $audited ? round( ( $clean / $audited ) * 100, 1 ) : null;
@@ -676,6 +779,10 @@ final class Runner {
             self::kpi_row( 'weak_quality', __( 'Calidad débil', 'taxocommerce-vocabulary-pro' ), absint( $bands['debil'] ?? 0 ), '', __( 'Entidades clasificadas en la banda interna más baja.', 'taxocommerce-vocabulary-pro' ), absint( $bands['debil'] ?? 0 ) ? 'warn' : 'good' ),
         );
 
+        if ( 'products' === $scope || 'audit_improve' === ( $report['source_workflow'] ?? '' ) ) {
+            $general[] = self::kpi_row( 'informational', __( 'Informativo', 'taxocommerce-vocabulary-pro' ), absint( $severity['info'] ?? 0 ), '', __( 'Avisos informativos: no equivalen a errores confirmados.', 'taxocommerce-vocabulary-pro' ) );
+            $general[] = self::kpi_row( 'unavailable', __( 'No evaluados', 'taxocommerce-vocabulary-pro' ), absint( $report['audit_unavailable'] ?? 0 ), '', __( 'No hay una comprobación final válida.', 'taxocommerce-vocabulary-pro' ), 'warn' );
+        }
         $specific = array();
         if ( 'products' === $scope ) {
             $specific = array(
@@ -684,7 +791,7 @@ final class Runner {
                 self::kpi_row( 'without_category', __( 'Sin categoría', 'taxocommerce-vocabulary-pro' ), absint( $rules['product_without_category'] ?? 0 ), '', __( 'Productos publicados sin product_cat.', 'taxocommerce-vocabulary-pro' ), absint( $rules['product_without_category'] ?? 0 ) ? 'bad' : 'good' ),
                 self::kpi_row( 'without_vocabulary', __( 'Sin vocabulario', 'taxocommerce-vocabulary-pro' ), absint( $rules['product_without_native_vocabulary'] ?? 0 ), '', __( 'Productos sin clasificación semántica nativa.', 'taxocommerce-vocabulary-pro' ), absint( $rules['product_without_native_vocabulary'] ?? 0 ) ? 'warn' : 'good' ),
                 self::kpi_row( 'identity_drift', __( 'Deriva de identidad', 'taxocommerce-vocabulary-pro' ), self::rule_total( $rules, array( 'product_title_excerpt_drift', 'product_description_identity_drift', 'product_description_alignment_weak', 'product_tag_identity_drift' ) ), '', __( 'Título, resumen, descripción o tags con señales de incoherencia.', 'taxocommerce-vocabulary-pro' ), 'warn' ),
-                self::kpi_row( 'attribute_conflicts', __( 'Conflictos de atributos', 'taxocommerce-vocabulary-pro' ), self::rule_total( $rules, array( 'product_attribute_title_conflict', 'attribute_value_malformed', 'attribute_without_name', 'attribute_without_value' ) ), '', __( 'Atributos que requieren validación o normalización.', 'taxocommerce-vocabulary-pro' ), 'warn' ),
+                self::kpi_row( 'attribute_conflicts', __( 'Conflictos de atributos', 'taxocommerce-vocabulary-pro' ), self::rule_total( $rules, array( 'product_attribute_title_conflict', 'attribute_value_malformed', 'attribute_without_name', 'attribute_without_value', 'product_local_numeric_normalization', 'product_local_unit_normalization', 'product_local_unit_review', 'product_local_attribute_context_review' ) ), '', __( 'Atributos que requieren validación o normalización.', 'taxocommerce-vocabulary-pro' ), 'warn' ),
                 self::kpi_row( 'unstable_sku', 'SKU no estable', absint( $rules['product_no_stable_sku'] ?? 0 ), '', 'Productos sin identificador SKU estable.', absint( $rules['product_no_stable_sku'] ?? 0 ) ? 'warn' : 'good' ),
             );
             $peer_labels = array(
@@ -751,12 +858,7 @@ final class Runner {
         );
     }
 
-    private static function complete( $scope, &$state ) {
-        $state['status'] = 'completed';
-        $state['completed_gmt'] = current_time( 'mysql', true );
-        self::trim_samples( $state );
-        $previous_report = self::report( $scope );
-
+    private static function build_report( $scope, $state ) {
         $report = array(
             'schema'      => 'taxocommerce_auditor_native_v2',
             'version'     => Plugin::VERSION,
@@ -773,9 +875,10 @@ final class Runner {
             'filters'     => (array) ( $state['filters'] ?? array() ),
             'inventory'   => self::inventory( $scope, $state ),
             'finding_count' => $state['finding_count'],
-            'entities_to_review' => count( (array) ( $state['finding_entities'] ?? array() ) ),
+            'entities_to_review' => $state['entities_to_review'] ?? count( (array) ( $state['finding_entities'] ?? array() ) ),
             'severity_counts' => $state['severity_counts'],
             'rule_counts'     => $state['rule_counts'],
+            'review_group_counts' => (array) ( $state['review_group_counts'] ?? array() ),
             'priority_counts' => $state['priority_counts'],
             'action_class_counts' => (array) ( $state['action_class_counts'] ?? array() ),
             'status_counts'    => (array) ( $state['status_counts'] ?? array() ),
@@ -809,22 +912,29 @@ final class Runner {
                 'lowest_scored_sample' => $state['quality_worst'],
             ),
             'peer_comparison_policy' => $state['peer_comparison_policy'] ?? null,
+            'review_ids' => 'products' === $scope ? (array) ( $state['review_ids'] ?? array() ) : array(),
             'findings_sample' => $state['findings'],
             'findings_sample_truncated' => $state['finding_count'] > count( $state['findings'] ),
             'notes' => $state['notes'],
         );
-        $report['scope_kpis'] = self::scope_kpis( $scope, $report );
-        update_option( self::option( $scope, 'report' ), $report, false );
-        $previous_file = (string) ( $previous_report['full_findings_file'] ?? '' );
-        if ( $previous_file && $previous_file !== (string) $report['full_findings_file'] ) {
-            Export_Store::delete( $previous_file );
-        }
+        return $report;
+    }
 
-        // Store a bounded list of completed runs, as in the legacy Auditor.
+    /** Preserve the independent report and its file; both workflows share history. */
+    private static function save_history( $scope, $report ) {
         $history = (array) get_option( self::option( $scope, 'history' ), array() );
+        if ( ! empty( $report['source_run_id'] ) ) {
+            foreach ( $history as $previous ) {
+                if ( $report['source_run_id'] === ( $previous['source_run_id'] ?? '' ) ) {
+                    return;
+                }
+            }
+        }
         array_unshift(
             $history,
             array(
+                'source_run_id' => $report['source_run_id'] ?? '',
+                'source_workflow' => $report['source_workflow'] ?? 'read_only',
                 'completed_gmt' => $report['completed_gmt'],
                 'duration_seconds' => $report['duration_seconds'],
                 'processed' => $report['processed'],
@@ -833,7 +943,28 @@ final class Runner {
                 'priority_counts' => $report['priority_counts'],
             )
         );
+        usort( $history, static function ( $a, $b ) {
+            return strcmp( (string) ( $b['completed_gmt'] ?? '' ), (string) ( $a['completed_gmt'] ?? '' ) );
+        } );
         update_option( self::option( $scope, 'history' ), array_slice( $history, 0, 12 ), false );
+    }
+
+    private static function complete( $scope, &$state ) {
+        $state['status'] = 'completed';
+        $state['completed_gmt'] = current_time( 'mysql', true );
+        self::trim_samples( $state );
+        $previous_report = (array) get_option( self::option( $scope, 'report' ), array() );
+        $report = self::build_report( $scope, $state );
+        $report['source_workflow'] = 'read_only';
+        $report['source_run_id'] = (string) ( $state['run_file'] ?? $state['started_gmt'] );
+        $report['scope_kpis'] = self::scope_kpis( $scope, $report );
+        update_option( self::option( $scope, 'report' ), $report, false );
+        delete_option( self::option( $scope, 'stop_request_' . md5( self::run_id( $state ) ) ) );
+        $previous_file = (string) ( $previous_report['full_findings_file'] ?? '' );
+        if ( $previous_file && $previous_file !== (string) $report['full_findings_file'] ) {
+            Export_Store::delete( $previous_file );
+        }
+        self::save_history( $scope, $report );
 
         unset(
             $state['seen_titles'],
@@ -850,12 +981,185 @@ final class Runner {
         wp_clear_scheduled_hook( self::HOOK, array( $scope ) );
     }
 
-    public static function run_batch( $scope ) {
+    /** Only use the initial inspection when no writes took place, or a verified final inspection. */
+    public static function combined_inspection( $row ) {
+        $audit = $row['audit'] ?? array();
+        if ( in_array( $row['status'] ?? '', array( 'processing', 'interrupted_review', 'excluded' ), true ) ) {
+            return null;
+        }
+        $verification = $audit['verification'] ?? '';
+        if ( 'checked' === $verification ) {
+            $inspection = $audit['after'] ?? null;
+        } elseif ( 'not_modified' === $verification && empty( $row['applied'] ) && empty( $row['failures'] ) ) {
+            $inspection = $audit['before'] ?? null;
+        } else {
+            return null;
+        }
+        return is_array( $inspection ) && 'inspected' === ( $inspection['status'] ?? '' ) &&
+            is_array( $inspection['findings'] ?? null ) && is_array( $inspection['quality'] ?? null ) &&
+            isset( $inspection['quality']['score'], $inspection['quality']['dimensions'] ) ? $inspection : null;
+    }
+
+    public static function combined_state() {
+        return array(
+            'processed' => 0, 'excluded' => 0, 'audit_unavailable' => 0, 'entities_to_review' => 0,
+            'finding_count' => 0, 'severity_counts' => array( 'critical' => 0, 'high' => 0, 'medium' => 0, 'low' => 0, 'info' => 0 ),
+            'rule_counts' => array(), 'priority_counts' => array( 'P1' => 0, 'P2' => 0, 'P3' => 0, 'P4' => 0, 'P5' => 0 ),
+            'action_class_counts' => array(), 'status_counts' => array(), 'ready_now_count' => 0, 'findings' => array(),
+            'quality_total' => 0, 'quality_scored' => 0, 'quality_bands' => array( 'fuerte' => 0, 'correcta' => 0, 'mejorable' => 0, 'debil' => 0 ),
+            'quality_worst' => array(), 'review_ids' => array(),
+        );
+    }
+
+    /** Accumulate only from the same durable row already processed by the existing worker. */
+    public static function combined_add( &$state, $row ) {
+        ++$state['processed'];
+        if ( 'excluded' === ( $row['status'] ?? '' ) ) {
+            ++$state['excluded'];
+            return;
+        }
+        $inspection = self::combined_inspection( $row );
+        if ( null === $inspection ) {
+            ++$state['audit_unavailable'];
+            return;
+        }
+        $id = absint( $row['product_id'] );
+        if ( count( $state['review_ids'] ) < 50 ) {
+            $state['review_ids'][] = $id;
+        }
+        if ( array_filter( $inspection['findings'], static function ( $finding ) {
+            return ! self::informational_rarity( $finding );
+        } ) ) {
+            ++$state['entities_to_review'];
+        }
+        foreach ( $inspection['findings'] as $finding ) {
+            self::add_finding( $state, $finding, true );
+        }
+        self::append_quality( $state, 'products', (object) array( 'ID' => $id, 'post_title' => (string) ( $row['title'] ?? '' ) ), $inspection['quality'] );
+        if ( count( $state['findings'] ) > self::MAX_STORED_FINDINGS + 50 || count( $state['quality_worst'] ) > self::MAX_QUALITY_ROWS + 50 ) {
+            self::trim_samples( $state );
+        }
+    }
+
+    /** Stream exactly the same decorated findings from the immutable enrichment log. */
+    public static function combined_rows( $run_id, $expected ) {
+        $scanned = 0;
+        foreach ( \TCV_Local_Enrichment::log_rows( $run_id ) as $row ) {
+            ++$scanned;
+            $inspection = self::combined_inspection( $row );
+            foreach ( (array) ( $inspection['findings'] ?? array() ) as $finding ) {
+                yield self::decorated_finding( $finding, true );
+            }
+        }
+        if ( $scanned !== absint( $expected ) ) {
+            throw new \RuntimeException( 'audit_log_incomplete' );
+        }
+    }
+
+    /** A completed small legacy run can be restored without touching products or rerunning the audit. */
+    public static function publish_combined( $job ) {
+        // A partial approved correction must not replace the source audit:
+        // other groups and externally prepared solutions still reference it.
+        if ( ! empty( $job['approved_audit_run'] ) || 'audit_improve' !== ( $job['workflow'] ?? '' ) || 'completed' !== ( $job['status'] ?? '' ) ||
+            empty( $job['id'] ) || empty( $job['updated_at'] ) || absint( $job['processed'] ?? 0 ) !== absint( $job['total'] ?? 0 ) ) {
+            return false;
+        }
+        $previous = (array) get_option( self::option( 'products', 'combined_report' ), array() );
+        if ( $job['id'] === ( $previous['source_run_id'] ?? '' ) ) {
+            self::save_history( 'products', $previous );
+            return true;
+        }
+        if ( strcmp( (string) ( $previous['completed_gmt'] ?? '' ), $job['updated_at'] ) > 0 ) {
+            return false;
+        }
+        $state = $job['combined_report_state'] ?? null;
+        if ( ! is_array( $state ) ) {
+            // Existing completed runs before the upgrade: bounded recovery only.
+            if ( absint( $job['processed'] ) > 250 ) {
+                return false;
+            }
+            $state = self::combined_state();
+            foreach ( \TCV_Local_Enrichment::log_rows( $job['id'] ) as $row ) {
+                self::combined_add( $state, $row );
+            }
+        }
+        if ( (int) $state['processed'] !== (int) $job['processed'] ) {
+            return false;
+        }
+        self::trim_samples( $state );
+        $state['run_mode'] = 'filtered';
+        $state['started_gmt'] = (string) $job['started_at'];
+        $state['completed_gmt'] = (string) $job['updated_at'];
+        $state['total'] = absint( $job['total'] );
+        $state['filters'] = (array) ( $job['filters'] ?? array() );
+        $state['notes'] = array(
+            __( 'Auditoría y mejora: diagnóstico final por producto durante el recorrido. No incluye las comprobaciones globales de duplicidad de Solo auditar.', 'taxocommerce-vocabulary-pro' ),
+            __( 'Las prioridades usan reglas locales; el contexto de decisión es una referencia del informe y no modifica las prioridades de este recorrido.', 'taxocommerce-vocabulary-pro' ),
+        );
+        if ( class_exists( '\TCV_Pro_Peer_Audit', false ) ) {
+            $state['peer_comparison_policy'] = array( 'version' => 2, 'rarity_informational' => true, 'minimum_peers' => \TCV_Pro_Peer_Audit::MIN_PEERS, 'common_percent' => \TCV_Pro_Peer_Audit::COMMON_PERCENT, 'rare_percent' => \TCV_Pro_Peer_Audit::RARE_PERCENT, 'cohort' => 'same_direct_category_and_canonical_type', 'reference' => 'live_per_request', 'automatic_corrections' => false );
+        }
+        $report = self::build_report( 'products', $state );
+        $report['source_workflow'] = 'audit_improve';
+        $report['source_run_id'] = (string) $job['id'];
+        $report['inspection_scope'] = 'per_product';
+        $report['global_duplicate_checks'] = false;
+        $report['audit_unavailable'] = $state['audit_unavailable'];
+        $report['review_ids'] = $state['review_ids'];
+        $report['duration_seconds'] = max( 0, (int) strtotime( $job['updated_at'] . ' UTC' ) - (int) strtotime( $job['started_at'] . ' UTC' ) );
+        $report['completed_local'] = get_date_from_gmt( $report['completed_gmt'] );
+        $report['scope_kpis'] = self::scope_kpis( 'products', $report );
+        if ( ! update_option( self::option( 'products', 'combined_report' ), $report, false ) &&
+            $report !== get_option( self::option( 'products', 'combined_report' ), array() ) ) {
+            return false;
+        }
+        self::save_history( 'products', $report );
+        return true;
+    }
+
+    /** Bounded candidate selection; informational gaps alone do not justify a paid consultation. */
+    public static function ai_candidates( $report ) {
+        $codes = array( 'product_local_classification_conflict', 'product_attribute_title_conflict', 'product_tag_numeric_conflict',
+            'product_title_excerpt_drift', 'product_description_identity_drift', 'product_description_alignment_weak',
+            'product_tag_identity_drift', 'product_semantic_groups_missing', 'product_peer_attribute_rare',
+            'product_peer_attribute_missing', 'product_peer_label_rare', 'product_local_classification',
+            'product_local_attributes', 'product_local_unit_review', 'product_local_attribute_context_review' );
+        $ids = array();
+        foreach ( (array) ( $report['findings_sample'] ?? array() ) as $finding ) {
+            $local = $finding['local_enrichment'] ?? array();
+            $state = $local['state'] ?? '';
+            $code = $finding['code'] ?? '';
+            if ( 'product' !== ( $finding['entity_type'] ?? '' ) || ! in_array( $code, $codes, true ) ||
+                'source_unavailable' === $state || ( 'info' === ( $finding['severity'] ?? '' ) && ! ( 'product_local_unit_review' === $code && 'manual_review' === $state ) ) ) {
+                continue;
+            }
+            if ( 'local_available' === $state ) {
+                // A finding may contain both verified and doubtful candidates.
+                // Legacy findings never imply uncertainty or approval from a missing flag.
+                if ( 'exact_local_v1' !== ( $local['approval_policy'] ?? '' ) ||
+                    ! in_array( false, array_column( (array) ( $local['proposals'] ?? array() ), 'approval_eligible' ), true ) ) {
+                    continue;
+                }
+            }
+            $id = absint( $finding['entity_id'] ?? 0 );
+            if ( $id && ! in_array( $id, $ids, true ) ) {
+                $ids[] = $id;
+            }
+            if ( count( $ids ) >= 50 ) {
+                break;
+            }
+        }
+        return $ids;
+    }
+
+    public static function run_batch( $scope, $stop_run = '' ) {
         if ( ! self::valid_scope( $scope ) ) {
             return;
         }
         $state = self::state( $scope );
-        if ( ! in_array( (string) ( $state['status'] ?? '' ), array( 'queued', 'running' ), true ) ) {
+        $active = in_array( (string) ( $state['status'] ?? '' ), array( 'queued', 'running' ), true );
+        $stopping = self::stop_requested( $scope, $state ) && ( $active || 'paused' === ( $state['status'] ?? '' ) );
+        if ( ( ! $active && ! $stopping ) || ( '' !== $stop_run && ( ! $stopping || $stop_run !== self::run_id( $state ) ) ) ) {
             return;
         }
         $lock = 'taxocommerce_auditor_lock_' . $scope;
@@ -868,7 +1172,7 @@ final class Runner {
         // add_option() is an atomic database insert: prevent a cron + AJAX
         // race from processing the same cursor twice.
         if ( ! add_option( $worker_option, time(), '', false ) ) {
-            $occupied_since = absint( get_option( $worker_option, 0 ) );
+            $occupied_since = absint( self::fresh_option( $worker_option, 0 ) );
             if ( $occupied_since > 0 && $occupied_since < time() - 180 ) {
                 delete_option( $worker_option );
             }
@@ -879,9 +1183,21 @@ final class Runner {
         }
         set_transient( $lock, 1, 120 );
         try {
+            // The state read before acquiring the lock may already be obsolete.
+            $state = self::state( $scope );
+            $active = in_array( $state['status'] ?? '', array( 'queued', 'running' ), true );
+            $stopping = self::stop_requested( $scope, $state ) && ( $active || 'paused' === ( $state['status'] ?? '' ) );
+            if ( $stopping && ( '' === $stop_run || $stop_run === self::run_id( $state ) ) ) {
+                self::finish_stop( $scope, $state );
+                return;
+            }
+            if ( ! $active || '' !== $stop_run ) {
+                return;
+            }
             // A browser-assisted batch consumes its due cron event explicitly.
             // Cron callbacks have already consumed the event by this point.
             wp_clear_scheduled_hook( self::HOOK, array( $scope ) );
+            self::enqueue( $scope ); // Recovery pulse if this request is interrupted.
             self::load_indexes( $state );
             $state['status'] = 'running';
             $planned = 'products' === $scope && isset( $state['selection_plan'] ) && class_exists( '\TCV_Pro_Product_Queue', false );
@@ -1102,6 +1418,9 @@ final class Runner {
                     $quality['score'] = array_sum( $quality['dimensions'] );
                     $quality['band'] = Rules::band( $quality['score'] );
                 }
+                if ( 'products' === $scope && is_array( $quality ) && count( (array) ( $state['review_ids'] ?? array() ) ) < 50 ) {
+                    $state['review_ids'][] = $id;
+                }
                 self::append_quality( $state, $scope, $object, $quality );
                 if ( microtime( true ) - $batch_started >= Workload::budget_seconds( $scope ) ) {
                     break;
@@ -1113,8 +1432,8 @@ final class Runner {
             // A user may pause/restart while this worker is running. Never
             // overwrite that explicit newer state with an old batch.
             $current_state = self::state( $scope );
-            if ( ! in_array( (string) ( $current_state['status'] ?? '' ), array( 'queued', 'running' ), true )
-                || (string) ( $current_state['started_gmt'] ?? '' ) !== (string) $state['started_gmt'] ) {
+            if ( ! in_array( (string) ( $current_state['status'] ?? '' ), array( 'queued', 'running', 'paused' ), true )
+                || self::run_id( $current_state ) !== self::run_id( $state ) ) {
                 return;
             }
 
@@ -1140,12 +1459,19 @@ final class Runner {
             $effective_batch = $requested_batch;
             // A time-budgeted loop may have fetched more rows than it processed.
             // Do not mark such a run complete or skip category offsets.
-            if ( $limit_reached || ( ! $planned && $processed_batch === $fetched_batch && $fetched_batch < $effective_batch ) ) {
+            if ( self::stop_requested( $scope, $state ) ) {
+                self::finish_stop( $scope, $state );
+            } elseif ( $limit_reached || ( ! $planned && $processed_batch === $fetched_batch && $fetched_batch < $effective_batch ) ) {
                 self::complete( $scope, $state );
             } else {
+                $state['status'] = 'paused' === ( $current_state['status'] ?? '' ) ? 'paused' : 'running';
                 self::save_indexes( $state );
                 update_option( self::option( $scope, 'state' ), $state, false );
-                self::enqueue( $scope );
+                if ( 'running' === $state['status'] || self::stop_requested( $scope, $state ) ) {
+                    self::enqueue( $scope );
+                } else {
+                    wp_clear_scheduled_hook( self::HOOK, array( $scope ) );
+                }
             }
             if ( $planned ) {
                 $persisted = self::state( $scope );

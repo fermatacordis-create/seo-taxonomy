@@ -7,6 +7,11 @@ on:
         description: 'Specific plugin slug or all TaxoCommerce plugins'
         required: true
         type: string
+  push:
+    branches: [staging]
+    paths:
+      - 'taxocommerce-dependiente/**'
+      - '.github/workflows/taxocommerce-plugin-check.yml'
   workflow_dispatch:
     inputs:
       plugin:
@@ -39,8 +44,8 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           REQUESTED_PLUGIN: ${{ inputs.plugin }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -159,9 +164,9 @@ jobs:
               node --check "$PLUGIN/assets/classifier-bulk.js"
             fi
           fi
-          # Optional, read-only plugin-specific boot regression (not packed in ZIP).
-          if [ -f "$PLUGIN/tests/standalone-bootstrap-smoke.php" ]; then
-            php "$PLUGIN/tests/standalone-bootstrap-smoke.php"
+          # Redirects Lite CLI regression lives outside the installable plugin tree.
+          if [ "$PLUGIN" = 'taxocommerce-redirects-lite' ]; then
+            php .github/tests/redirects-lite-standalone-bootstrap-smoke.php
           fi
           # System Check process ownership must remain read-only and preserve
           # the existing protected queue cancellation behaviour.
@@ -171,6 +176,9 @@ jobs:
             php "$PLUGIN/tests/unused-code-smoke.php"
             php "$PLUGIN/tests/process-details-smoke.php"
             php "$PLUGIN/tests/queue-health-smoke.php"
+            php "$PLUGIN/tests/storage-inventory-smoke.php"
+            php "$PLUGIN/tests/code-check-smoke.php"
+            node --check "$PLUGIN/assets/storage-inventory.js"
             python3 -m unittest discover -s .github/tests -p test_deploy_staging_delta.py -v
           fi
           # Consent configuration JSON is part of Insights' public runtime:
@@ -181,6 +189,9 @@ jobs:
             php "$PLUGIN/tests/consent-smoke.php"
             php "$PLUGIN/tests/consent-ledger-smoke.php"
             php "$PLUGIN/tests/head-tags-smoke.php"
+            php "$PLUGIN/tests/data-quality-smoke.php"
+            php "$PLUGIN/tests/analysis-standalone-smoke.php"
+            php "$PLUGIN/tests/reporting-smoke.php"
             node "$PLUGIN/tests/consent-browser-smoke.js"
           fi
           # Images read-only cleanup: no WP-Cron, bounded reference caching,
@@ -209,6 +220,7 @@ jobs:
           fi
           # Portable export must pass its bounded PHP and browser assembly regressions before merge.
           if [ "$PLUGIN" = 'taxocommerce-dependiente' ]; then
+            php "$PLUGIN/tests/public-layout-smoke.php"
             php "$PLUGIN/tests/portable-export-smoke.php"
             php "$PLUGIN/tests/learning-smoke.php"
             php "$PLUGIN/tests/technical-learning-smoke.php"
@@ -235,6 +247,14 @@ jobs:
             "$PLUGIN" "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$PLUGIN-plugin-check-source.txt"
           echo "## Plugin Check: $PLUGIN" >> "$GITHUB_STEP_SUMMARY"
           echo "Candidate SHA: \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Reset real SQL regression on disposable local MySQL
+        if: matrix.plugin == 'taxocommerce-reset'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo systemctl start mysql
+          php -m | grep -qix mysqli
+          php taxocommerce-reset/tests/fast-mysql-smoke.php
       - name: Official WordPress Plugin Check - errors and warnings must pass
         uses: wordpress/plugin-check-action@v1
         with:

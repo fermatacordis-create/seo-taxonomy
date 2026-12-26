@@ -41,6 +41,9 @@ function wp_schedule_single_event( $when, $hook, $args = array(), $error = false
 function wp_clear_scheduled_hook( $hook ) { $GLOBALS['fixture_event'] = 0; }
 function current_time( $type, $gmt = false ) { return '2026-12-12 18:00:00'; }
 function has_filter( $hook ) { return false; }
+function get_current_user_id() { return $GLOBALS['fixture_user'] ?? 42; }
+function wp_set_current_user( $id ) { $GLOBALS['fixture_user'] = $id; }
+function current_user_can( $cap ) { return 42 === get_current_user_id() && empty( $GLOBALS['fixture_revoke'] ); }
 function get_post_status( $id ) { return 9 === $id ? 'draft' : 'publish'; }
 function get_post_type( $id ) { return 'product'; }
 class TCV_Schema {
@@ -74,6 +77,10 @@ class TCV_Classifier_Bulk {
     public static function expected( $item ) {
         // Product 1 has one candidate excluded by the fixture's eligibility rules.
         return 1 === $item['product_id'] ? $item['labels'] : array_merge( $item['labels'], $item['attributes'] );
+    }
+    public static function proposal_decisions( $item ) {
+        return array( array( 'eligible' => true, 'reason' => 'selected_by_approval_policy' ),
+            array( 'eligible' => 1 !== $item['product_id'], 'reason' => 1 === $item['product_id'] ? 'fixture_excluded' : 'selected_by_approval_policy' ) );
     }
     public static function apply_product( $item ) {
         $id = $item['product_id'];
@@ -192,6 +199,16 @@ update_option( TCV_Classifier_Batch::OPTION, $filter_job, false );
 $filtered_done = finish();
 verify( 'completed' === $filtered_done['status'] && 520 === $filtered_done['processed'] && 347 === $filtered_done['classified'] && 173 === $filtered_done['products_excluded'], 'coverage is evaluated across the entire filtered selection' );
 verify( 2 === count( TCV_Pro_Classifier_Run::history() ) && 25 === TCV_Pro_Classifier_Run::review_report( $filtered_done, 1 )['processed'], 'review history is independent of page size and current job' );
+$stored = $GLOBALS['wpdb']->records;
+ob_start();
+TCV_Pro_Classifier_Run::stream_export( array( 'run_id' => $done['id'] ), 519 );
+$export = json_decode( ob_get_clean(), true );
+verify( true === $export['export_complete'] && 519 === count( $export['results'] ) && 1037 === $export['summary']['eligible'] && 1 === $export['summary']['excluded'], 'export all historical rows across bounded pages with eligibility totals' );
+verify( 520 === $export['results'][518]['result']['product_id'] && $stored === $GLOBALS['wpdb']->records, 'export does not modify stored classification or include another run' );
+ob_start();
+TCV_Pro_Classifier_Run::stream_export( array( 'run_id' => $done['id'] ), 520 );
+$partial = json_decode( ob_get_clean(), true );
+verify( false === $partial['export_complete'] && 519 === count( $partial['results'] ), 'incomplete storage explicitly marked in export' );
 $slow = array( 'last_block' => array( 'processed'=>10,'seconds'=>12,'php_cpu_seconds'=>11,'budget'=>array('max_rows'=>35) ) );
 $fast = array( 'last_block' => array( 'processed'=>10,'seconds'=>1,'php_cpu_seconds'=>0.5,'budget'=>array('max_rows'=>35) ) );
 verify( 8 === TCV_Pro_Classifier_Run::effective_rows( $slow, array('rows'=>35,'seconds'=>12) ) && 20 === TCV_Pro_Classifier_Run::effective_rows( $fast, array('rows'=>35,'seconds'=>12) ), 'next block adapts to measured time and CPU' );
@@ -241,4 +258,69 @@ verify( 'running' === $duplicate['status'] && ! isset( $duplicate['cron_retry_at
 $GLOBALS['fixture_schedule_error'] = '';
 $GLOBALS['wpdb']->fail_insert = true;
 verify( is_wp_error( TCV_Pro_Classifier_Run::process( 1, job( 'storage-failure', $full ) ) ), 'failed durable report write fails closed' );
+$GLOBALS['wpdb']->fail_insert = false;
+$stop_job = job( 'stop-active', $full );
+$stop_job['processed'] = 7;
+update_option( TCV_Classifier_Batch::OPTION, $stop_job, false );
+$GLOBALS['fixture_event'] = time() + 60;
+verify( ! TCV_Classifier_Batch::cancel_run( 'older-run' ) && 'running' === TCV_Classifier_Batch::status()['status'], 'stale stop cannot cancel current run' );
+verify( TCV_Classifier_Batch::cancel_run( 'stop-active' ) && 'cancelled' === TCV_Classifier_Batch::status()['status'] && ! wp_next_scheduled( TCV_Classifier_Batch::HOOK ), 'stop preserves cursor and clears scheduled work' );
+$stop_job['processed'] = 8;
+update_option( TCV_Classifier_Batch::OPTION, $stop_job, false );
+verify( 'cancelled' === TCV_Classifier_Batch::status()['status'] && 8 === TCV_Classifier_Batch::status()['processed'], 'late running worker snapshot cannot revive cancelled run' );
+$before = count( $GLOBALS['fixture_calls'] );
+TCV_Classifier_Batch::step( 'stop-active' );
+verify( $before === count( $GLOBALS['fixture_calls'] ), 'cancelled run does not process more products' );
+verify( ! TCV_Classifier_Batch::resume_review( 'older-run' ), 'stale resume rejected' );
+update_option( TCV_Classifier_Batch::LOCK, array( 'id' => 'busy', 'at' => time() ), false );
+verify( ! TCV_Classifier_Batch::resume_review( 'stop-active' ), 'resume cannot overlap an active block' );
+delete_option( TCV_Classifier_Batch::LOCK );
+verify( TCV_Classifier_Batch::resume_review( 'stop-active' ) && 'running' === TCV_Classifier_Batch::status()['status'] && 8 === TCV_Classifier_Batch::status()['processed'], 'explicit resume preserves cancelled cursor and run ID' );
+verify( ! TCV_Classifier_Batch::resume_review( 'stop-active' ), 'running job cannot be resumed twice' );
+
+update_option( TCV_Classifier_Batch::OPTION, job( 'retry-block', $full ), false );
+$confirmed = run_step();
+$GLOBALS['wpdb']->fail_insert = true;
+for ( $attempt = 1; $attempt <= 3; ++$attempt ) {
+    $retried = run_step();
+    verify( 'running' === $retried['status'] && $attempt === $retried['block_retry_count'] && $confirmed['cursor'] === $retried['cursor'] && $confirmed['processed'] === $retried['processed'] && $retried['next_eligible_at'] > time(), 'block retry retains confirmed cursor and waits' );
+}
+$exhausted = run_step();
+verify( 'error' === $exhausted['status'] && 4 === $exhausted['block_errors'] && $confirmed['cursor'] === $exhausted['cursor'], 'persistent failure stops without skipping products' );
+$GLOBALS['wpdb']->fail_insert = false;
+verify( TCV_Classifier_Batch::resume_review( 'retry-block' ), 'explicit retry after persistent error' );
+$recovered = run_step();
+verify( $recovered['processed'] > $confirmed['processed'] && 0 === $recovered['block_retry_count'], 'recovery advances same cursor after storage returns' );
+
+update_option( TCV_Classifier_Batch::OPTION, job( 'transient-block', $full ), false );
+$GLOBALS['wpdb']->fail_insert = true;
+$retried = run_step();
+verify( 'running' === $retried['status'] && 1 === $retried['block_retry_count'] && 0 === $retried['processed'], 'transient block failure schedules retry without advance' );
+$GLOBALS['wpdb']->fail_insert = false;
+$recovered = run_step();
+verify( 'running' === $recovered['status'] && $recovered['processed'] > 0 && 0 === $recovered['block_retry_count'] && 1 === $recovered['block_errors'], 'automatic retry recovers and resets consecutive attempts' );
+
+update_option( TCV_Classifier_Batch::OPTION, job( 'next-run', $full ), false );
+verify( 'running' === TCV_Classifier_Batch::status()['status'] && ! TCV_Classifier_Batch::cancel_run( 'stop-active' ), 'new run is independent of cancelled run' );
+$approval_job = job( 'background-approval', $full );
+$approval_job['total'] = $approval_job['max_id'] = 8;
+update_option( TCV_Classifier_Batch::OPTION, $approval_job, false );
+$done_background = finish();
+verify( 8 === $done_background['reported'], 'background approval fixture report' );
+verify( true === TCV_Pro_Classifier_Run::start_approval( 'background-approval', 8, 1, 'intent-one' ), 'one explicit authorization persists approval job' );
+wp_set_current_user( 0 );
+TCV_Pro_Classifier_Run::approval_step();
+$approval_progress = TCV_Pro_Classifier_Run::approval_state( 'background-approval' );
+verify( 4 === $approval_progress['processed'] && 0 === get_current_user_id(), 'cron applies bounded block and restores user' );
+$approval_job = TCV_Pro_Classifier_Run::approval_job();
+verify( 'running' === $approval_job['status'] && $approval_job['next_eligible_at'] > time(), 'approval applies CPU cooldown' );
+TCV_Pro_Classifier_Run::approval_step();
+verify( $approval_progress === TCV_Pro_Classifier_Run::approval_state( 'background-approval' ), 'early tick cannot bypass cooldown' );
+$approval_job['next_eligible_at'] = 0;
+update_option( TCV_Pro_Classifier_Run::APPROVAL_JOB, $approval_job, false );
+TCV_Pro_Classifier_Run::approval_step();
+verify( 8 === TCV_Pro_Classifier_Run::approval_state( 'background-approval' )['processed'] && 'completed' === TCV_Pro_Classifier_Run::approval_job()['status'], 'background chain completes without another approval' );
+wp_set_current_user( 42 );
+verify( true === TCV_Pro_Classifier_Run::start_approval( 'background-approval', 8, 1, 'intent-one' ), 'lost start response is idempotent' );
 echo "Adaptive classifier worker and review pages: PASS\n";
+

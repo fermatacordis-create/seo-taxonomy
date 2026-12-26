@@ -120,6 +120,60 @@ final class TCT_Designs {
         self::redirect( 'Plantilla creada. Configúrala antes de activarla.', $id, 'ES' );
     }
 
+    /** Remove only an inactive, explicitly selected design. Never delete shared PHP or routes. */
+    public static function delete_design( $id ) {
+        $all = self::all();
+        if ( ! isset( $all[ $id ] ) || ! is_array( $all[ $id ] ) || ( $all[ $id ]['id'] ?? '' ) !== $id ) {
+            return new WP_Error( 'tct_design_missing', __( 'La plantilla no existe.', 'taxocommerce-templates' ) );
+        }
+        if ( ! empty( $all[ $id ]['active'] ) ) {
+            return new WP_Error( 'tct_design_active', __( 'Desactiva la plantilla y guarda antes de borrarla.', 'taxocommerce-templates' ) );
+        }
+        $design = $all[ $id ];
+        $next = $all;
+        unset( $next[ $id ] );
+        if ( ! TCT_Header_Publication::compare_and_swap( self::OPTION, $all, $next ) ) {
+            return new WP_Error( 'tct_design_delete_failed', __( 'No se pudo borrar la plantilla. Recarga la página e inténtalo de nuevo.', 'taxocommerce-templates' ) );
+        }
+        // Clear isolated body drafts and publication pointers, including markets previously removed.
+        // Keep immutable physical JSON snapshots and shared PHP files untouched.
+        $clean = true;
+        foreach ( self::COUNTRIES as $country ) {
+            foreach ( array( TaxoCommerce_Templates_Body_Editor::option_key( $id, $country ), TCT_Body_Publication::key( $design, $country ) ) as $option ) {
+                delete_option( $option );
+                if ( false !== get_option( $option, false ) ) { $clean = false; }
+            }
+        }
+        return $clean ? true : new WP_Error( 'tct_design_cleanup_failed', __( 'Plantilla borrada, pero no se pudieron limpiar todos sus datos de cuerpo.', 'taxocommerce-templates' ) );
+    }
+
+    public static function delete() {
+        if ( ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'Acceso denegado.', 'taxocommerce-templates' ), '', array( 'response' => 403 ) ); }
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- ID is required to verify the per-design nonce immediately below; no write before verification.
+        $id = isset( $_POST['design_id'] ) && is_string( $_POST['design_id'] ) ? sanitize_text_field( wp_unslash( $_POST['design_id'] ) ) : '';
+        check_admin_referer( 'tct_design_delete_' . $id );
+        if ( ! isset( $_POST['confirm_delete'] ) || ! is_string( $_POST['confirm_delete'] ) || '1' !== sanitize_key( wp_unslash( $_POST['confirm_delete'] ) ) ) {
+            self::redirect( __( 'Confirma que quieres borrar la plantilla.', 'taxocommerce-templates' ) );
+        }
+        $result = self::delete_design( $id );
+        self::redirect( is_wp_error( $result ) ? $result->get_error_message() : __( 'Plantilla borrada.', 'taxocommerce-templates' ) );
+    }
+
+    private static function render_delete_form( $id, $design ) {
+        if ( ! empty( $design['active'] ) ) {
+            echo '<button type="button" class="button" disabled>' . esc_html__( 'Borrar plantilla', 'taxocommerce-templates' ) . '</button><br><small>' . esc_html__( 'Desactiva la plantilla antes de borrarla.', 'taxocommerce-templates' ) . '</small>';
+            return;
+        }
+        echo '<details><summary class="button button-link-delete">' . esc_html__( 'Borrar plantilla', 'taxocommerce-templates' ) . '</summary>';
+        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+        wp_nonce_field( 'tct_design_delete_' . $id );
+        echo '<input type="hidden" name="action" value="tct_design_delete">';
+        echo '<input type="hidden" name="design_id" value="' . esc_attr( $id ) . '">';
+        echo '<p>' . esc_html__( 'Se borrará el diseño y sus configuraciones de todos los países. Los archivos PHP y las rutas clásicas se conservarán.', 'taxocommerce-templates' ) . '</p>';
+        echo '<button type="submit" class="button button-link-delete" name="confirm_delete" value="1">' . esc_html__( 'Borrar definitivamente', 'taxocommerce-templates' ) . '</button>';
+        echo '</form></details>';
+    }
+
     public static function can_activate( $all, $id, $route, $countries, $file ) {
         // WooCommerce partials/emails/comments use specialized hooks rather
         // than the template_include candidates used by this new engine.
@@ -328,6 +382,18 @@ final class TCT_Designs {
         return in_array( $market, self::COUNTRIES, true ) ? $market : 'ES';
     }
 
+    /** Find active designs without changing the current request context. */
+    public static function matching( $key, $country, $all = null ) {
+        $found = array();
+        foreach ( null === $all ? self::all() : $all as $design ) {
+            if ( ! empty( $design['active'] ) && $key === $design['route']
+                && in_array( $country, self::countries( $design['countries'] ), true ) ) {
+                $found[] = $design;
+            }
+        }
+        return $found;
+    }
+
     /** The caller already checked the global router switch and pilot priority. */
     public static function resolve( $candidates ) {
         if ( ! TaxoCommerce_Templates::policies_enabled() ) {
@@ -337,18 +403,18 @@ final class TCT_Designs {
         if ( ! $all ) { return ''; }
         $country = self::market_for_request();
         foreach ( $candidates as $key ) {
-            $found = array();
-            foreach ( $all as $design ) {
-                if ( ! empty( $design['active'] ) && $key === $design['route']
-                    && in_array( $country, self::countries( $design['countries'] ), true ) ) {
-                    $found[] = $design;
-                }
-            }
+            $found = self::matching( $key, $country, $all );
             // Never choose arbitrarily between two overlapping active rules.
             if ( count( $found ) > 1 ) { return ''; }
             if ( count( $found ) === 1 ) {
                 $file = (string) $found[0]['file'];
-                $path = TCT_Router::path( $file );
+                $path = '';
+                if ( class_exists( 'TCT_Body_Publication', false ) && TCT_Body_Publication::supports( $found[0] ) ) {
+                    $path = TCT_Body_Publication::route_for_design( $found[0], $country );
+                }
+                if ( '' === $path ) {
+                    $path = TCT_Router::path( $file );
+                }
                 if ( $path ) {
                     $GLOBALS['tct_template_route'] = $key;
                     $GLOBALS['tct_template_file'] = basename( $path );
@@ -478,6 +544,7 @@ final class TCT_Designs {
         }
         echo '</form>';
         self::render_copy_form($id, $design);
+        self::render_delete_form( $id, $design );
         echo '</div>';
     }
 
@@ -528,8 +595,11 @@ final class TCT_Designs {
                     echo '<br><small>' . esc_html__('Composición de afiliación publicada para este mercado.', 'taxocommerce-templates') . ' <code>' . esc_html(implode(' · ', $published_markets)) . '</code></small>';
                 }
             }
-            echo '</td><td><a class="button button-secondary" href="' . esc_url( $link ) . '">Editar</a></td></tr>';
+            echo '</td><td><a class="button button-secondary" href="' . esc_url( $link ) . '">Editar</a>';
+            self::render_delete_form( $id, $design );
+            echo '</td></tr>';
         }
         echo '</tbody></table>';
     }
 }
+
