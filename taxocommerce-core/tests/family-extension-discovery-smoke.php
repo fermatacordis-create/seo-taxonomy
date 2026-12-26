@@ -75,7 +75,10 @@ tcc_assert( ! isset( $result['core'] ), 'Core itself must not appear as a separa
 tcc_assert( ! isset( $result['other_company'] ), 'Non-family ZIP must be excluded' );
 tcc_assert( count( $result ) === count( array_unique( array_column( $result, 'org_slug' ) ) ), 'No duplicate family package slugs' );
 
+$main = file_get_contents( dirname( __DIR__ ) . '/taxocommerce-core.php' );
+tcc_assert( false !== strpos( $main, 'includes/class-taxocommerce-core-suite.php' ), 'Core loads the suite channel class before boot' );
 $source = file_get_contents( dirname( __DIR__ ) . '/includes/class-taxocommerce-core.php' );
+tcc_assert( false !== strpos( $source, 'TaxoCommerce_Core_Suite::register_hooks()' ), 'Core boot registers suite remove, download and update hooks' );
 tcc_assert( false !== strpos( $source, "'activate-plugin_' . \$plugin_file" ), 'Inactive plugins use protected native WP activation' );
 tcc_assert( false !== strpos( $source, "admin_url( 'plugin-install.php?tab=upload' )" ), 'ZIP installation uses native WordPress upload screen' );
 tcc_assert( false !== strpos( $source, "'taxocommerce_core_download_extension'" ), 'Family ZIPs can be downloaded from the Core card' );
